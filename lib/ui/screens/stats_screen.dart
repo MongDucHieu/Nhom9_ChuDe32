@@ -4,7 +4,6 @@ library;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../app.dart';
 import '../../l10n/app_strings.dart';
 import '../../logic/services/stats_service.dart';
 import '../theme/app_theme.dart';
@@ -53,17 +52,16 @@ class _StatsScreenState extends State<StatsScreen> {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final AppState appState = context.watch<AppState>();
-    final AppStrings strings = appState.strings;
+    final AppStrings strings = context.watch<AppStrings>();
 
     return Scaffold(
-      appBar: AppBar(title: Text(strings.statsTitle)),
+      appBar: AppBar(title: Text(strings.stats)),
       body: SafeArea(
         child: _loading
             ? LoadingView(message: strings.loading)
             : _errorMessage != null
                 ? ErrorView(
-                    message: strings.errorStorage,
+                    message: strings.errorBody,
                     retryLabel: strings.retry,
                     onRetry: _load,
                   )

@@ -8,6 +8,7 @@ import '../../app.dart';
 import '../../data/models/question.dart';
 import '../../data/models/quiz_result.dart';
 import '../../l10n/app_strings.dart';
+import '../../logic/providers/language_provider.dart';
 import '../../logic/services/quiz_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/option_tile.dart';
@@ -86,7 +87,7 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
       _index >= 0 && _index < _questions.length ? _questions[_index] : null;
 
   bool get _isVietnamese =>
-      context.read<AppState>().language == AppLanguage.vi;
+      context.watch<LanguageProvider>().language == AppLanguage.vi;
 
   void _select(String label) {
     if (_revealed && widget.mode == QuizMode.exam) return;
@@ -117,7 +118,7 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
     final QuizResult? quizResult = result.valueOrNull;
     if (quizResult == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.read<AppState>().strings.errorStorage)),
+        SnackBar(content: Text(context.read<AppStrings>().errorBody)),
       );
       return;
     }
@@ -153,9 +154,9 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final AppState appState = context.watch<AppState>();
-    final AppStrings strings = appState.strings;
+    final AppStrings strings = context.watch<AppStrings>();
     final String title = widget.titleOverride ??
-        (widget.mode == QuizMode.exam ? strings.examTitle : strings.practiceTitle);
+        (widget.mode == QuizMode.exam ? strings.exam : strings.practice);
 
     return Scaffold(
       appBar: AppBar(
@@ -181,13 +182,13 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
     }
     if (_errorMessage != null) {
       return ErrorView(
-        message: strings.errorData,
+        message: strings.errorBody,
         retryLabel: strings.retry,
         onRetry: _load,
       );
     }
     if (_questions.isEmpty) {
-      return EmptyView(message: strings.empty);
+      return EmptyView(message: strings.emptyBody);
     }
 
     final Question question = _current!;

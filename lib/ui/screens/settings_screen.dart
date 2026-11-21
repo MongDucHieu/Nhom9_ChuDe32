@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../../app.dart';
 import '../../data/models/quiz_result.dart';
 import '../../l10n/app_strings.dart';
+import '../../logic/providers/language_provider.dart';
 import '../../logic/repositories/history_repository.dart';
 import '../theme/app_theme.dart';
 
@@ -19,11 +20,12 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final AppState appState = context.watch<AppState>();
-    final AppStrings strings = appState.strings;
+    final AppStrings strings = context.watch<AppStrings>();
+    final LanguageProvider languageProvider = context.watch<LanguageProvider>();
     final AppSettings settings = appState.settings;
 
     return Scaffold(
-      appBar: AppBar(title: Text(strings.settingsTitle)),
+      appBar: AppBar(title: Text(strings.settings)),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
@@ -37,10 +39,10 @@ class SettingsScreen extends StatelessWidget {
             const SizedBox(height: 12),
             Card(
               child: RadioGroup<String>(
-                groupValue: settings.languageCode,
+                groupValue: languageProvider.languageCode,
                 onChanged: (String? value) {
                   if (value == null) return;
-                  appState.setLanguage(AppLanguage.fromCode(value));
+                  languageProvider.setLanguage(AppLanguage.fromCode(value));
                 },
                 child: Column(
                   children: <Widget>[
@@ -149,7 +151,7 @@ class SettingsScreen extends StatelessWidget {
     required String title,
     required Future<void> Function() onConfirm,
   }) async {
-    final AppStrings strings = context.read<AppState>().strings;
+    final AppStrings strings = context.read<AppStrings>();
     final bool? confirmed = await showDialog<bool>(
       context: context,
       builder: (BuildContext dialogContext) => AlertDialog(
@@ -175,11 +177,11 @@ class SettingsScreen extends StatelessWidget {
     final HistoryRepository repository = context.read<HistoryRepository>();
     final result = await repository.clearHistory();
     if (!context.mounted) return;
-    final AppStrings strings = context.read<AppState>().strings;
+    final AppStrings strings = context.read<AppStrings>();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          result.isSuccess ? strings.clearHistory : strings.errorStorage,
+          result.isSuccess ? strings.clearHistory : strings.errorBody,
         ),
       ),
     );
@@ -189,11 +191,11 @@ class SettingsScreen extends StatelessWidget {
     final HistoryRepository repository = context.read<HistoryRepository>();
     final result = await repository.clearWrongQuestions();
     if (!context.mounted) return;
-    final AppStrings strings = context.read<AppState>().strings;
+    final AppStrings strings = context.read<AppStrings>();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          result.isSuccess ? strings.clearWrongAnswers : strings.errorStorage,
+          result.isSuccess ? strings.clearWrongAnswers : strings.errorBody,
         ),
       ),
     );

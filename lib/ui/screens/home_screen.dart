@@ -4,8 +4,8 @@ library;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../app.dart';
 import '../../l10n/app_strings.dart';
+import '../../logic/providers/language_provider.dart';
 import '../../logic/repositories/question_repository.dart';
 import '../theme/app_theme.dart';
 import '../widgets/state_views.dart';
@@ -88,15 +88,15 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final AppState appState = context.watch<AppState>();
-    final AppStrings strings = appState.strings;
+    final AppStrings strings = context.watch<AppStrings>();
+    final LanguageProvider languageProvider = context.watch<LanguageProvider>();
 
     return Scaffold(
       appBar: AppBar(
         title: Text(strings.appTitle),
         actions: <Widget>[
           IconButton(
-            tooltip: strings.settings,
+            tooltip: strings.openSettings,
             icon: const Icon(Icons.settings_outlined),
             onPressed: _openSettings,
           ),
@@ -111,17 +111,17 @@ class _HomeScreenState extends State<HomeScreen> {
               _HeaderCard(
                 title: strings.appTitle,
                 subtitle: strings.appSubtitle,
-                sectionLabel: strings.homeTitle,
+                sectionLabel: strings.home,
                 totalQuestions: _totalQuestions,
                 loading: _loading,
-                languageLabel: appState.language.label,
+                languageLabel: languageProvider.language.label,
               ),
               if (_errorMessage != null) ...<Widget>[
                 const SizedBox(height: 16),
                 SizedBox(
                   height: 220,
                   child: ErrorView(
-                    message: strings.errorData,
+                    message: strings.errorBody,
                     retryLabel: strings.retry,
                     onRetry: _loadQuestionCount,
                   ),
@@ -137,7 +137,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 12),
               _FeatureCard(
                 icon: Icons.school_outlined,
-                title: strings.practiceMode,
+                title: strings.practice,
                 subtitle: strings.practice,
                 color: AppTheme.primary,
                 onTap: _openPractice,
@@ -145,7 +145,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 12),
               _FeatureCard(
                 icon: Icons.timer_outlined,
-                title: strings.examMode,
+                title: strings.exam,
                 subtitle: strings.exam,
                 color: const Color(0xFFF57C00),
                 onTap: _openExam,
@@ -153,7 +153,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 12),
               _FeatureCard(
                 icon: Icons.insights_outlined,
-                title: strings.statsMode,
+                title: strings.stats,
                 subtitle: strings.stats,
                 color: AppTheme.secondary,
                 onTap: _openStats,
@@ -180,8 +180,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 subtitle: strings.generalSection,
                 color: const Color(0xFF6A1B9A),
                 onTap: _openSettings,
-              ),
-            ],
+              ),            ],
           ),
         ),
       ),

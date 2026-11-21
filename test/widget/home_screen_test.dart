@@ -2,6 +2,8 @@
 library;
 
 import 'package:bilingual_quiz_app/app.dart';
+import 'package:bilingual_quiz_app/l10n/app_strings.dart';
+import 'package:bilingual_quiz_app/logic/providers/language_provider.dart';
 import 'package:bilingual_quiz_app/logic/repositories/history_repository.dart';
 import 'package:bilingual_quiz_app/logic/repositories/question_repository.dart';
 import 'package:bilingual_quiz_app/logic/repositories/settings_repository.dart';
@@ -43,8 +45,18 @@ void main() {
           ChangeNotifierProvider<AppState>(
             create: (_) => AppState(settingsRepository: settingsRepository),
           ),
+          ChangeNotifierProvider<LanguageProvider>(
+            create: (_) => LanguageProvider(
+              settingsRepository: settingsRepository,
+            ),
+          ),
         ],
-        child: const MaterialApp(home: HomeScreen()),
+        child: MaterialApp(
+          builder: (BuildContext context, Widget? child) {
+            return AppStringsScope(child: child ?? const SizedBox.shrink());
+          },
+          home: const HomeScreen(),
+        ),
       ),
     );
     await tester.pump();
@@ -84,5 +96,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Luyện tập'), findsWidgets);
+  });
+
+  testWidgets('đổi ngôn ngữ cập nhật chuỗi hiển thị', (
+    WidgetTester tester,
+  ) async {
+    await pumpHome(tester);
+
+    expect(find.text('Trang chủ'), findsOneWidget);
+
+    final BuildContext context = tester.element(find.text('Trang chủ'));
+    await context.read<LanguageProvider>().setLanguage(AppLanguage.en);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Home'), findsOneWidget);
   });
 }

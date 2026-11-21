@@ -4,7 +4,6 @@ library;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../app.dart';
 import '../../l10n/app_strings.dart';
 import '../../logic/services/quiz_service.dart';
 import '../theme/app_theme.dart';
@@ -18,17 +17,16 @@ class PracticeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final AppState appState = context.watch<AppState>();
-    final AppStrings strings = appState.strings;
+    final AppStrings strings = context.watch<AppStrings>();
 
     return Scaffold(
-      appBar: AppBar(title: Text(strings.practiceTitle)),
+      appBar: AppBar(title: Text(strings.practice)),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: <Widget>[
             Text(
-              strings.practiceTitle,
+              strings.practice,
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w700,
               ),

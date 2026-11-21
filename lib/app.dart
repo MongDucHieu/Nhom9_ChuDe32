@@ -13,6 +13,7 @@ import 'data/repositories/history_repository_impl.dart';
 import 'data/repositories/question_repository_impl.dart';
 import 'data/repositories/settings_repository_impl.dart';
 import 'l10n/app_strings.dart';
+import 'logic/providers/language_provider.dart';
 import 'logic/repositories/history_repository.dart';
 import 'logic/repositories/question_repository.dart';
 import 'logic/repositories/settings_repository.dart';
@@ -21,11 +22,12 @@ import 'logic/services/stats_service.dart';
 import 'ui/screens/home_screen.dart';
 import 'ui/theme/app_theme.dart';
 
-/// Trạng thái toàn cục của ứng dụng (ngôn ngữ, cài đặt, trạng thái tải).
+/// Trạng thái cài đặt của ứng dụng (không bao gồm ngôn ngữ).
+///
+/// Ngôn ngữ do [LanguageProvider] quản lý riêng để trách nhiệm rõ ràng.
 class AppState extends ChangeNotifier {
   /// Tạo AppState với [settingsRepository].
-  AppState({required this.settingsRepository})
-      : _settings = const AppSettings();
+  AppState({required this.settingsRepository}) : _settings = const AppSettings();
 
   /// Khoá lưu cài đặt.
   final SettingsRepository settingsRepository;
@@ -38,12 +40,6 @@ class AppState extends ChangeNotifier {
 
   /// Đã khởi tạo xong cài đặt hay chưa.
   bool get initialized => _initialized;
-
-  /// Ngôn ngữ hiện tại.
-  AppLanguage get language => AppLanguage.fromCode(_settings.languageCode);
-
-  /// Bộ chuỗi hiển thị theo ngôn ngữ hiện tại.
-  AppStrings get strings => AppStrings(language);
 
   /// Có hiển thị nội dung tiếng Anh không.
   bool get showEnglish => _settings.showEnglish;
@@ -68,14 +64,6 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Đổi ngôn ngữ và lưu lại.
-  Future<void> setLanguage(AppLanguage language) async {
-    if (_settings.languageCode == language.code) return;
-    _settings = _settings.copyWith(languageCode: language.code);
-    notifyListeners();
-    await settingsRepository.saveSettings(_settings);
-  }
-
   /// Cập nhật cài đặt và lưu lại.
   Future<void> updateSettings(AppSettings settings) async {
     _settings = settings;
@@ -88,6 +76,34 @@ class AppState extends ChangeNotifier {
     await settingsRepository.resetSettings();
     _settings = const AppSettings();
     notifyListeners();
+  }
+}
+
+/// Cung cấp [AppStrings] cho toàn bộ cây widget theo ngôn ngữ hiện tại.
+///
+/// Dùng `context.watch<AppStrings>()` để màn hình tự cập nhật khi ngôn ngữ
+/// đổi, hoặc `context.read<AppStrings>()` trong callback.
+///
+/// Widget này được đặt trong `MaterialApp.builder` nên **mọi route** (kể cả
+/// route được đẩy lên bằng `Navigator.push`) đều đọc được chuỗi.
+class AppStringsScope extends StatelessWidget {
+  /// Tạo scope với [child].
+  const AppStringsScope({super.key, required this.child});
+
+  /// Widget con cần truy cập chuỗi.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<LanguageProvider>(
+      builder: (BuildContext context, LanguageProvider provider, Widget? child) {
+        return Provider<AppStrings>.value(
+          value: provider.strings,
+          child: child,
+        );
+      },
+      child: child,
+    );
   }
 }
 
@@ -145,16 +161,34 @@ class BilingualQuizApp extends StatelessWidget {
           )..initialize(),
           lazy: false,
         ),
+        ChangeNotifierProvider<LanguageProvider>(
+          create: (BuildContext context) => LanguageProvider(
+            settingsRepository: context.read<SettingsRepository>(),
+          )..load(),
+          lazy: false,
+        ),
       ],
-      child: Consumer<AppState>(
-        builder: (BuildContext context, AppState state, Widget? child) {
+      child: Consumer2<AppState, LanguageProvider>(
+        builder: (
+          BuildContext context,
+          AppState appState,
+          LanguageProvider languageProvider,
+          Widget? child,
+        ) {
+          final AppStrings strings = languageProvider.strings;
           return MaterialApp(
-            title: state.strings.appTitle,
+            title: strings.appTitle,
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light(),
             darkTheme: AppTheme.dark(),
             themeMode: ThemeMode.system,
-            locale: Locale(state.language.code),
+            locale: Locale(languageProvider.languageCode),
+            builder: (BuildContext context, Widget? child) {
+              // Đặt scope ở trên Navigator để mọi route đều đọc được chuỗi.
+              return AppStringsScope(
+                child: child ?? const SizedBox.shrink(),
+              );
+            },
             home: const HomeScreen(),
           );
         },

@@ -4,7 +4,6 @@ library;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../app.dart';
 import '../../l10n/app_strings.dart';
 import '../../logic/services/quiz_service.dart';
 import 'quiz_runner_screen.dart';
@@ -20,11 +19,10 @@ class ExamScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final AppState appState = context.watch<AppState>();
-    final AppStrings strings = appState.strings;
+    final AppStrings strings = context.watch<AppStrings>();
 
     return Scaffold(
-      appBar: AppBar(title: Text(strings.examTitle)),
+      appBar: AppBar(title: Text(strings.exam)),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
@@ -40,7 +38,7 @@ class ExamScreen extends StatelessWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        strings.examTitle,
+                        strings.exam,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onTertiaryContainer,
                         ),

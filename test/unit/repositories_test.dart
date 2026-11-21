@@ -13,7 +13,10 @@ import '../helpers/fakes.dart';
 void main() {
   group('AppStrings', () {
     test('tiếng Việt và tiếng Anh trả về chuỗi khác nhau', () {
-      expect(AppStrings.vi.appSubtitle, isNot(AppStrings.en.appSubtitle));
+      expect(
+        AppStrings(AppLanguage.vi).appSubtitle,
+        isNot(AppStrings(AppLanguage.en).appSubtitle),
+      );
     });
 
     test('fromCode trả về đúng ngôn ngữ', () {
@@ -23,12 +26,15 @@ void main() {
     });
 
     test('questionProgress thay thế đúng placeholder', () {
-      expect(AppStrings.vi.questionProgress(3, 20), 'Câu 3/20');
-      expect(AppStrings.en.questionProgress(3, 20), 'Question 3/20');
+      expect(AppStrings(AppLanguage.vi).questionProgress(3, 20), 'Câu 3/20');
+      expect(
+        AppStrings(AppLanguage.en).questionProgress(3, 20),
+        'Question 3/20',
+      );
     });
 
     test('chuỗi lạ trả về chính khoá', () {
-      expect(AppStrings.vi.t('khong.co.key'), 'khong.co.key');
+      expect(AppStrings(AppLanguage.vi).t('khong.co.key'), 'khong.co.key');
     });
   });
 

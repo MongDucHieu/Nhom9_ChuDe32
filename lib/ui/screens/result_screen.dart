@@ -4,10 +4,10 @@ library;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../app.dart';
 import '../../data/models/question.dart';
 import '../../data/models/quiz_result.dart';
 import '../../l10n/app_strings.dart';
+import '../../logic/providers/language_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/option_tile.dart';
 import '../widgets/question_card.dart';
@@ -35,8 +35,8 @@ class _ResultScreenState extends State<ResultScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final AppState appState = context.watch<AppState>();
-    final AppStrings strings = appState.strings;
+    final AppStrings strings = context.watch<AppStrings>();
+    final LanguageProvider languageProvider = context.watch<LanguageProvider>();
     final QuizResult result = widget.result;
 
     final List<Question> wrongQuestions = widget.questions
@@ -45,10 +45,10 @@ class _ResultScreenState extends State<ResultScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(strings.resultTitle),
+        title: Text(strings.result),
         leading: IconButton(
           icon: const Icon(Icons.home_outlined),
-          tooltip: strings.backHome,
+          tooltip: strings.backToHome,
           onPressed: () =>
               Navigator.of(context).popUntil((Route<void> route) => route.isFirst),
         ),
@@ -69,7 +69,7 @@ class _ResultScreenState extends State<ResultScreen> {
                       );
                     },
                     icon: const Icon(Icons.home_outlined),
-                    label: Text(strings.backHome),
+                    label: Text(strings.backToHome),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -103,7 +103,7 @@ class _ResultScreenState extends State<ResultScreen> {
                 _WrongQuestionReview(
                   question: question,
                   selectedAnswer: result.answers[question.id],
-                  isVietnamese: appState.language == AppLanguage.vi,
+                  isVietnamese: languageProvider.language == AppLanguage.vi,
                   strings: strings,
                 ),
             ],
@@ -171,7 +171,7 @@ class _ScoreCard extends StatelessWidget {
                   color: theme.colorScheme.primary,
                 ),
                 _StatItem(
-                  label: strings.duration,
+                  label: strings.time,
                   value: '$minutes:${seconds.toString().padLeft(2, '0')}',
                   color: theme.colorScheme.tertiary,
                 ),

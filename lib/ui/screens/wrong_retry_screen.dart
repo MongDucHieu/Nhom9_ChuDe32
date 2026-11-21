@@ -4,7 +4,6 @@ library;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../app.dart';
 import '../../data/models/question.dart';
 import '../../l10n/app_strings.dart';
 import '../../logic/services/quiz_service.dart';
@@ -55,11 +54,10 @@ class _WrongRetryScreenState extends State<WrongRetryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final AppState appState = context.watch<AppState>();
-    final AppStrings strings = appState.strings;
+    final AppStrings strings = context.watch<AppStrings>();
 
     return Scaffold(
-      appBar: AppBar(title: Text(strings.wrongRetryTitle)),
+      appBar: AppBar(title: Text(strings.wrongRetry)),
       body: SafeArea(child: _buildBody(strings)),
     );
   }
@@ -70,7 +68,7 @@ class _WrongRetryScreenState extends State<WrongRetryScreen> {
     }
     if (_errorMessage != null) {
       return ErrorView(
-        message: strings.errorStorage,
+        message: strings.errorBody,
         retryLabel: strings.retry,
         onRetry: _load,
       );
@@ -78,7 +76,7 @@ class _WrongRetryScreenState extends State<WrongRetryScreen> {
     if (_questions.isEmpty) {
       return EmptyView(
         message: strings.noWrongQuestions,
-        actionLabel: strings.backHome,
+        actionLabel: strings.backToHome,
         onAction: () => Navigator.of(context).pop(),
       );
     }
@@ -89,7 +87,7 @@ class _WrongRetryScreenState extends State<WrongRetryScreen> {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             Text(
-              '${strings.wrongRetryTitle}: ${_questions.length}',
+              '${strings.wrongRetry}: ${_questions.length}',
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 24),
@@ -101,7 +99,7 @@ class _WrongRetryScreenState extends State<WrongRetryScreen> {
                     MaterialPageRoute<void>(
                       builder: (_) => QuizRunnerScreen(
                         mode: QuizMode.practice,
-                        titleOverride: strings.wrongRetryTitle,
+                        titleOverride: strings.wrongRetry,
                       ),
                     ),
                   );
