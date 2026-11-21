@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - master
+      - "B24DCCC117_MongDucHieu"
+  pull_request:
+    branches:
+      - main
+      - master
+      - "B24DCCC117_MongDucHieu"
+
+jobs:
+  analyze-and-test:
+    name: Phân tích & kiểm thử
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Lấy mã nguồn
+        uses: actions/checkout@v4
+
+      - name: Cài đặt Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.7"
+          channel: stable
+          cache: true
+
+      - name: Cài đặt Dart
+        uses: dart-lang/setup-dart@v1
+        with:
+          version: "3.13.5"
+
+      - name: Tải dependencies
+        run: flutter pub get
+
+      - name: flutter analyze
+        run: flutter analyze
+
+      - name: flutter test
+        run: flutter test --coverage
+
+      - name: Tải lên báo cáo độ phủ
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/lcov.info
+
+  build-web:
+    name: Build web
+    runs-on: ubuntu-latest
+    needs: analyze-and-test
+
+    steps:
+      - name: Lấy mã nguồn
+        uses: actions/checkout@v4
+
+      - name: Cài đặt Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.7"
+          channel: stable
+          cache: true
+
+      - name: Tải dependencies
+        run: flutter pub get
+
+      - name: Build web
+        run: flutter build web --release

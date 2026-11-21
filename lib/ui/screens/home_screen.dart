@@ -1,0 +1,346 @@
+/// Màn hình trang chủ của ứng dụng.
+library;
+
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../app.dart';
+import '../../l10n/app_strings.dart';
+import '../../logic/repositories/question_repository.dart';
+import '../theme/app_theme.dart';
+import '../widgets/state_views.dart';
+import 'exam_screen.dart';
+import 'practice_screen.dart';
+import 'settings_screen.dart';
+import 'stats_screen.dart';
+import 'wrong_retry_screen.dart';
+
+/// Trang chủ: hiển thị tiêu đề và các lối vào chức năng.
+class HomeScreen extends StatefulWidget {
+  /// Tạo HomeScreen.
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  int _totalQuestions = 0;
+  bool _loading = true;
+  String? _errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadQuestionCount();
+  }
+
+  Future<void> _loadQuestionCount() async {
+    setState(() {
+      _loading = true;
+      _errorMessage = null;
+    });
+
+    final QuestionRepository repository = context.read<QuestionRepository>();
+    final result = await repository.getQuestions();
+    if (!mounted) return;
+
+    setState(() {
+      _loading = false;
+      if (result.isSuccess) {
+        _totalQuestions = result.valueOrNull?.total ?? 0;
+      } else {
+        _errorMessage = result.errorOrNull?.message ?? 'Unknown error';
+      }
+    });
+  }
+
+  void _openPractice() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const PracticeScreen()),
+    );
+  }
+
+  void _openExam() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const ExamScreen()),
+    );
+  }
+
+  void _openStats() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const StatsScreen()),
+    );
+  }
+
+  void _openSettings() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
+    );
+  }
+
+  void _openWrongRetry() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const WrongRetryScreen()),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final AppState appState = context.watch<AppState>();
+    final AppStrings strings = appState.strings;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(strings.appTitle),
+        actions: <Widget>[
+          IconButton(
+            tooltip: strings.settings,
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: _openSettings,
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: RefreshIndicator(
+          onRefresh: _loadQuestionCount,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            children: <Widget>[
+              _HeaderCard(
+                title: strings.appTitle,
+                subtitle: strings.appSubtitle,
+                sectionLabel: strings.homeTitle,
+                totalQuestions: _totalQuestions,
+                loading: _loading,
+                languageLabel: appState.language.label,
+              ),
+              if (_errorMessage != null) ...<Widget>[
+                const SizedBox(height: 16),
+                SizedBox(
+                  height: 220,
+                  child: ErrorView(
+                    message: strings.errorData,
+                    retryLabel: strings.retry,
+                    onRetry: _loadQuestionCount,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 24),
+              Text(
+                strings.mainFeatures,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 12),
+              _FeatureCard(
+                icon: Icons.school_outlined,
+                title: strings.practiceMode,
+                subtitle: strings.practice,
+                color: AppTheme.primary,
+                onTap: _openPractice,
+              ),
+              const SizedBox(height: 12),
+              _FeatureCard(
+                icon: Icons.timer_outlined,
+                title: strings.examMode,
+                subtitle: strings.exam,
+                color: const Color(0xFFF57C00),
+                onTap: _openExam,
+              ),
+              const SizedBox(height: 12),
+              _FeatureCard(
+                icon: Icons.insights_outlined,
+                title: strings.statsMode,
+                subtitle: strings.stats,
+                color: AppTheme.secondary,
+                onTap: _openStats,
+              ),
+              const SizedBox(height: 24),
+              Text(
+                strings.tools,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 12),
+              _FeatureCard(
+                icon: Icons.replay_outlined,
+                title: strings.wrongRetry,
+                subtitle: strings.noWrongQuestions,
+                color: const Color(0xFFC62828),
+                onTap: _openWrongRetry,
+              ),
+              const SizedBox(height: 12),
+              _FeatureCard(
+                icon: Icons.settings_outlined,
+                title: strings.settings,
+                subtitle: strings.generalSection,
+                color: const Color(0xFF6A1B9A),
+                onTap: _openSettings,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HeaderCard extends StatelessWidget {
+  const _HeaderCard({
+    required this.title,
+    required this.subtitle,
+    required this.sectionLabel,
+    required this.totalQuestions,
+    required this.loading,
+    required this.languageLabel,
+  });
+
+  final String title;
+  final String subtitle;
+  final String sectionLabel;
+  final int totalQuestions;
+  final bool loading;
+  final String languageLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return Card(
+      color: theme.colorScheme.primaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(
+              sectionLabel,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: theme.colorScheme.onPrimaryContainer.withValues(alpha: 0.7),
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.2,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              title,
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.w800,
+                color: theme.colorScheme.onPrimaryContainer,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              subtitle,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onPrimaryContainer.withValues(alpha: 0.85),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: <Widget>[
+                Icon(
+                  Icons.quiz_outlined,
+                  size: 18,
+                  color: theme.colorScheme.onPrimaryContainer,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  loading ? '...' : '$totalQuestions',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: theme.colorScheme.onPrimaryContainer,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Icon(
+                  Icons.translate,
+                  size: 18,
+                  color: theme.colorScheme.onPrimaryContainer,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  languageLabel,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: theme.colorScheme.onPrimaryContainer,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FeatureCard extends StatelessWidget {
+  const _FeatureCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.color,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return Card(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: <Widget>[
+              Container(
+                width: 48,
+                height: 48,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: color),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      title,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.outline,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

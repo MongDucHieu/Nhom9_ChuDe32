@@ -1,0 +1,201 @@
+/// Màn hình cài đặt: ngôn ngữ và các tuỳ chọn hiển thị.
+library;
+
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../app.dart';
+import '../../data/models/quiz_result.dart';
+import '../../l10n/app_strings.dart';
+import '../../logic/repositories/history_repository.dart';
+import '../theme/app_theme.dart';
+
+/// Màn hình cài đặt.
+class SettingsScreen extends StatelessWidget {
+  /// Tạo SettingsScreen.
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final AppState appState = context.watch<AppState>();
+    final AppStrings strings = appState.strings;
+    final AppSettings settings = appState.settings;
+
+    return Scaffold(
+      appBar: AppBar(title: Text(strings.settingsTitle)),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: <Widget>[
+            Text(
+              strings.languageSection,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              child: RadioGroup<String>(
+                groupValue: settings.languageCode,
+                onChanged: (String? value) {
+                  if (value == null) return;
+                  appState.setLanguage(AppLanguage.fromCode(value));
+                },
+                child: Column(
+                  children: <Widget>[
+                    for (final AppLanguage language in AppLanguage.values)
+                      RadioListTile<String>(
+                        value: language.code,
+                        title: Text(language.label),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              strings.generalSection,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              child: Column(
+                children: <Widget>[
+                  SwitchListTile(
+                    value: settings.showEnglish,
+                    title: Text(strings.showEnglish),
+                    secondary: const Icon(Icons.translate),
+                    onChanged: (bool value) => appState.updateSettings(
+                      settings.copyWith(showEnglish: value),
+                    ),
+                  ),
+                  const Divider(height: 1),
+                  SwitchListTile(
+                    value: settings.showExplanations,
+                    title: Text(strings.showExplanations),
+                    secondary: const Icon(Icons.lightbulb_outline),
+                    onChanged: (bool value) => appState.updateSettings(
+                      settings.copyWith(showExplanations: value),
+                    ),
+                  ),
+                  const Divider(height: 1),
+                  SwitchListTile(
+                    value: settings.shuffleOptions,
+                    title: Text(strings.shuffleOptions),
+                    secondary: const Icon(Icons.shuffle),
+                    onChanged: (bool value) => appState.updateSettings(
+                      settings.copyWith(shuffleOptions: value),
+                    ),
+                  ),
+                  const Divider(height: 1),
+                  SwitchListTile(
+                    value: settings.examTimerEnabled,
+                    title: Text(strings.examTimer),
+                    secondary: const Icon(Icons.timer_outlined),
+                    onChanged: (bool value) => appState.updateSettings(
+                      settings.copyWith(examTimerEnabled: value),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+            SizedBox(
+              height: AppTheme.minButtonHeight,
+              child: OutlinedButton.icon(
+                onPressed: () => _confirm(
+                  context,
+                  title: strings.clearHistory,
+                  onConfirm: () => _clearHistory(context),
+                ),
+                icon: const Icon(Icons.delete_outline),
+                label: Text(strings.clearHistory),
+              ),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: AppTheme.minButtonHeight,
+              child: OutlinedButton.icon(
+                onPressed: () => _confirm(
+                  context,
+                  title: strings.clearWrongAnswers,
+                  onConfirm: () => _clearWrong(context),
+                ),
+                icon: const Icon(Icons.delete_sweep_outlined),
+                label: Text(strings.clearWrongAnswers),
+              ),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: AppTheme.minButtonHeight,
+              child: TextButton.icon(
+                onPressed: () => appState.resetSettings(),
+                icon: const Icon(Icons.restart_alt),
+                label: Text(strings.generalSection),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _confirm(
+    BuildContext context, {
+    required String title,
+    required Future<void> Function() onConfirm,
+  }) async {
+    final AppStrings strings = context.read<AppState>().strings;
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) => AlertDialog(
+        title: Text(title),
+        content: Text(strings.confirmDelete),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(strings.close),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(strings.confirmDelete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    await onConfirm();
+  }
+
+  Future<void> _clearHistory(BuildContext context) async {
+    final HistoryRepository repository = context.read<HistoryRepository>();
+    final result = await repository.clearHistory();
+    if (!context.mounted) return;
+    final AppStrings strings = context.read<AppState>().strings;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          result.isSuccess ? strings.clearHistory : strings.errorStorage,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _clearWrong(BuildContext context) async {
+    final HistoryRepository repository = context.read<HistoryRepository>();
+    final result = await repository.clearWrongQuestions();
+    if (!context.mounted) return;
+    final AppStrings strings = context.read<AppState>().strings;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          result.isSuccess ? strings.clearWrongAnswers : strings.errorStorage,
+        ),
+      ),
+    );
+  }
+}

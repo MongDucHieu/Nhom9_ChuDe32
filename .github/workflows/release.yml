@@ -1,0 +1,39 @@
+name: Phát hành
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build-and-release:
+    name: Build & phát hành
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Lấy mã nguồn
+        uses: actions/checkout@v4
+
+      - name: Cài đặt Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.7"
+          channel: stable
+          cache: true
+
+      - name: Tải dependencies
+        run: flutter pub get
+
+      - name: Build Android APK
+        run: flutter build appbundle --release
+
+      - name: Build web
+        run: flutter build web --release
+
+      - name: Tạo bản phát hành
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            build/app/outputs/bundle/release/app-release.aab
+            build/web/index.html
+          generate_release_notes: true
