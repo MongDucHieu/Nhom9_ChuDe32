@@ -124,6 +124,14 @@ class AppStrings {
   static const String keyEmptyHistory = 'emptyHistory';
   /// Key: nút xem thống kê.
   static const String keyViewStats = 'viewStats';
+  static const String keyPracticeNow = 'practiceNow';
+  static const String keyClearCorruptedData = 'clearCorruptedData';
+  static const String keyStatsOverview = 'statsOverview';
+  static const String keyAttempts = 'attempts';
+  static const String keyAverageScore = 'averageScore';
+  static const String keyTotalQuestionsDone = 'totalQuestionsDone';
+  static const String keyStudySuggestion = 'studySuggestion';
+  static const String keyNoAttemptedQuestions = 'noAttemptedQuestions';
 
   // ------------------------------------------------------- bảng tiếng Việt
 
@@ -158,6 +166,14 @@ class AppStrings {
     keyStart: 'Bắt đầu',
     keyEmptyHistory: 'Chưa có lịch sử làm bài.',
     keyViewStats: 'Xem thống kê',
+    keyPracticeNow: 'Đi luyện tập ngay',
+    keyClearCorruptedData: 'Xóa dữ liệu hỏng',
+    keyStatsOverview: 'Tổng quan',
+    keyAttempts: 'Tổng số bài',
+    keyAverageScore: 'Điểm trung bình',
+    keyTotalQuestionsDone: 'Tổng số câu đã làm',
+    keyStudySuggestion: 'Gợi ý ôn',
+    keyNoAttemptedQuestions: 'Chưa làm câu nào trong khối này',
   };
 
   // ---------------------------------------------------------- bảng tiếng Anh
@@ -193,6 +209,14 @@ class AppStrings {
     keyStart: 'Start',
     keyEmptyHistory: 'No quiz history yet.',
     keyViewStats: 'View Statistics',
+    keyPracticeNow: 'Start practicing now',
+    keyClearCorruptedData: 'Clear corrupted data',
+    keyStatsOverview: 'Overview',
+    keyAttempts: 'Total attempts',
+    keyAverageScore: 'Average score',
+    keyTotalQuestionsDone: 'Total questions answered',
+    keyStudySuggestion: 'Study suggestion',
+    keyNoAttemptedQuestions: 'No questions attempted in this block',
   };
 
   // -------------------------------------------------------- bảng song ngữ
@@ -231,6 +255,14 @@ class AppStrings {
     keyStart: 'Bắt đầu / Start',
     keyEmptyHistory: 'Chưa có lịch sử làm bài. / No quiz history yet.',
     keyViewStats: 'Xem thống kê / View Statistics',
+    keyPracticeNow: 'Đi luyện tập ngay / Start practicing now',
+    keyClearCorruptedData: 'Xóa dữ liệu hỏng / Clear corrupted data',
+    keyStatsOverview: 'Tổng quan / Overview',
+    keyAttempts: 'Tổng số bài / Total attempts',
+    keyAverageScore: 'Điểm trung bình / Average score',
+    keyTotalQuestionsDone: 'Tổng số câu đã làm / Total questions answered',
+    keyStudySuggestion: 'Gợi ý ôn / Study suggestion',
+    keyNoAttemptedQuestions: 'Chưa làm câu nào trong khối này / No questions attempted in this block',
   };
 
   // -------------------------------------------------------------- getters
@@ -296,6 +328,14 @@ class AppStrings {
   String get emptyHistory => t(keyEmptyHistory);
   /// Nút xem thống kê.
   String get viewStats => t(keyViewStats);
+  String get practiceNow => t(keyPracticeNow);
+  String get clearCorruptedData => t(keyClearCorruptedData);
+  String get statsOverview => t(keyStatsOverview);
+  String get attempts => t(keyAttempts);
+  String get averageScore => t(keyAverageScore);
+  String get totalQuestionsDone => t(keyTotalQuestionsDone);
+  String get studySuggestion => t(keyStudySuggestion);
+  String get noAttemptedQuestions => t(keyNoAttemptedQuestions);
 
   /// Đường dẫn asset JSON (không phụ thuộc ngôn ngữ).
   static const String assetQuestionsPath = 'assets/data/flutter_300_questions.json';
