@@ -8,6 +8,7 @@ import 'package:bilingual_quiz_app/data/datasources/local_store.dart';
 import 'package:bilingual_quiz_app/data/datasources/question_local_datasource.dart';
 import 'package:bilingual_quiz_app/data/repositories/history_repository_impl.dart';
 import 'package:bilingual_quiz_app/data/repositories/question_repository_impl.dart';
+import 'package:bilingual_quiz_app/core/result.dart';
 import 'package:bilingual_quiz_app/l10n/app_strings.dart';
 import 'package:bilingual_quiz_app/logic/providers/exam_provider.dart';
 import 'package:bilingual_quiz_app/logic/providers/language_provider.dart';
@@ -55,6 +56,19 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
         historyRepository: HistoryRepositoryImpl(const LocalStore()),
       );
     }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadDefaultExamSettings());
+  }
+
+  Future<void> _loadDefaultExamSettings() async {
+    final response = await const LocalStore().loadSettings();
+    if (!mounted || response is! Ok<Map<String, dynamic>>) return;
+    final settings = response.value;
+    final count = settings['examQuestionCount'];
+    final minutes = settings['examMinutes'];
+    setState(() {
+      if (count is int && _countOptions.contains(count)) _selectedCount = count;
+      if (minutes is int && _minuteOptions.contains(minutes)) _selectedMinutes = minutes;
+    });
   }
 
   @override

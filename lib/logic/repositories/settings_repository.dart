@@ -3,7 +3,7 @@ library;
 
 import 'package:bilingual_quiz_app/core/result.dart';
 
-/// Đọc/ghi ngôn ngữ hiển thị ('vi' | 'en').
+/// Đọc/ghi ngôn ngữ hiển thị.
 abstract class SettingsRepository {
   Future<Result<String>> getLang();
   Future<Result<void>> setLang(String lang);

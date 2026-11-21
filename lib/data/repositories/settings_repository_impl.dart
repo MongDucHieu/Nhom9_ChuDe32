@@ -1,11 +1,10 @@
-/// Cài đặt SettingsRepository lưu ngôn ngữ vào SharedPreferences.
+/// Cài đặt SettingsRepository lưu cài đặt vào SharedPreferences.
 library;
 
 import 'package:bilingual_quiz_app/core/result.dart';
 import 'package:bilingual_quiz_app/data/datasources/local_store.dart';
 import 'package:bilingual_quiz_app/logic/repositories/settings_repository.dart';
 
-/// Chỉ quản lý 'vi' | 'en' ở TV1.
 class SettingsRepositoryImpl implements SettingsRepository {
   const SettingsRepositoryImpl(this.store);
   final LocalStore store;
@@ -15,7 +14,8 @@ class SettingsRepositoryImpl implements SettingsRepository {
 
   @override
   Future<Result<void>> setLang(String lang) {
-    final normalized = lang == 'en' ? 'en' : 'vi';
+    final normalized = lang == 'en' || lang == 'both' ? lang : 'vi';
     return store.saveLang(normalized);
   }
+
 }

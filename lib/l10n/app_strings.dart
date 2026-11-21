@@ -132,6 +132,31 @@ class AppStrings {
   static const String keyTotalQuestionsDone = 'totalQuestionsDone';
   static const String keyStudySuggestion = 'studySuggestion';
   static const String keyNoAttemptedQuestions = 'noAttemptedQuestions';
+  static const String keyExamDefaults = 'examDefaults';
+  static const String keyDefaultQuestionCount = 'defaultQuestionCount';
+  static const String keyDefaultMinutes = 'defaultMinutes';
+  static const String keyMyData = 'myData';
+  static const String keyCompletedAttempts = 'completedAttempts';
+  static const String keySavedWrongQuestions = 'savedWrongQuestions';
+  static const String keyStorageLocation = 'storageLocation';
+  static const String keyQuestionDataLocation = 'questionDataLocation';
+  static const String keyClearHistory = 'clearHistory';
+  static const String keyClearWrongQuestions = 'clearWrongQuestions';
+  static const String keyResetAll = 'resetAll';
+  static const String keyCancel = 'cancel';
+  static const String keyDelete = 'delete';
+  static const String keyReset = 'reset';
+  static const String keyConfirmClearHistory = 'confirmClearHistory';
+  static const String keyConfirmClearWrongQuestions = 'confirmClearWrongQuestions';
+  static const String keyConfirmResetAll = 'confirmResetAll';
+  static const String keyAbout = 'about';
+  static const String keyUsingAi = 'usingAi';
+  static const String keyAiTools = 'aiTools';
+  static const String keyAiDocs = 'aiDocs';
+  static const String keyAiSummary = 'aiSummary';
+  static const String keyVietnamese = 'vietnamese';
+  static const String keyEnglish = 'english';
+  static const String keyBilingual = 'bilingual';
 
   // ------------------------------------------------------- bảng tiếng Việt
 
@@ -174,6 +199,31 @@ class AppStrings {
     keyTotalQuestionsDone: 'Tổng số câu đã làm',
     keyStudySuggestion: 'Gợi ý ôn',
     keyNoAttemptedQuestions: 'Chưa làm câu nào trong khối này',
+    keyExamDefaults: 'Thi thử',
+    keyDefaultQuestionCount: 'Số câu mặc định',
+    keyDefaultMinutes: 'Số phút mặc định',
+    keyMyData: 'Dữ liệu của tôi',
+    keyCompletedAttempts: 'Số bài đã làm',
+    keySavedWrongQuestions: 'Số câu sai đang lưu',
+    keyStorageLocation: 'Dữ liệu cục bộ (SharedPreferences): history_list, wrong_question_codes, settings.',
+    keyQuestionDataLocation: 'Ngân hàng câu hỏi: assets/data/flutter_300_questions.json.',
+    keyClearHistory: 'Xóa lịch sử',
+    keyClearWrongQuestions: 'Xóa câu sai',
+    keyResetAll: 'Reset toàn bộ',
+    keyCancel: 'Hủy',
+    keyDelete: 'Xóa',
+    keyReset: 'Reset',
+    keyConfirmClearHistory: 'Bạn có chắc muốn xóa toàn bộ lịch sử làm bài?',
+    keyConfirmClearWrongQuestions: 'Bạn có chắc muốn xóa toàn bộ danh sách câu sai đã lưu?',
+    keyConfirmResetAll: 'Bạn có chắc muốn xóa lịch sử, câu sai và đưa cài đặt về mặc định?',
+    keyAbout: 'Giới thiệu',
+    keyUsingAi: 'Dùng AI',
+    keyAiTools: 'Công cụ: AI Agent hỗ trợ đọc codebase, triển khai, phân tích và kiểm thử Flutter.',
+    keyAiDocs: 'Tài liệu triển khai: docs/ai/.',
+    keyAiSummary: 'Nội dung docs/ai/ ghi nhận các luồng Trang chủ, Luyện tập, Thi thử, Làm lại câu sai, kiểm thử và Thống kê.',
+    keyVietnamese: 'Tiếng Việt',
+    keyEnglish: 'English',
+    keyBilingual: 'Song ngữ / Bilingual',
   };
 
   // ---------------------------------------------------------- bảng tiếng Anh
@@ -217,6 +267,31 @@ class AppStrings {
     keyTotalQuestionsDone: 'Total questions answered',
     keyStudySuggestion: 'Study suggestion',
     keyNoAttemptedQuestions: 'No questions attempted in this block',
+    keyExamDefaults: 'Mock exam',
+    keyDefaultQuestionCount: 'Default question count',
+    keyDefaultMinutes: 'Default minutes',
+    keyMyData: 'My data',
+    keyCompletedAttempts: 'Completed attempts',
+    keySavedWrongQuestions: 'Saved wrong questions',
+    keyStorageLocation: 'Local data (SharedPreferences): history_list, wrong_question_codes, settings.',
+    keyQuestionDataLocation: 'Question bank: assets/data/flutter_300_questions.json.',
+    keyClearHistory: 'Clear history',
+    keyClearWrongQuestions: 'Clear wrong questions',
+    keyResetAll: 'Reset all',
+    keyCancel: 'Cancel',
+    keyDelete: 'Delete',
+    keyReset: 'Reset',
+    keyConfirmClearHistory: 'Are you sure you want to delete all quiz history?',
+    keyConfirmClearWrongQuestions: 'Are you sure you want to delete all saved wrong questions?',
+    keyConfirmResetAll: 'Are you sure you want to delete history, wrong questions, and restore default settings?',
+    keyAbout: 'About',
+    keyUsingAi: 'Using AI',
+    keyAiTools: 'Tools: AI Agent assisted with codebase review, implementation, analysis, and Flutter testing.',
+    keyAiDocs: 'Implementation documentation: docs/ai/.',
+    keyAiSummary: 'The docs/ai/ folder records the Home, Practice, Mock Exam, Wrong Retry, testing, and Statistics flows.',
+    keyVietnamese: 'Vietnamese',
+    keyEnglish: 'English',
+    keyBilingual: 'Bilingual',
   };
 
   // -------------------------------------------------------- bảng song ngữ
@@ -263,6 +338,31 @@ class AppStrings {
     keyTotalQuestionsDone: 'Tổng số câu đã làm / Total questions answered',
     keyStudySuggestion: 'Gợi ý ôn / Study suggestion',
     keyNoAttemptedQuestions: 'Chưa làm câu nào trong khối này / No questions attempted in this block',
+    keyExamDefaults: 'Thi thử / Mock exam',
+    keyDefaultQuestionCount: 'Số câu mặc định / Default question count',
+    keyDefaultMinutes: 'Số phút mặc định / Default minutes',
+    keyMyData: 'Dữ liệu của tôi / My data',
+    keyCompletedAttempts: 'Số bài đã làm / Completed attempts',
+    keySavedWrongQuestions: 'Số câu sai đang lưu / Saved wrong questions',
+    keyStorageLocation: 'Dữ liệu cục bộ (SharedPreferences) / Local data: history_list, wrong_question_codes, settings.',
+    keyQuestionDataLocation: 'Ngân hàng câu hỏi / Question bank: assets/data/flutter_300_questions.json.',
+    keyClearHistory: 'Xóa lịch sử / Clear history',
+    keyClearWrongQuestions: 'Xóa câu sai / Clear wrong questions',
+    keyResetAll: 'Reset toàn bộ / Reset all',
+    keyCancel: 'Hủy / Cancel',
+    keyDelete: 'Xóa / Delete',
+    keyReset: 'Reset',
+    keyConfirmClearHistory: 'Bạn có chắc muốn xóa toàn bộ lịch sử làm bài? / Delete all quiz history?',
+    keyConfirmClearWrongQuestions: 'Bạn có chắc muốn xóa toàn bộ danh sách câu sai đã lưu? / Delete all saved wrong questions?',
+    keyConfirmResetAll: 'Bạn có chắc muốn xóa lịch sử, câu sai và đưa cài đặt về mặc định? / Restore defaults and delete all data?',
+    keyAbout: 'Giới thiệu / About',
+    keyUsingAi: 'Dùng AI / Using AI',
+    keyAiTools: 'Công cụ / Tools: AI Agent hỗ trợ đọc codebase, triển khai, phân tích và kiểm thử Flutter.',
+    keyAiDocs: 'Tài liệu triển khai / Implementation documentation: docs/ai/.',
+    keyAiSummary: 'docs/ai/ ghi nhận các luồng Trang chủ, Luyện tập, Thi thử, Làm lại câu sai, kiểm thử và Thống kê.',
+    keyVietnamese: 'Tiếng Việt / Vietnamese',
+    keyEnglish: 'English',
+    keyBilingual: 'Song ngữ / Bilingual',
   };
 
   // -------------------------------------------------------------- getters
@@ -336,6 +436,31 @@ class AppStrings {
   String get totalQuestionsDone => t(keyTotalQuestionsDone);
   String get studySuggestion => t(keyStudySuggestion);
   String get noAttemptedQuestions => t(keyNoAttemptedQuestions);
+  String get examDefaults => t(keyExamDefaults);
+  String get defaultQuestionCount => t(keyDefaultQuestionCount);
+  String get defaultMinutes => t(keyDefaultMinutes);
+  String get myData => t(keyMyData);
+  String get completedAttempts => t(keyCompletedAttempts);
+  String get savedWrongQuestions => t(keySavedWrongQuestions);
+  String get storageLocation => t(keyStorageLocation);
+  String get questionDataLocation => t(keyQuestionDataLocation);
+  String get clearHistory => t(keyClearHistory);
+  String get clearWrongQuestions => t(keyClearWrongQuestions);
+  String get resetAll => t(keyResetAll);
+  String get cancel => t(keyCancel);
+  String get delete => t(keyDelete);
+  String get reset => t(keyReset);
+  String get confirmClearHistory => t(keyConfirmClearHistory);
+  String get confirmClearWrongQuestions => t(keyConfirmClearWrongQuestions);
+  String get confirmResetAll => t(keyConfirmResetAll);
+  String get about => t(keyAbout);
+  String get usingAi => t(keyUsingAi);
+  String get aiTools => t(keyAiTools);
+  String get aiDocs => t(keyAiDocs);
+  String get aiSummary => t(keyAiSummary);
+  String get vietnamese => t(keyVietnamese);
+  String get english => t(keyEnglish);
+  String get bilingual => t(keyBilingual);
 
   /// Đường dẫn asset JSON (không phụ thuộc ngôn ngữ).
   static const String assetQuestionsPath = 'assets/data/flutter_300_questions.json';
