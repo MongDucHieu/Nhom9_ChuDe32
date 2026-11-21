@@ -15,6 +15,7 @@ Question buildSampleQuestion({
   int number = 1,
   String answer = 'A',
   String level = 'remember',
+  int block = 1,
 }) {
   return Question(
     id: id,
@@ -28,12 +29,17 @@ Question buildSampleQuestion({
       QuestionOption(label: 'D', vi: 'Đáp án D', en: 'Option D'),
     ],
     answer: answer,
+    block: block,
     answerTextVi: 'Đáp án A',
     explanationVi: 'Giải thích tiếng Việt',
     explanationEn: 'English explanation',
     level: level,
+    levelVi: 'Nhớ',
     topicVi: 'Chủ đề',
     topicEn: 'Topic',
+    tier: 'Tầng 1',
+    importance: 'Bắt buộc',
+    source: 'https://dart.dev',
   );
 }
 
@@ -47,6 +53,9 @@ List<Question> buildSampleQuestions({int count = 5}) {
     ),
   );
 }
+
+/// Tạo 3 câu hỏi giả dùng cho test mặc định.
+List<Question> buildThreeSampleQuestions() => buildSampleQuestions(count: 3);
 
 /// Tạo kết quả mẫu.
 QuizResult buildSampleResult({
@@ -66,11 +75,13 @@ QuizResult buildSampleResult({
   );
 }
 
-/// Fake của [QuestionRepository].
+/// Fake của [QuestionRepository] lưu trong bộ nhớ.
+///
+/// Mặc định chứa 3 câu hỏi giả để test không cần đọc file asset thật.
 class FakeQuestionRepository implements QuestionRepository {
   /// Tạo fake với danh sách câu hỏi [questions].
   FakeQuestionRepository({List<Question>? questions})
-      : questions = questions ?? buildSampleQuestions();
+      : questions = questions ?? buildThreeSampleQuestions();
 
   /// Danh sách câu hỏi trả về.
   List<Question> questions;
@@ -78,33 +89,54 @@ class FakeQuestionRepository implements QuestionRepository {
   /// Khi khác `null`, mọi lời gọi sẽ thất bại với lỗi này.
   AppError? failure;
 
-  /// Số lần `getQuestions` được gọi.
-  int getQuestionsCallCount = 0;
+  /// Số lần `loadQuestions` được gọi.
+  int loadQuestionsCallCount = 0;
+
+  /// Số lần `refreshQuestions` được gọi.
+  int refreshQuestionsCallCount = 0;
 
   @override
-  Future<Result<QuestionBank>> getQuestions() async {
-    getQuestionsCallCount++;
+  Future<Result<List<Question>>> loadQuestions() async {
+    loadQuestionsCallCount++;
     if (failure != null) {
-      return Failure<QuestionBank>(failure!);
+      return Failure<List<Question>>(failure!);
     }
-    return Success<QuestionBank>(
-      QuestionBank(questions: List<Question>.of(questions)),
+    return Success<List<Question>>(List<Question>.of(questions));
+  }
+
+  @override
+  Future<Result<List<Question>>> refreshQuestions() async {
+    refreshQuestionsCallCount++;
+    return loadQuestions();
+  }
+
+  @override
+  Future<Result<Question>> loadQuestionByCode(String codeId) async {
+    if (failure != null) {
+      return Failure<Question>(failure!);
+    }
+    for (final Question question in questions) {
+      if (question.id == codeId) return Success<Question>(question);
+    }
+    return Failure<Question>(
+      AppError.notFound(
+        message: 'Không tìm thấy câu hỏi "$codeId".',
+        code: 'question_not_found',
+      ),
     );
   }
 
   @override
-  Future<Result<QuestionBank>> refreshQuestions() => getQuestions();
-
-  @override
-  Future<Question?> getQuestionById(String id) async {
-    for (final Question question in questions) {
-      if (question.id == id) return question;
-    }
-    return null;
+  Future<Question?> getQuestionByCode(String codeId) async {
+    final Result<Question> result = await loadQuestionByCode(codeId);
+    return result.valueOrNull;
   }
 
   @override
   Future<Result<List<Question>>> getQuestionsByLevel(String level) async {
+    if (failure != null) {
+      return Failure<List<Question>>(failure!);
+    }
     return Success<List<Question>>(
       questions.where((Question q) => q.level == level).toList(growable: false),
     );
@@ -112,17 +144,25 @@ class FakeQuestionRepository implements QuestionRepository {
 
   @override
   Future<Result<List<Question>>> getRandomQuestions(int count) async {
+    if (failure != null) {
+      return Failure<List<Question>>(failure!);
+    }
     final List<Question> pool = List<Question>.of(questions);
-    final int take = count > pool.length ? pool.length : count;
+    final int take = count < 0 ? 0 : (count > pool.length ? pool.length : count);
     return Success<List<Question>>(pool.take(take).toList(growable: false));
   }
 
   @override
   Future<Result<List<Question>>> searchQuestions(String keyword) async {
-    final String needle = keyword.toLowerCase();
+    if (failure != null) {
+      return Failure<List<Question>>(failure!);
+    }
+    final String needle = keyword.trim().toLowerCase();
     return Success<List<Question>>(
       questions
-          .where((Question q) => q.viQuestion.toLowerCase().contains(needle))
+          .where((Question q) =>
+              q.viQuestion.toLowerCase().contains(needle) ||
+              q.enQuestion.toLowerCase().contains(needle))
           .toList(growable: false),
     );
   }

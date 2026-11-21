@@ -6,7 +6,6 @@ import 'dart:math';
 import '../../core/app_error.dart';
 import '../../core/result.dart';
 import '../../data/models/question.dart';
-import '../../data/models/quiz_result.dart';
 import '../repositories/history_repository.dart';
 import '../repositories/question_repository.dart';
 
@@ -43,7 +42,7 @@ class QuizService {
 
   /// Lỗi dùng chung khi không lấy được bộ câu hỏi.
   static const AppError _questionsUnavailable = AppError.data(
-    message: 'Questions are unavailable',
+    message: 'Không thể tải câu hỏi. Vui lòng thử lại sau.',
     code: 'questions_unavailable',
   );
 
@@ -52,12 +51,7 @@ class QuizService {
   /// [count] bằng `null` nghĩa là lấy toàn bộ bộ câu hỏi.
   Future<Result<List<Question>>> buildPracticeSet({int? count}) async {
     if (count == null) {
-      final Result<QuestionBank> result = await questionRepository.getQuestions();
-      final QuestionBank? bank = result.valueOrNull;
-      if (bank == null) {
-        return Failure<List<Question>>(result.errorOrNull ?? _questionsUnavailable);
-      }
-      return Success<List<Question>>(bank.questions);
+      return questionRepository.loadQuestions();
     }
     return questionRepository.getRandomQuestions(count);
   }
@@ -68,18 +62,20 @@ class QuizService {
   }
 
   /// Lấy danh sách câu hỏi từ danh sách câu sai đã lưu.
-  ///
-  /// TODO(tv2): sau khi có UI chọn chế độ "ôn lại câu sai", cho phép người dùng
-  /// chọn trước tập câu sai muốn ôn thay vì ôn toàn bộ.
   Future<Result<List<Question>>> buildWrongRetrySet() async {
-    final Result<List<String>> wrongIds = await historyRepository.getWrongQuestionIds();
+    final Result<List<String>> wrongIds =
+        await historyRepository.getWrongQuestionIds();
     final List<String>? ids = wrongIds.valueOrNull;
     if (ids == null) {
-      return Failure<List<Question>>(wrongIds.errorOrNull ?? _questionsUnavailable);
+      return Failure<List<Question>>(
+        wrongIds.errorOrNull ?? _questionsUnavailable,
+      );
     }
     final List<Question> questions = <Question>[];
     for (final String id in ids) {
-      final Question? question = await questionRepository.getQuestionById(id);
+      final Result<Question> result =
+          await questionRepository.loadQuestionByCode(id);
+      final Question? question = result.valueOrNull;
       if (question != null) questions.add(question);
     }
     return Success<List<Question>>(questions);
@@ -133,11 +129,13 @@ class QuizService {
       enQuestion: question.enQuestion,
       options: options,
       answer: question.answer,
+      block: question.block,
       answerTextVi: question.answerTextVi,
       explanationVi: question.explanationVi,
       explanationEn: question.explanationEn,
       code: question.code,
       level: question.level,
+      levelVi: question.levelVi,
       topicVi: question.topicVi,
       topicEn: question.topicEn,
       tier: question.tier,

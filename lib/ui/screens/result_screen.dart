@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/models/question.dart';
-import '../../data/models/quiz_result.dart';
 import '../../l10n/app_strings.dart';
 import '../../logic/providers/language_provider.dart';
 import '../theme/app_theme.dart';

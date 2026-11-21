@@ -6,7 +6,6 @@ import 'package:provider/provider.dart';
 
 import '../../app.dart';
 import '../../data/models/question.dart';
-import '../../data/models/quiz_result.dart';
 import '../../l10n/app_strings.dart';
 import '../../logic/providers/language_provider.dart';
 import '../../logic/services/quiz_service.dart';

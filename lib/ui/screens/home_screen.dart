@@ -4,6 +4,8 @@ library;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/result.dart';
+import '../../data/models/question.dart';
 import '../../l10n/app_strings.dart';
 import '../../logic/providers/language_provider.dart';
 import '../../logic/repositories/question_repository.dart';
@@ -15,6 +17,21 @@ import 'settings_screen.dart';
 import 'stats_screen.dart';
 import 'wrong_retry_screen.dart';
 
+/// Trạng thái dữ liệu của trang chủ.
+enum _HomeStatus {
+  /// Đang tải bộ câu hỏi.
+  loading,
+
+  /// Tải thành công.
+  success,
+
+  /// Tải thất bại.
+  error,
+
+  /// Bộ câu hỏi rỗng.
+  empty,
+}
+
 /// Trang chủ: hiển thị tiêu đề và các lối vào chức năng.
 class HomeScreen extends StatefulWidget {
   /// Tạo HomeScreen.
@@ -25,32 +42,41 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  _HomeStatus _status = _HomeStatus.loading;
   int _totalQuestions = 0;
-  bool _loading = true;
   String? _errorMessage;
 
   @override
   void initState() {
     super.initState();
-    _loadQuestionCount();
+    // Luôn gọi repository trong initState, KHÔNG gọi trong build().
+    _loadQuestions();
   }
 
-  Future<void> _loadQuestionCount() async {
-    setState(() {
-      _loading = true;
-      _errorMessage = null;
-    });
+  Future<void> _loadQuestions() async {
+    if (mounted) {
+      setState(() {
+        _status = _HomeStatus.loading;
+        _errorMessage = null;
+      });
+    }
 
     final QuestionRepository repository = context.read<QuestionRepository>();
-    final result = await repository.getQuestions();
+    final Result<List<Question>> result = await repository.loadQuestions();
     if (!mounted) return;
 
+    final List<Question>? questions = result.valueOrNull;
     setState(() {
-      _loading = false;
-      if (result.isSuccess) {
-        _totalQuestions = result.valueOrNull?.total ?? 0;
+      if (result.isFailure) {
+        _status = _HomeStatus.error;
+        _errorMessage = result.errorOrNull?.message;
+        _totalQuestions = 0;
+      } else if (questions == null || questions.isEmpty) {
+        _status = _HomeStatus.empty;
+        _totalQuestions = 0;
       } else {
-        _errorMessage = result.errorOrNull?.message ?? 'Unknown error';
+        _status = _HomeStatus.success;
+        _totalQuestions = questions.length;
       }
     });
   }
@@ -104,7 +130,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: SafeArea(
         child: RefreshIndicator(
-          onRefresh: _loadQuestionCount,
+          onRefresh: _loadQuestions,
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: <Widget>[
@@ -113,20 +139,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 subtitle: strings.appSubtitle,
                 sectionLabel: strings.home,
                 totalQuestions: _totalQuestions,
-                loading: _loading,
+                loading: _status == _HomeStatus.loading,
                 languageLabel: languageProvider.language.label,
               ),
-              if (_errorMessage != null) ...<Widget>[
-                const SizedBox(height: 16),
-                SizedBox(
-                  height: 220,
-                  child: ErrorView(
-                    message: strings.errorBody,
-                    retryLabel: strings.retry,
-                    onRetry: _loadQuestionCount,
-                  ),
-                ),
-              ],
+              const SizedBox(height: 16),
+              _buildStatusView(strings),
               const SizedBox(height: 24),
               Text(
                 strings.mainFeatures,
@@ -180,11 +197,43 @@ class _HomeScreenState extends State<HomeScreen> {
                 subtitle: strings.generalSection,
                 color: const Color(0xFF6A1B9A),
                 onTap: _openSettings,
-              ),            ],
+              ),
+            ],
           ),
         ),
       ),
     );
+  }
+
+  /// Dựng view tương ứng với 3 trạng thái: Loading / Error / Empty.
+  Widget _buildStatusView(AppStrings strings) {
+    switch (_status) {
+      case _HomeStatus.loading:
+        return SizedBox(
+          height: 220,
+          child: LoadingView(message: strings.loading),
+        );
+      case _HomeStatus.error:
+        return SizedBox(
+          height: 220,
+          child: ErrorView(
+            message: _errorMessage ?? strings.errorBody,
+            retryLabel: strings.retry,
+            onRetry: _loadQuestions,
+          ),
+        );
+      case _HomeStatus.empty:
+        return SizedBox(
+          height: 220,
+          child: EmptyView(
+            message: strings.emptyBody,
+            actionLabel: strings.retry,
+            onAction: _loadQuestions,
+          ),
+        );
+      case _HomeStatus.success:
+        return const SizedBox.shrink();
+    }
   }
 }
 
