@@ -101,6 +101,12 @@ class AppStrings {
   /// Khoa chuoi `of`.
   static const String of = 'of';
   /// Khoa chuoi `language`.
+  ///
+  /// Ten hằng là `languageKey` (không phải `language`) vì `AppStrings` đã có
+  /// một field tên `language` kiểu `AppLanguage` — trong map literal, `language:`
+  /// sẽ bị hiểu là instance member thay vì hằng, gây lỗi biên dịch.
+  static const String languageKey = 'language';
+  /// Khoa chuoi `languageLabel`.
   static const String languageLabel = 'languageLabel';
   /// Khoa chuoi `resetData`.
   static const String resetData = 'resetData';
@@ -214,6 +220,8 @@ class AppStrings {
   static const String blockProgress = 'blockProgress';
   /// Khoa chuoi `questions`.
   static const String questions = 'questions';
+  /// Khoa chuoi `blocks` (so khoi chu de).
+  static const String blocks = 'blocks';
 
   // ------------------------------------------------------------------
   // Cac ban anh xa
@@ -243,6 +251,7 @@ class AppStrings {
     timeUp: 'Hết giờ!',
     question: 'Câu',
     of: 'trên',
+    languageKey: 'Ngôn ngữ',
     languageLabel: 'Ngôn ngữ',
     resetData: 'Xóa dữ liệu',
     confirmDelete: 'Bạn có chắc muốn xóa dữ liệu này không?',
@@ -300,6 +309,7 @@ class AppStrings {
     dataCleared: 'Đã xóa dữ liệu.',
     blockProgress: 'Tiến độ theo 20 khối',
     questions: 'câu',
+    blocks: 'khối',
   };
 
   /// Bản ánh xạ enMap.
@@ -326,6 +336,7 @@ class AppStrings {
     timeUp: 'Time\'s up!',
     question: 'Question',
     of: 'of',
+    languageKey: 'Language',
     languageLabel: 'Language',
     resetData: 'Reset Data',
     confirmDelete: 'Are you sure you want to delete this data?',
@@ -383,6 +394,7 @@ class AppStrings {
     dataCleared: 'Data cleared.',
     blockProgress: 'Progress by 20 Blocks',
     questions: 'questions',
+    blocks: 'blocks',
   };
 
   /// Bản ánh xạ bilingualMap.
@@ -409,6 +421,7 @@ class AppStrings {
     timeUp: 'Hết giờ! / Time\'s up!',
     question: 'Câu / Question',
     of: 'trên / of',
+    languageKey: 'Ngôn ngữ / Language',
     languageLabel: 'Ngôn ngữ / Language',
     resetData: 'Xóa dữ liệu / Reset Data',
     confirmDelete: 'Bạn có chắc muốn xóa dữ liệu này không? / Are you sure you want to delete this data?',
@@ -466,6 +479,7 @@ class AppStrings {
     dataCleared: 'Đã xóa dữ liệu. / Data cleared.',
     blockProgress: 'Tiến độ theo 20 khối / Progress by 20 Blocks',
     questions: 'câu / questions',
+    blocks: 'khối / blocks',
   };
 
   // ------------------------------------------------------------------
@@ -553,7 +567,9 @@ extension AppStringsX on AppStrings {
   String get question => call(AppStrings.question);
   /// Gia tri da dich cua khoa `of`.
   String get of => call(AppStrings.of);
-  /// Gia tri da dich cua khoa `language`.
+  /// Gia tri da dich cua khoa `languageKey`.
+  String get languageKey => call(AppStrings.languageKey);
+  /// Gia tri da dich cua khoa `languageLabel`.
   String get languageLabel => call(AppStrings.languageLabel);
   /// Gia tri da dich cua khoa `resetData`.
   String get resetData => call(AppStrings.resetData);
@@ -667,4 +683,6 @@ extension AppStringsX on AppStrings {
   String get blockProgress => call(AppStrings.blockProgress);
   /// Gia tri da dich cua khoa `questions`.
   String get questions => call(AppStrings.questions);
+  /// Gia tri da dich cua khoa `blocks`.
+  String get blocks => call(AppStrings.blocks);
 }

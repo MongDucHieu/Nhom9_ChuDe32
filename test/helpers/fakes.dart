@@ -4,7 +4,6 @@ library;
 import 'package:bilingual_quiz_app/core/app_error.dart';
 import 'package:bilingual_quiz_app/core/result.dart';
 import 'package:bilingual_quiz_app/data/models/question.dart';
-import 'package:bilingual_quiz_app/data/models/quiz_result.dart';
 import 'package:bilingual_quiz_app/logic/repositories/history_repository.dart';
 import 'package:bilingual_quiz_app/logic/repositories/question_repository.dart';
 import 'package:bilingual_quiz_app/logic/repositories/settings_repository.dart';

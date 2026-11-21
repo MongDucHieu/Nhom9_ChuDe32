@@ -2,6 +2,7 @@
 library;
 
 import 'package:bilingual_quiz_app/app.dart';
+import 'package:bilingual_quiz_app/data/models/question.dart';
 import 'package:bilingual_quiz_app/l10n/app_strings.dart';
 import 'package:bilingual_quiz_app/logic/providers/language_provider.dart';
 import 'package:bilingual_quiz_app/logic/repositories/history_repository.dart';
@@ -21,9 +22,12 @@ import '../helpers/test_setup.dart';
 void main() {
   setUp(setupSharedPreferencesMock);
 
-  Future<void> pumpHome(WidgetTester tester) async {
+  Future<void> pumpHomeWith(
+    WidgetTester tester,
+    List<Question> questions,
+  ) async {
     final FakeQuestionRepository questionRepository =
-        FakeQuestionRepository(questions: buildSampleQuestions(count: 12));
+        FakeQuestionRepository(questions: questions);
     final FakeHistoryRepository historyRepository = FakeHistoryRepository();
     final FakeSettingsRepository settingsRepository = FakeSettingsRepository();
 
@@ -62,6 +66,10 @@ void main() {
     await tester.pump();
   }
 
+  Future<void> pumpHome(WidgetTester tester) async {
+    await pumpHomeWith(tester, buildSampleQuestions(count: 12));
+  }
+
   testWidgets('trang chủ hiển thị tiêu đề và số câu hỏi', (
     WidgetTester tester,
   ) async {
@@ -70,6 +78,27 @@ void main() {
     expect(find.text('Flutter Quizizz'), findsWidgets);
     expect(find.text('Trang chủ'), findsOneWidget);
     expect(find.text('12'), findsOneWidget);
+  });
+
+  testWidgets('trang chủ hiển thị đúng số câu và số khối chủ đề', (
+    WidgetTester tester,
+  ) async {
+    // 3 câu ở khối 1, 2 câu ở khối 5, 1 câu ở khối 12 -> 6 câu, 3 khối.
+    final List<Question> questions = <Question>[
+      buildSampleQuestion(id: 'K01-001', number: 1, block: 1),
+      buildSampleQuestion(id: 'K01-002', number: 2, block: 1),
+      buildSampleQuestion(id: 'K01-003', number: 3, block: 1),
+      buildSampleQuestion(id: 'K05-001', number: 4, block: 5),
+      buildSampleQuestion(id: 'K05-002', number: 5, block: 5),
+      buildSampleQuestion(id: 'K12-001', number: 6, block: 12),
+    ];
+
+    await pumpHomeWith(tester, questions);
+
+    expect(find.text('6'), findsOneWidget, reason: 'Phải hiện đúng tổng số câu.');
+    expect(find.text('3'), findsOneWidget, reason: 'Phải hiện đúng số khối chủ đề.');
+    expect(find.text('câu'), findsOneWidget);
+    expect(find.text('khối'), findsOneWidget);
   });
 
   testWidgets('trang chủ hiển thị các lối vào chức năng', (

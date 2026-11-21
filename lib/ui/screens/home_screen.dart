@@ -44,6 +44,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   _HomeStatus _status = _HomeStatus.loading;
   int _totalQuestions = 0;
+  int _totalBlocks = 0;
   String? _errorMessage;
 
   @override
@@ -71,12 +72,20 @@ class _HomeScreenState extends State<HomeScreen> {
         _status = _HomeStatus.error;
         _errorMessage = result.errorOrNull?.message;
         _totalQuestions = 0;
+        _totalBlocks = 0;
       } else if (questions == null || questions.isEmpty) {
         _status = _HomeStatus.empty;
         _totalQuestions = 0;
+        _totalBlocks = 0;
       } else {
         _status = _HomeStatus.success;
         _totalQuestions = questions.length;
+        // Đếm số khối chủ đề có thật trong bộ đề (mỗi câu mang `block` 1..20).
+        _totalBlocks = questions
+            .map((Question q) => q.block)
+            .where((int block) => block > 0)
+            .toSet()
+            .length;
       }
     });
   }
@@ -139,8 +148,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 subtitle: strings.appSubtitle,
                 sectionLabel: strings.home,
                 totalQuestions: _totalQuestions,
+                totalBlocks: _totalBlocks,
                 loading: _status == _HomeStatus.loading,
                 languageLabel: languageProvider.language.label,
+                questionsLabel: strings.questions,
+                blocksLabel: strings.blocks,
               ),
               const SizedBox(height: 16),
               _buildStatusView(strings),
@@ -243,16 +255,22 @@ class _HeaderCard extends StatelessWidget {
     required this.subtitle,
     required this.sectionLabel,
     required this.totalQuestions,
+    required this.totalBlocks,
     required this.loading,
     required this.languageLabel,
+    required this.questionsLabel,
+    required this.blocksLabel,
   });
 
   final String title;
   final String subtitle;
   final String sectionLabel;
   final int totalQuestions;
+  final int totalBlocks;
   final bool loading;
   final String languageLabel;
+  final String questionsLabel;
+  final String blocksLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -301,6 +319,34 @@ class _HeaderCard extends StatelessWidget {
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: theme.colorScheme.onPrimaryContainer,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  questionsLabel,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onPrimaryContainer.withValues(alpha: 0.85),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Icon(
+                  Icons.grid_view_outlined,
+                  size: 18,
+                  color: theme.colorScheme.onPrimaryContainer,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  loading ? '...' : '$totalBlocks',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: theme.colorScheme.onPrimaryContainer,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  blocksLabel,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onPrimaryContainer.withValues(alpha: 0.85),
                   ),
                 ),
                 const SizedBox(width: 12),
