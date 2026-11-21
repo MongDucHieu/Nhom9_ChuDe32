@@ -1,4 +1,10 @@
-/// Dịch vụ điều phối một phiên làm bài trắc nghiệm.
+/// Dich vu dieu phoi mot phien lam bai trac nghiem.
+///
+/// Chiu trach nhiem:
+/// - Tao bo cau hoi (khong trung lap) theo che do lam bai.
+/// - Xao tron thu tu cau hoi va thu tu dap an.
+/// - Cham diem, tinh tong diem va luu ket qua vao lich su.
+/// - Loc cau hoi theo ma khoi (block) va lay cau sai tu kho.
 library;
 
 import 'dart:math';
@@ -9,46 +15,79 @@ import '../../data/models/question.dart';
 import '../repositories/history_repository.dart';
 import '../repositories/question_repository.dart';
 
-/// Chế độ làm bài.
+/// Che do lam bai.
 enum QuizMode {
-  /// Luyện tập: xem đáp án và giải thích ngay sau mỗi câu.
+  /// Luyen tap: xem dap an va giai thich ngay sau moi cau.
   practice('practice'),
 
-  /// Thi thử: không xem đáp án cho tới khi kết thúc bài.
+  /// Thi thu: khong xem dap an cho toi khi ket thuc bai.
   exam('exam');
 
   const QuizMode(this.key);
 
-  /// Khoá lưu trữ, dùng để ghi vào lịch sử.
+  /// Khoa luu tru, dung de ghi vao lich su.
   final String key;
 }
 
-/// Dịch vụ quản lý vòng đời một phiên làm bài.
+/// Ket qua cham diem cua mot phien lam bai.
+class QuizOutcome {
+  /// Tao ket qua cham diem.
+  const QuizOutcome({
+    required this.correctCount,
+    required this.wrongCount,
+    required this.total,
+    required this.wrongQuestionIds,
+  });
+
+  /// So cau tra loi dung.
+  final int correctCount;
+
+  /// So cau tra loi sai.
+  final int wrongCount;
+
+  /// Tong so cau.
+  final int total;
+
+  /// Danh sach ma cau sai.
+  final List<String> wrongQuestionIds;
+
+  /// Ty le dung (0..1).
+  double get accuracy => total == 0 ? 0 : correctCount / total;
+
+  /// Diem thang 10.
+  double get score => accuracy * 10;
+}
+
+/// Dich vu quan ly vong doi cua mot phien lam bai.
 class QuizService {
-  /// Tạo service với các repository cần thiết.
+  /// Tao service voi cac repository can thiet.
   QuizService({
     required this.questionRepository,
     required this.historyRepository,
     Random? random,
   }) : _random = random ?? Random();
 
-  /// Khoá truy cập câu hỏi.
+  /// Khoa truy cap cau hoi.
   final QuestionRepository questionRepository;
 
-  /// Khoá truy cập lịch sử.
+  /// Khoa truy cap lich su.
   final HistoryRepository historyRepository;
 
   final Random _random;
 
-  /// Lỗi dùng chung khi không lấy được bộ câu hỏi.
+  /// Loi dung chung khi khong lay duoc bo cau hoi.
   static const AppError _questionsUnavailable = AppError.data(
     message: 'Không thể tải câu hỏi. Vui lòng thử lại sau.',
     code: 'questions_unavailable',
   );
 
-  /// Lấy danh sách câu hỏi cho một phiên luyện tập.
+  // ------------------------------------------------------------------
+  // Tao bo cau hoi
+  // ------------------------------------------------------------------
+
+  /// Lay danh sach cau hoi cho mot phien luyen tap.
   ///
-  /// [count] bằng `null` nghĩa là lấy toàn bộ bộ câu hỏi.
+  /// [count] bang `null` nghia la lay toan bo bo cau hoi.
   Future<Result<List<Question>>> buildPracticeSet({int? count}) async {
     if (count == null) {
       return questionRepository.loadQuestions();
@@ -56,12 +95,99 @@ class QuizService {
     return questionRepository.getRandomQuestions(count);
   }
 
-  /// Lấy danh sách câu hỏi cho chế độ thi.
+  /// Lay danh sach cau hoi cho che do thi.
   Future<Result<List<Question>>> buildExamSet({required int count}) async {
     return questionRepository.getRandomQuestions(count);
   }
 
-  /// Lấy danh sách câu hỏi từ danh sách câu sai đã lưu.
+  /// Lay danh sach cau hoi cho mot ma khoi [block] (1..20).
+  ///
+  /// [count] bang `null` nghia la lay toan bo cau hoi cua khoi.
+  Future<Result<List<Question>>> buildBlockSet({
+    required int block,
+    int? count,
+  }) async {
+    final Result<List<Question>> all = await questionRepository.loadQuestions();
+    final List<Question>? questions = all.valueOrNull;
+    if (questions == null) {
+      return Failure<List<Question>>(all.errorOrNull ?? _questionsUnavailable);
+    }
+
+    final List<Question> filtered = questions
+        .where((Question q) => q.block == block)
+        .toList(growable: false);
+    if (filtered.isEmpty) {
+      return const Failure<List<Question>>(
+        AppError.notFound(
+          message: 'Không tìm thấy câu hỏi nào thuộc khối này.',
+          code: 'block_not_found',
+        ),
+      );
+    }
+
+    if (count == null || count >= filtered.length) {
+      return Success<List<Question>>(filtered);
+    }
+    final List<Question> shuffled = List<Question>.of(filtered)..shuffle(_random);
+    return Success<List<Question>>(
+      shuffled.take(count).toList(growable: false),
+    );
+  }
+
+  /// Lay danh sach cau hoi theo danh sach ma khoi [blocks].
+  Future<Result<List<Question>>> buildMultiBlockSet({
+    required List<int> blocks,
+    int? count,
+  }) async {
+    if (blocks.isEmpty) {
+      return const Success<List<Question>>(<Question>[]);
+    }
+    final Result<List<Question>> all = await questionRepository.loadQuestions();
+    final List<Question>? questions = all.valueOrNull;
+    if (questions == null) {
+      return Failure<List<Question>>(all.errorOrNull ?? _questionsUnavailable);
+    }
+
+    final Set<int> wanted = blocks.toSet();
+    final List<Question> filtered = questions
+        .where((Question q) => wanted.contains(q.block))
+        .toList(growable: false);
+    if (filtered.isEmpty) {
+      return const Failure<List<Question>>(
+        AppError.notFound(
+          message: 'Không tìm thấy câu hỏi nào thuộc các khối đã chọn.',
+          code: 'block_not_found',
+        ),
+      );
+    }
+
+    if (count == null || count >= filtered.length) {
+      return Success<List<Question>>(filtered);
+    }
+    final List<Question> shuffled = List<Question>.of(filtered)..shuffle(_random);
+    return Success<List<Question>>(
+      shuffled.take(count).toList(growable: false),
+    );
+  }
+
+  /// Lay danh sach cau hoi tu kho [keyword].
+  Future<Result<List<Question>>> searchQuestions(String keyword) async {
+    return questionRepository.searchQuestions(keyword);
+  }
+
+  /// Lay danh sach cau hoi theo cap do [level].
+  Future<Result<List<Question>>> getQuestionsByLevel(String level) async {
+    return questionRepository.getQuestionsByLevel(level);
+  }
+
+  /// Lay mot cau hoi theo ma [codeId]; tra ve `null` neu khong ton tai.
+  Future<Question?> getQuestionByCode(String codeId) async {
+    final Result<Question> result =
+        await questionRepository.loadQuestionByCode(codeId);
+    return result.valueOrNull;
+  }
+
+  /// Lay danh sach cau sai da luu tu kho.
   Future<Result<List<Question>>> buildWrongRetrySet() async {
     final Result<List<String>> wrongIds =
         await historyRepository.getWrongQuestionIds();
@@ -81,44 +207,17 @@ class QuizService {
     return Success<List<Question>>(questions);
   }
 
-  /// Tính điểm và lưu kết quả vào lịch sử.
-  Future<Result<QuizResult>> finalize({
-    required List<Question> questions,
-    required Map<String, String> answers,
-    required QuizMode mode,
-    required DateTime startedAt,
-  }) async {
-    int correct = 0;
-    final List<String> wrongIds = <String>[];
-    for (final Question question in questions) {
-      final String? selected = answers[question.id];
-      if (selected != null && selected == question.answer) {
-        correct++;
-      } else {
-        wrongIds.add(question.id);
-      }
-    }
+  // ------------------------------------------------------------------
+  // Xao tron
+  // ------------------------------------------------------------------
 
-    final int duration = DateTime.now().difference(startedAt).inSeconds;
-    final QuizResult result = QuizResult(
-      id: 'session-${DateTime.now().microsecondsSinceEpoch}',
-      timestamp: DateTime.now(),
-      totalQuestions: questions.length,
-      correctCount: correct,
-      mode: mode.key,
-      durationSeconds: duration < 0 ? 0 : duration,
-      wrongQuestionIds: wrongIds,
-      answers: Map<String, String>.from(answers),
-    );
-
-    final Result<void> saved = await historyRepository.addResult(result);
-    if (saved is Failure<void>) {
-      return Failure<QuizResult>(saved.error);
-    }
-    return Success<QuizResult>(result);
+  /// Xao tron thu tu cac cau hoi trong [questions] (khong trung lap).
+  List<Question> shuffleQuestions(List<Question> questions) {
+    final List<Question> shuffled = List<Question>.of(questions)..shuffle(_random);
+    return shuffled;
   }
 
-  /// Xáo trộn thứ tự các tuỳ chọn của [question].
+  /// Xao tron thu tu cac tuy chon cua [question], giu nguyen dap an dung.
   Question shuffleOptions(Question question) {
     final List<QuestionOption> options = List<QuestionOption>.of(question.options);
     options.shuffle(_random);
@@ -142,5 +241,73 @@ class QuizService {
       importance: question.importance,
       source: question.source,
     );
+  }
+
+  /// Xao tron thu tu dap an cho tat ca cau hoi trong [questions].
+  List<Question> shuffleAllOptions(List<Question> questions) {
+    return questions.map(shuffleOptions).toList(growable: false);
+  }
+
+  // ------------------------------------------------------------------
+  // Cham diem
+  // ------------------------------------------------------------------
+
+  /// Cham diem mot phien lam bai.
+  ///
+  /// [answers] la bang mã câu -> nhãn đáp án đã chọn. Câu không có trong
+  /// [answers] hoặc trả lời sai đều tính là sai.
+  QuizOutcome grade({
+    required List<Question> questions,
+    required Map<String, String> answers,
+  }) {
+    int correct = 0;
+    final List<String> wrongIds = <String>[];
+    for (final Question question in questions) {
+      final String? selected = answers[question.id];
+      if (selected != null && selected == question.answer) {
+        correct++;
+      } else {
+        wrongIds.add(question.id);
+      }
+    }
+    return QuizOutcome(
+      correctCount: correct,
+      wrongCount: wrongIds.length,
+      total: questions.length,
+      wrongQuestionIds: wrongIds,
+    );
+  }
+
+  /// Tinh diem va luu ket qua vao lich su.
+  Future<Result<QuizResult>> finalize({
+    required List<Question> questions,
+    required Map<String, String> answers,
+    required QuizMode mode,
+    required DateTime startedAt,
+  }) async {
+    final QuizOutcome outcome = grade(questions: questions, answers: answers);
+
+    final int duration = DateTime.now().difference(startedAt).inSeconds;
+    final QuizResult result = QuizResult(
+      id: 'session-${DateTime.now().microsecondsSinceEpoch}',
+      timestamp: DateTime.now(),
+      totalQuestions: questions.length,
+      correctCount: outcome.correctCount,
+      mode: mode.key,
+      durationSeconds: duration < 0 ? 0 : duration,
+      wrongQuestionIds: outcome.wrongQuestionIds,
+      answers: Map<String, String>.from(answers),
+    );
+
+    final Result<void> saved = await historyRepository.addResult(result);
+    if (saved is Failure<void>) {
+      return Failure<QuizResult>(saved.error);
+    }
+    return Success<QuizResult>(result);
+  }
+
+  /// Xoa mot cau khoi danh sach cau sai (sau khi nguoi dung on lai dung).
+  Future<Result<void>> markWrongQuestionResolved(String codeId) async {
+    return historyRepository.removeWrongQuestion(codeId);
   }
 }

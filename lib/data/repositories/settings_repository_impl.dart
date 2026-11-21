@@ -1,5 +1,10 @@
-/// Hiện thực [SettingsRepository] lưu cài đặt vào bộ nhớ cục bộ.
+/// Hien thuc [SettingsRepository] luu cau dat vao bo nho cuc bo.
+///
+/// Moi thao tac ghi deu co try/catch. Khi that bai, tra ve [Failure] voi
+/// thong diep tieng Viet than thien de UI hien thi duoc ngay.
 library;
+
+import 'package:flutter/foundation.dart' show debugPrint;
 
 import '../../core/app_error.dart';
 import '../../core/result.dart';
@@ -7,29 +12,30 @@ import '../../data/datasources/local_store.dart';
 import '../../data/models/quiz_result.dart';
 import '../../logic/repositories/settings_repository.dart';
 
-/// Hiện thực repository cài đặt.
+/// Hien thuc repository cau dat.
 class SettingsRepositoryImpl implements SettingsRepository {
-  /// Tạo repository với [store].
+  /// Tao repository voi [store].
   SettingsRepositoryImpl({required this.store});
 
-  /// Khoá lưu cài đặt.
-  static const String settingsKey = 'app_settings_v1';
+  /// Khoa luu cau dat.
+  static const String settingsKey = LocalStore.settingsKey;
 
-  /// Bộ nhớ cục bộ dùng để lưu cài đặt.
+  /// Bo nho cuc bo dung de luu cau dat.
   final LocalStore store;
 
   @override
   Future<Result<AppSettings>> getSettings() async {
     try {
-      final Map<String, dynamic>? raw = await store.getJsonMap(settingsKey);
+      final Map<String, dynamic>? raw = await store.readSettings();
       if (raw == null) {
         return Success<AppSettings>(const AppSettings());
       }
       return Success<AppSettings>(AppSettings.fromJson(raw));
     } catch (error) {
+      debugPrint('[SettingsRepositoryImpl] Khong doc duoc cau dat: $error');
       return Failure<AppSettings>(
         AppError.storage(
-          message: 'Unable to read settings: $error',
+          message: 'Không thể đọc cài đặt. Vui lòng thử lại sau.',
           code: 'settings_read_failed',
           cause: error,
         ),
@@ -40,12 +46,13 @@ class SettingsRepositoryImpl implements SettingsRepository {
   @override
   Future<Result<void>> saveSettings(AppSettings settings) async {
     try {
-      await store.setJsonMap(settingsKey, settings.toJson());
+      await store.writeSettings(settings.toJson());
       return const Success<void>(null);
     } catch (error) {
+      debugPrint('[SettingsRepositoryImpl] Khong ghi duoc cau dat: $error');
       return Failure<void>(
         AppError.storage(
-          message: 'Unable to save settings: $error',
+          message: 'Không thể lưu cài đặt. Vui lòng thử lại sau.',
           code: 'settings_write_failed',
           cause: error,
         ),
@@ -61,14 +68,45 @@ class SettingsRepositoryImpl implements SettingsRepository {
   }
 
   @override
+  Future<Result<void>> setExamQuestionCount(int questionCount) async {
+    if (questionCount < 1 || questionCount > 300) {
+      return const Failure<void>(
+        AppError.data(
+          message: 'Số câu phải nằm trong khoảng 1 đến 300.',
+          code: 'settings_invalid_question_count',
+        ),
+      );
+    }
+    final Result<AppSettings> current = await getSettings();
+    final AppSettings settings = current.valueOrNull ?? const AppSettings();
+    return saveSettings(settings.copyWith(examQuestionCount: questionCount));
+  }
+
+  @override
+  Future<Result<void>> setExamDurationMinutes(int durationMinutes) async {
+    if (durationMinutes < 1 || durationMinutes > 180) {
+      return const Failure<void>(
+        AppError.data(
+          message: 'Số phút phải nằm trong khoảng 1 đến 180.',
+          code: 'settings_invalid_duration',
+        ),
+      );
+    }
+    final Result<AppSettings> current = await getSettings();
+    final AppSettings settings = current.valueOrNull ?? const AppSettings();
+    return saveSettings(settings.copyWith(examDurationMinutes: durationMinutes));
+  }
+
+  @override
   Future<Result<void>> resetSettings() async {
     try {
-      await store.remove(settingsKey);
+      await store.clearSettings();
       return const Success<void>(null);
     } catch (error) {
+      debugPrint('[SettingsRepositoryImpl] Khong dat lai duoc cau dat: $error');
       return Failure<void>(
         AppError.storage(
-          message: 'Unable to reset settings: $error',
+          message: 'Không thể đặt lại cài đặt. Vui lòng thử lại sau.',
           code: 'settings_reset_failed',
           cause: error,
         ),

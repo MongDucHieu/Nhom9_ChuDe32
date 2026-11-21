@@ -1,4 +1,7 @@
-/// Màn hình cài đặt: ngôn ngữ và các tuỳ chọn hiển thị.
+/// Màn hình cài đặt: ngôn ngữ, cấu hình bài thi và các tuỳ chọn hiển thị.
+///
+/// Mọi thay đổi ở đây đều được lưu ngay vào bộ nhớ cục bộ qua
+/// [SettingsRepository], nên tắt app rồi mở lại vẫn giữ nguyên.
 library;
 
 import 'package:flutter/material.dart';
@@ -9,12 +12,19 @@ import '../../data/models/quiz_result.dart';
 import '../../l10n/app_strings.dart';
 import '../../logic/providers/language_provider.dart';
 import '../../logic/repositories/history_repository.dart';
+import '../../logic/repositories/settings_repository.dart';
 import '../theme/app_theme.dart';
 
 /// Màn hình cài đặt.
 class SettingsScreen extends StatelessWidget {
   /// Tạo SettingsScreen.
   const SettingsScreen({super.key});
+
+  /// Các lựa chọn số câu cho một bài thi.
+  static const List<int> questionCountOptions = <int>[10, 15, 20, 30, 50, 100];
+
+  /// Các lựa chọn số phút cho một bài thi.
+  static const List<int> durationOptions = <int>[5, 10, 15, 30, 45, 60, 90];
 
   @override
   Widget build(BuildContext context) {
@@ -54,6 +64,75 @@ class SettingsScreen extends StatelessWidget {
                       ),
                   ],
                 ),
+              ),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              strings.examSettingsSection,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              child: Column(
+                children: <Widget>[
+                  _NumberSettingTile(
+                    icon: Icons.quiz_outlined,
+                    label: strings.questionCount,
+                    value: settings.examQuestionCount,
+                    options: questionCountOptions,
+                    suffix: strings.questions,
+                    onChanged: (int value) async {
+                      final SettingsRepository repository =
+                          context.read<SettingsRepository>();
+                      final AppSettings current = appState.settings;
+                      final ScaffoldMessengerState messenger =
+                          ScaffoldMessenger.of(context);
+                      final result =
+                          await repository.setExamQuestionCount(value);
+                      await appState.updateSettings(
+                        current.copyWith(examQuestionCount: value),
+                      );
+                      if (!context.mounted) return;
+                      messenger.showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            result.isSuccess ? strings.saveSuccess : strings.saveFailed,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  const Divider(height: 1),
+                  _NumberSettingTile(
+                    icon: Icons.timer_outlined,
+                    label: strings.examDuration,
+                    value: settings.examDurationMinutes,
+                    options: durationOptions,
+                    suffix: strings.minutes,
+                    onChanged: (int value) async {
+                      final SettingsRepository repository =
+                          context.read<SettingsRepository>();
+                      final AppSettings current = appState.settings;
+                      final ScaffoldMessengerState messenger =
+                          ScaffoldMessenger.of(context);
+                      final result =
+                          await repository.setExamDurationMinutes(value);
+                      await appState.updateSettings(
+                        current.copyWith(examDurationMinutes: value),
+                      );
+                      if (!context.mounted) return;
+                      messenger.showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            result.isSuccess ? strings.saveSuccess : strings.saveFailed,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 24),
@@ -137,7 +216,7 @@ class SettingsScreen extends StatelessWidget {
               child: TextButton.icon(
                 onPressed: () => appState.resetSettings(),
                 icon: const Icon(Icons.restart_alt),
-                label: Text(strings.generalSection),
+                label: Text(strings.resetData),
               ),
             ),
           ],
@@ -181,7 +260,7 @@ class SettingsScreen extends StatelessWidget {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          result.isSuccess ? strings.clearHistory : strings.errorBody,
+          result.isSuccess ? strings.dataCleared : strings.saveFailed,
         ),
       ),
     );
@@ -195,8 +274,77 @@ class SettingsScreen extends StatelessWidget {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          result.isSuccess ? strings.clearWrongAnswers : strings.errorBody,
+          result.isSuccess ? strings.dataCleared : strings.saveFailed,
         ),
+      ),
+    );
+  }
+}
+
+/// Ô chọn nhanh một giá trị số trong danh sách [options].
+class _NumberSettingTile extends StatelessWidget {
+  const _NumberSettingTile({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.options,
+    required this.suffix,
+    required this.onChanged,
+  });
+
+  final IconData icon;
+  final String label;
+  final int value;
+  final List<int> options;
+  final String suffix;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Icon(icon, size: 22),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  label,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              Text(
+                '$value $suffix',
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: theme.colorScheme.primary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: <Widget>[
+              for (final int option in options)
+                ChoiceChip(
+                  key: ValueKey<String>('$label-$option'),
+                  label: Text('$option'),
+                  selected: option == value,
+                  onSelected: (bool selected) {
+                    if (selected) onChanged(option);
+                  },
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }

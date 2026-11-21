@@ -1,10 +1,13 @@
 /// Màn hình làm bài dùng chung cho Luyện tập / Thi thử / Ôn lại câu sai.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../app.dart';
+import '../../core/result.dart';
 import '../../data/models/question.dart';
 import '../../l10n/app_strings.dart';
 import '../../logic/providers/language_provider.dart';
@@ -23,6 +26,7 @@ class QuizRunnerScreen extends StatefulWidget {
     required this.mode,
     this.questionCount,
     this.titleOverride,
+    this.questionIds,
   });
 
   /// Chế độ làm bài.
@@ -33,6 +37,11 @@ class QuizRunnerScreen extends StatefulWidget {
 
   /// Ghi đè tiêu đề màn hình.
   final String? titleOverride;
+
+  /// Danh sách mã câu cụ thể cần làm (dùng cho ôn lại câu sai).
+  ///
+  /// Nếu không null, màn hình sẽ nạp đúng các câu này.
+  final List<String>? questionIds;
 
   @override
   State<QuizRunnerScreen> createState() => _QuizRunnerScreenState();
@@ -47,10 +56,21 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
   DateTime? _startedAt;
   bool _revealed = false;
 
+  /// Số giây còn lại của bài thi (chỉ dùng ở chế độ thi).
+  int _remainingSeconds = 0;
+  Timer? _timer;
+
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _timer = null;
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -60,12 +80,25 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
     });
 
     final QuizService service = context.read<QuizService>();
-    final result = switch (widget.mode) {
-      QuizMode.practice =>
-        await service.buildPracticeSet(count: widget.questionCount),
-      QuizMode.exam =>
-        await service.buildExamSet(count: widget.questionCount ?? 20),
-    };
+    final List<String>? ids = widget.questionIds;
+    final Result<List<Question>> result;
+    if (ids != null) {
+      // Ôn lại câu sai: nạp đúng các câu đã lưu.
+      final List<Question> loaded = <Question>[];
+      for (final String id in ids) {
+        final Question? question =
+            await service.getQuestionByCode(id);
+        if (question != null) loaded.add(question);
+      }
+      result = Success<List<Question>>(loaded);
+    } else {
+      result = switch (widget.mode) {
+        QuizMode.practice =>
+          await service.buildPracticeSet(count: widget.questionCount),
+        QuizMode.exam =>
+          await service.buildExamSet(count: widget.questionCount ?? 20),
+      };
+    }
 
     if (!mounted) return;
 
@@ -80,6 +113,41 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
         _startedAt = DateTime.now();
       }
     });
+
+    _startTimer();
+  }
+
+  /// Bắt đầu đếm ngược cho chế độ thi (nếu bật trong cài đặt).
+  void _startTimer() {
+    _timer?.cancel();
+    _timer = null;
+    if (widget.mode != QuizMode.exam) return;
+
+    final AppState appState = context.read<AppState>();
+    if (!appState.examTimerEnabled) return;
+
+    _remainingSeconds = appState.examDurationSeconds;
+    _timer = Timer.periodic(const Duration(seconds: 1), (Timer timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      if (_remainingSeconds <= 1) {
+        timer.cancel();
+        _remainingSeconds = 0;
+        _finish();
+        return;
+      }
+      setState(() => _remainingSeconds--);
+    });
+  }
+
+  /// Định dạng thời gian còn lại thành `mm:ss`.
+  String get _remainingLabel {
+    final int minutes = _remainingSeconds ~/ 60;
+    final int seconds = _remainingSeconds % 60;
+    return '${minutes.toString().padLeft(2, '0')}:'
+        '${seconds.toString().padLeft(2, '0')}';
   }
 
   Question? get _current =>
@@ -99,13 +167,12 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
   }
 
   Future<void> _finish() async {
-    final Question? question = _current;
-    if (question != null && !_answers.containsKey(question.id)) {
-      _select(question.answer);
-    }
+    _timer?.cancel();
+    _timer = null;
 
+    // Câu chưa trả lời KHÔNG được coi là đúng: chỉ chấm những câu đã chọn.
     final QuizService service = context.read<QuizService>();
-    final result = await service.finalize(
+    final Result<QuizResult> result = await service.finalize(
       questions: _questions,
       answers: _answers,
       mode: widget.mode,
@@ -160,6 +227,26 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(title),
+        actions: <Widget>[
+          if (widget.mode == QuizMode.exam && _remainingSeconds > 0)
+            Padding(
+              padding: const EdgeInsets.only(right: 16),
+              child: Center(
+                child: Row(
+                  children: <Widget>[
+                    const Icon(Icons.timer_outlined, size: 18),
+                    const SizedBox(width: 4),
+                    Text(
+                      _remainingLabel,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
         leading: IconButton(
           icon: const Icon(Icons.close),
           tooltip: strings.close,

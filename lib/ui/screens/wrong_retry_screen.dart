@@ -23,7 +23,6 @@ class _WrongRetryScreenState extends State<WrongRetryScreen> {
   List<Question> _questions = const <Question>[];
   bool _loading = true;
   String? _errorMessage;
-
   @override
   void initState() {
     super.initState();
@@ -100,6 +99,9 @@ class _WrongRetryScreenState extends State<WrongRetryScreen> {
                       builder: (_) => QuizRunnerScreen(
                         mode: QuizMode.practice,
                         titleOverride: strings.wrongRetry,
+                        questionIds: _questions
+                            .map((Question q) => q.id)
+                            .toList(growable: false),
                       ),
                     ),
                   );

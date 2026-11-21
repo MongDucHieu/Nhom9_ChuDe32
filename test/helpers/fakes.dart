@@ -168,7 +168,7 @@ class FakeQuestionRepository implements QuestionRepository {
   }
 }
 
-/// Fake của [HistoryRepository] lưu trong bộ nhớ.
+/// Fake của [HistoryRepository] lưu trong bộ nhớ Map.
 class FakeHistoryRepository implements HistoryRepository {
   /// Tạo fake với lịch sử [history] và danh sách câu sai [wrongQuestionIds].
   FakeHistoryRepository({
@@ -213,9 +213,27 @@ class FakeHistoryRepository implements HistoryRepository {
     wrongQuestionIds.clear();
     return const Success<void>(null);
   }
+
+  @override
+  Future<Result<void>> removeWrongQuestion(String codeId) async {
+    wrongQuestionIds.remove(codeId);
+    return const Success<void>(null);
+  }
+
+  @override
+  Future<Result<void>> clearAll() async {
+    history.clear();
+    wrongQuestionIds.clear();
+    return const Success<void>(null);
+  }
+
+  @override
+  Future<Result<int>> getSessionCount() async {
+    return Success<int>(history.length);
+  }
 }
 
-/// Fake của [SettingsRepository] lưu trong bộ nhớ.
+/// Fake của [SettingsRepository] lưu trong bộ nhớ Map.
 class FakeSettingsRepository implements SettingsRepository {
   /// Tạo fake với cài đặt ban đầu [settings].
   FakeSettingsRepository({AppSettings? settings})
@@ -240,6 +258,18 @@ class FakeSettingsRepository implements SettingsRepository {
   @override
   Future<Result<void>> setLanguage(String languageCode) async {
     _settings = _settings.copyWith(languageCode: languageCode);
+    return const Success<void>(null);
+  }
+
+  @override
+  Future<Result<void>> setExamQuestionCount(int questionCount) async {
+    _settings = _settings.copyWith(examQuestionCount: questionCount);
+    return const Success<void>(null);
+  }
+
+  @override
+  Future<Result<void>> setExamDurationMinutes(int durationMinutes) async {
+    _settings = _settings.copyWith(examDurationMinutes: durationMinutes);
     return const Success<void>(null);
   }
 

@@ -1,10 +1,14 @@
 /// Màn hình thống kê tiến độ học tập.
+///
+/// Hiển thị tổng quan (tổng câu đã làm, độ chính xác, số bài, chuỗi đúng tốt
+/// nhất), tiến độ theo cấp độ và tiến độ theo **20 khối** của bộ đề.
 library;
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../l10n/app_strings.dart';
+import '../../logic/providers/language_provider.dart';
 import '../../logic/services/stats_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/state_views.dart';
@@ -36,7 +40,7 @@ class _StatsScreenState extends State<StatsScreen> {
     });
 
     final StatsService service = context.read<StatsService>();
-    final result = await service.computeStats();
+    final result = await service.computeStatsWithBlocks();
     if (!mounted) return;
 
     setState(() {
@@ -61,7 +65,7 @@ class _StatsScreenState extends State<StatsScreen> {
             ? LoadingView(message: strings.loading)
             : _errorMessage != null
                 ? ErrorView(
-                    message: strings.errorBody,
+                    message: _errorMessage!,
                     retryLabel: strings.retry,
                     onRetry: _load,
                   )
@@ -101,6 +105,34 @@ class _StatsScreenState extends State<StatsScreen> {
                                   value: (_stats?.levelProgress['apply'] ?? 0),
                                   color: const Color(0xFFF57C00),
                                 ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        Text(
+                          strings.blockProgress,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              children: <Widget>[
+                                for (final BlockStat block
+                                    in (_stats?.orderedBlockStats ?? const <BlockStat>[]))
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 12),
+                                    child: _BlockBar(
+                                      stat: block,
+                                      isVietnamese:
+                                          context.watch<LanguageProvider>().language ==
+                                              AppLanguage.vi,
+                                    ),
+                                  ),
                               ],
                             ),
                           ),
@@ -255,6 +287,71 @@ class _LevelBar extends StatelessWidget {
             value: clamped,
             minHeight: 8,
             color: color,
+            backgroundColor: theme.colorScheme.surfaceContainerHighest,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Thanh tiến độ của một khối (block).
+class _BlockBar extends StatelessWidget {
+  const _BlockBar({required this.stat, required this.isVietnamese});
+
+  final BlockStat stat;
+  final bool isVietnamese;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final String title = stat.title(isVietnamese);
+    final String label = title.isEmpty
+        ? 'Khối ${stat.block}'
+        : '${stat.block}. $title';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            Text(
+              '${stat.correct}/${stat.answered}',
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.outline,
+              ),
+            ),
+            const SizedBox(width: 8),
+            SizedBox(
+              width: 44,
+              child: Text(
+                '${stat.accuracyPercent.round()}%',
+                textAlign: TextAlign.end,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: LinearProgressIndicator(
+            value: stat.accuracy.clamp(0.0, 1.0),
+            minHeight: 6,
+            color: AppTheme.primary,
             backgroundColor: theme.colorScheme.surfaceContainerHighest,
           ),
         ),

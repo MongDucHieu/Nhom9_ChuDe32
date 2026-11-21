@@ -53,6 +53,15 @@ class AppState extends ChangeNotifier {
   /// Có bật đếm ngược khi thi không.
   bool get examTimerEnabled => _settings.examTimerEnabled;
 
+  /// Số câu của một bài thi.
+  int get examQuestionCount => _settings.examQuestionCount;
+
+  /// Số phút cho một bài thi.
+  int get examDurationMinutes => _settings.examDurationMinutes;
+
+  /// Số giây cho một bài thi.
+  int get examDurationSeconds => _settings.examDurationMinutes * 60;
+
   /// Nạp cài đặt từ bộ nhớ cục bộ.
   Future<void> initialize() async {
     final Result<AppSettings> result = await settingsRepository.getSettings();
@@ -65,8 +74,15 @@ class AppState extends ChangeNotifier {
   }
 
   /// Cập nhật cài đặt và lưu lại.
+  ///
+  /// Ngôn ngữ do [LanguageProvider] quản lý riêng, nên khi lưu cài đặt ta
+  /// luôn giữ lại ngôn ngữ đang có trong bộ nhớ để không ghi đè nhầm.
   Future<void> updateSettings(AppSettings settings) async {
-    _settings = settings;
+    final Result<AppSettings> current = await settingsRepository.getSettings();
+    final AppSettings? stored = current.valueOrNull;
+    final String languageCode = stored?.languageCode ?? settings.languageCode;
+
+    _settings = settings.copyWith(languageCode: languageCode);
     notifyListeners();
     await settingsRepository.saveSettings(_settings);
   }
@@ -152,6 +168,7 @@ class BilingualQuizApp extends StatelessWidget {
         Provider<StatsService>(
           create: (BuildContext context) => StatsService(
             historyRepository: context.read<HistoryRepository>(),
+            questionRepository: context.read<QuestionRepository>(),
           ),
           lazy: false,
         ),

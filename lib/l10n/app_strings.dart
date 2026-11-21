@@ -198,6 +198,22 @@ class AppStrings {
   static const String examMode = 'examMode';
   /// Khoa chuoi `statsMode`.
   static const String statsMode = 'statsMode';
+  /// Khoa chuoi `examSettingsSection`.
+  static const String examSettingsSection = 'examSettingsSection';
+  /// Khoa chuoi `examDuration`.
+  static const String examDuration = 'examDuration';
+  /// Khoa chuoi `minutes`.
+  static const String minutes = 'minutes';
+  /// Khoa chuoi `saveSuccess`.
+  static const String saveSuccess = 'saveSuccess';
+  /// Khoa chuoi `saveFailed`.
+  static const String saveFailed = 'saveFailed';
+  /// Khoa chuoi `dataCleared`.
+  static const String dataCleared = 'dataCleared';
+  /// Khoa chuoi `blockProgress`.
+  static const String blockProgress = 'blockProgress';
+  /// Khoa chuoi `questions`.
+  static const String questions = 'questions';
 
   // ------------------------------------------------------------------
   // Cac ban anh xa
@@ -276,6 +292,14 @@ class AppStrings {
     practiceMode: 'Luyện tập',
     examMode: 'Thi thử',
     statsMode: 'Thống kê',
+    examSettingsSection: 'Cấu hình bài thi',
+    examDuration: 'Thời gian thi',
+    minutes: 'phút',
+    saveSuccess: 'Đã lưu cài đặt.',
+    saveFailed: 'Không thể lưu cài đặt. Vui lòng thử lại.',
+    dataCleared: 'Đã xóa dữ liệu.',
+    blockProgress: 'Tiến độ theo 20 khối',
+    questions: 'câu',
   };
 
   /// Bản ánh xạ enMap.
@@ -351,6 +375,14 @@ class AppStrings {
     practiceMode: 'Practice',
     examMode: 'Mock Exam',
     statsMode: 'Statistics',
+    examSettingsSection: 'Exam Settings',
+    examDuration: 'Exam Duration',
+    minutes: 'minutes',
+    saveSuccess: 'Settings saved.',
+    saveFailed: 'Could not save settings. Please try again.',
+    dataCleared: 'Data cleared.',
+    blockProgress: 'Progress by 20 Blocks',
+    questions: 'questions',
   };
 
   /// Bản ánh xạ bilingualMap.
@@ -426,6 +458,14 @@ class AppStrings {
     practiceMode: 'Luyện tập / Practice',
     examMode: 'Thi thử / Mock Exam',
     statsMode: 'Thống kê / Statistics',
+    examSettingsSection: 'Cấu hình bài thi / Exam Settings',
+    examDuration: 'Thời gian thi / Exam Duration',
+    minutes: 'phút / minutes',
+    saveSuccess: 'Đã lưu cài đặt. / Settings saved.',
+    saveFailed: 'Không thể lưu cài đặt. Vui lòng thử lại. / Could not save settings. Please try again.',
+    dataCleared: 'Đã xóa dữ liệu. / Data cleared.',
+    blockProgress: 'Tiến độ theo 20 khối / Progress by 20 Blocks',
+    questions: 'câu / questions',
   };
 
   // ------------------------------------------------------------------
@@ -611,4 +651,20 @@ extension AppStringsX on AppStrings {
   String get examMode => call(AppStrings.examMode);
   /// Gia tri da dich cua khoa `statsMode`.
   String get statsMode => call(AppStrings.statsMode);
+  /// Gia tri da dich cua khoa `examSettingsSection`.
+  String get examSettingsSection => call(AppStrings.examSettingsSection);
+  /// Gia tri da dich cua khoa `examDuration`.
+  String get examDuration => call(AppStrings.examDuration);
+  /// Gia tri da dich cua khoa `minutes`.
+  String get minutes => call(AppStrings.minutes);
+  /// Gia tri da dich cua khoa `saveSuccess`.
+  String get saveSuccess => call(AppStrings.saveSuccess);
+  /// Gia tri da dich cua khoa `saveFailed`.
+  String get saveFailed => call(AppStrings.saveFailed);
+  /// Gia tri da dich cua khoa `dataCleared`.
+  String get dataCleared => call(AppStrings.dataCleared);
+  /// Gia tri da dich cua khoa `blockProgress`.
+  String get blockProgress => call(AppStrings.blockProgress);
+  /// Gia tri da dich cua khoa `questions`.
+  String get questions => call(AppStrings.questions);
 }

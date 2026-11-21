@@ -1,23 +1,28 @@
-/// Hợp đồng lưu trữ cài đặt ứng dụng.
+/// Hop dong luu tru cau dat ung dung.
 library;
 
 import '../../core/result.dart';
 import '../../data/models/quiz_result.dart';
 
-/// Interface của repository cài đặt.
+/// Interface cua repository cau dat.
 abstract interface class SettingsRepository {
-  /// Nạp cài đặt hiện tại.
+  /// Nap cau dat hien tai.
+  ///
+  /// Neu chua co du lieu luu, tra ve cau dat mac dinh.
   Future<Result<AppSettings>> getSettings();
 
-  /// Lưu cài đặt.
+  /// Luu cau dat.
   Future<Result<void>> saveSettings(AppSettings settings);
 
-  /// Cập nhật mã ngôn ngữ [languageCode].
+  /// Cap nhat ma ngon ngu [languageCode].
   Future<Result<void>> setLanguage(String languageCode);
 
-  /// Xóa toàn bộ cài đặt, đưa về mặc định.
-  Future<Result<void>> resetSettings();
+  /// Cap nhat so cau cua mot bai thi [questionCount].
+  Future<Result<void>> setExamQuestionCount(int questionCount);
 
-  /// TODO(tv2): bổ sung tuỳ chọn "chủ đề yêu thích" và "giữ điểm mục đích"
-  /// để người dùng có thể luyện riêng một phần bộ đề.
+  /// Cap nhat so phut cho mot bai thi [durationMinutes].
+  Future<Result<void>> setExamDurationMinutes(int durationMinutes);
+
+  /// Xoa toan bo cau dat, dua ve mac dinh.
+  Future<Result<void>> resetSettings();
 }
