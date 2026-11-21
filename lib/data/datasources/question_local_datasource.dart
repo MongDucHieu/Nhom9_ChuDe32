@@ -17,8 +17,18 @@ import '../models/question.dart';
 ///   tiếng Việt thân thiện, không ném exception thô ra tầng UI.
 class QuestionLocalDataSource {
   /// Tạo data source với đường dẫn asset [assetPath].
-  QuestionLocalDataSource({this.assetPath = defaultAssetPath});
+  ///
+  /// [loader] cho phép thay thế cách đọc file (mặc định là `rootBundle`),
+  /// nhờ vậy unit test có thể tiêm JSON hỏng mà không cần file thật.
+  QuestionLocalDataSource({
+    this.assetPath = defaultAssetPath,
+    this.loader,
+  });
 
+  /// Hàm đọc nội dung file asset, cho phép thay thế trong unit test.
+  ///
+  /// Nếu `null` thì dùng `rootBundle.loadString`.
+  final Future<String> Function(String path)? loader;
   /// Đường dẫn asset mặc định chứa bộ 300 câu hỏi.
   static const String defaultAssetPath =
       'assets/data/flutter_300_questions.json';
@@ -34,6 +44,13 @@ class QuestionLocalDataSource {
   /// Bộ câu hỏi đã nạp gần nhất (để phục vụ log).
   QuestionBank? get cachedBank => _cache;
 
+  /// Đọc nội dung file asset theo [path].
+  Future<String> _readAsset(String path) async {
+    final Future<String> Function(String path)? loader = this.loader;
+    if (loader != null) return loader(path);
+    return rootBundle.loadString(path);
+  }
+
   /// Nạp bộ câu hỏi (có cache trong bộ nhớ).
   ///
   /// Trả về [Failure] khi asset không tồn tại hoặc JSON hỏng nặng.
@@ -44,7 +61,7 @@ class QuestionLocalDataSource {
 
     final String raw;
     try {
-      raw = await rootBundle.loadString(assetPath);
+      raw = await _readAsset(assetPath);
     } on FlutterError catch (error) {
       debugPrint('$logTag Không tìm thấy asset "$assetPath": $error');
       return Failure<QuestionBank>(

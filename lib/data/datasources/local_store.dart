@@ -15,13 +15,17 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'local_storage_backend.dart';
+
+export 'local_storage_backend.dart';
+
 /// Lop bao quanh `SharedPreferences`.
 class LocalStore {
-  /// Tao cua ho luu tru dua tren [prefs] (mac dinh dung `SharedPreferencesAsync`).
+  /// Tao cua ho luu tru dua tren backend [backend].
   ///
-  /// Doi tuong `SharedPreferencesAsync` duoc tao lazily de viec khoi tao
-  /// `LocalStore` khong phu thuoc vao viec plugin luu tru da san sang hay chua.
-  LocalStore({this.prefs});
+  /// Neu [backend] khong duoc cung cap, mac dinh dung `SharedPreferencesAsync`.
+  /// [prefs] van duoc giu lai de tuong thich voi code cu va de test.
+  LocalStore({this.backend, this.prefs});
 
   /// Khoa luu danh sach lich su lam bai.
   static const String historyKey = 'history_list';
@@ -38,10 +42,27 @@ class LocalStore {
   /// Cua ho luu tru do nguoi goi cung cap (neu co).
   final SharedPreferencesAsync? prefs;
 
+  /// Backend luu tru dung cho unit test (neu co).
+  ///
+  /// Neu `null`, [LocalStore] se dung `SharedPreferencesAsync`.
+  final LocalStorageBackend? backend;
+
   SharedPreferencesAsync? _prefs;
 
-  /// Cua ho luu tru thuc te, duoc tao lazily.
-  SharedPreferencesAsync get _store => _prefs ??= prefs ?? SharedPreferencesAsync();
+  /// Backend luu tru thuc te.
+  ///
+  /// Neu khong co backend injected thi dung `SharedPreferencesAsync`, duoc tao
+  /// lazily de viec khoi tao `LocalStore` khong phu thuoc vao viec plugin luu
+  /// tru da san sang hay chua.
+  LocalStorageBackend get _store {
+    final LocalStorageBackend? injected = backend;
+    if (injected != null) return injected;
+    return _sharedPreferencesBackend;
+  }
+
+  /// Adapter boc `SharedPreferencesAsync` thanh backend.
+  late final LocalStorageBackend _sharedPreferencesBackend =
+      _SharedPreferencesBackend(_prefs ??= prefs ?? SharedPreferencesAsync());
 
   // ------------------------------------------------------------------
   // Doc/ghi co ban
@@ -51,19 +72,22 @@ class LocalStore {
   Future<String?> getString(String key) => _store.getString(key);
 
   /// Ghi chuoi.
-  Future<void> setString(String key, String value) => _store.setString(key, value);
+  Future<void> setString(String key, String value) =>
+      _store.setString(key, value);
 
   /// Doc bool.
   Future<bool?> getBool(String key) => _store.getBool(key);
 
   /// Ghi bool.
-  Future<void> setBool(String key, {required bool value}) => _store.setBool(key, value);
+  Future<void> setBool(String key, {required bool value}) =>
+      _store.setBool(key, value: value);
 
   /// Doc so nguyen.
   Future<int?> getInt(String key) => _store.getInt(key);
 
   /// Ghi so nguyen.
-  Future<void> setInt(String key, {required int value}) => _store.setInt(key, value);
+  Future<void> setInt(String key, {required int value}) =>
+      _store.setInt(key, value: value);
 
   /// Xoa mot khoa.
   Future<void> remove(String key) => _store.remove(key);
@@ -75,7 +99,8 @@ class LocalStore {
   Future<List<String>?> getStringList(String key) => _store.getStringList(key);
 
   /// Ghi danh sach chuoi.
-  Future<void> setStringList(String key, List<String> value) => _store.setStringList(key, value);
+  Future<void> setStringList(String key, List<String> value) =>
+      _store.setStringList(key, value);
 
   /// Doc doi tuong JSON da ma hoa.
   ///
@@ -173,4 +198,45 @@ class LocalStore {
     await clearWrongQuestionCodes();
     await clearSettings();
   }
+}
+
+/// Adapter boc `SharedPreferencesAsync` thanh [LocalStorageBackend].
+class _SharedPreferencesBackend implements LocalStorageBackend {
+  _SharedPreferencesBackend(this._prefs);
+
+  final SharedPreferencesAsync _prefs;
+
+  @override
+  Future<String?> getString(String key) => _prefs.getString(key);
+
+  @override
+  Future<void> setString(String key, String value) =>
+      _prefs.setString(key, value);
+
+  @override
+  Future<bool?> getBool(String key) => _prefs.getBool(key);
+
+  @override
+  Future<void> setBool(String key, {required bool value}) =>
+      _prefs.setBool(key, value);
+
+  @override
+  Future<int?> getInt(String key) => _prefs.getInt(key);
+
+  @override
+  Future<void> setInt(String key, {required int value}) =>
+      _prefs.setInt(key, value);
+
+  @override
+  Future<List<String>?> getStringList(String key) => _prefs.getStringList(key);
+
+  @override
+  Future<void> setStringList(String key, List<String> value) =>
+      _prefs.setStringList(key, value);
+
+  @override
+  Future<void> remove(String key) => _prefs.remove(key);
+
+  @override
+  Future<void> clear() => _prefs.clear();
 }
