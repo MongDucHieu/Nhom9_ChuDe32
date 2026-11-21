@@ -1,5 +1,14 @@
 # TV3.04 — CI và quét bảo mật
 
+**Ngày:** 22/11/2026  
+**Người:** Thành viên 3 / AI Agent  
+**Công cụ AI:** AI Agent  
+**Mục tiêu:** Thiết lập CI và kiểm tra không lộ bí mật  
+**Agent đã làm gì:** Tạo GitHub Actions, cập nhật ignore và quét source/lịch sử Git  
+**Áp dụng vào đâu:** `.github/workflows/ci.yml`, `.gitignore`, tài liệu bảo mật  
+
+---
+
 ## CI
 
 - Tạo `.github/workflows/ci.yml` chạy trên `ubuntu-latest` khi có mọi `push` và `pull_request`.

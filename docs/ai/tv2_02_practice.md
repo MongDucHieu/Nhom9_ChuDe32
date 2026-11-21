@@ -1,5 +1,14 @@
 # BÁO CÁO PHÁT TRIỂN TÍNH NĂNG LUYỆN TẬP (TV2 — PROMPT 2)
 
+**Ngày:** 21/11/2026  
+**Người:** Thành viên 2 / nhóm tiền nhiệm  
+**Công cụ AI:** AI Agent  
+**Mục tiêu:** Hoàn thiện thiết lập và luồng Luyện tập song ngữ  
+**Agent đã làm gì:** Tạo màn chọn khối, làm từng câu, phản hồi đáp án và quản lý câu sai  
+**Áp dụng vào đâu:** `PracticeSetupScreen`, `PracticeScreen`, `QuestionCard`, `OptionTile`, repository câu sai  
+
+---
+
 **Tác giả:** AI Agent (Tiếp nhận codebase cho TV2 — B24DCCC243_NguyenDanhThang)  
 **Tính năng:** Màn hình Thiết lập Luyện tập + Làm bài từng câu + Thẻ câu hỏi & Đáp án chuẩn tiếp cận + Quản lý câu sai  
 **Thời gian hoàn thành:** 21/11/2026  

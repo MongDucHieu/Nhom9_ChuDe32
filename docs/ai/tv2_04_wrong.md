@@ -1,5 +1,14 @@
 # tv2_04_wrong.md — Màn hình Làm lại câu sai
 
+**Ngày:** 21/11/2026  
+**Người:** Thành viên 2 / nhóm tiền nhiệm  
+**Công cụ AI:** AI Agent  
+**Mục tiêu:** Hoàn thiện luồng ôn lại câu trả lời sai  
+**Agent đã làm gì:** Đọc câu sai, hiển thị trạng thái, cập nhật danh sách sai khi người dùng trả lời lại  
+**Áp dụng vào đâu:** `WrongRetryScreen`, `WrongProvider`, `WrongRepository`  
+
+---
+
 > Tài liệu AI handoff do TV2 tạo. Mô tả file tạo/sửa trong Prompt 4.
 
 ---

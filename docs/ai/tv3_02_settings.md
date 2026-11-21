@@ -1,5 +1,14 @@
 # TV3.02 — Cài đặt và dữ liệu cục bộ
 
+**Ngày:** 22/11/2026  
+**Người:** Thành viên 3 / AI Agent  
+**Công cụ AI:** AI Agent  
+**Mục tiêu:** Hoàn thiện cài đặt, mặc định Thi thử và quản lý dữ liệu cục bộ  
+**Agent đã làm gì:** Thêm SettingsProvider, màn Cài đặt, key dữ liệu mới và test reset  
+**Áp dụng vào đâu:** `SettingsScreen`, `SettingsProvider`, `LocalStore`, `ExamScreen`  
+
+---
+
 ## Phạm vi
 
 - `SettingsScreen` có bốn nhóm: ngôn ngữ, mặc định Thi thử, dữ liệu của tôi và giới thiệu/Dùng AI.

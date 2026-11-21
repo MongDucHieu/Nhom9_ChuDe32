@@ -1,5 +1,14 @@
 # TV3.01 — Thống kê theo 20 khối
 
+**Ngày:** 22/11/2026  
+**Người:** Thành viên 3 / AI Agent  
+**Công cụ AI:** AI Agent  
+**Mục tiêu:** Hoàn thiện thống kê theo 20 khối từ lịch sử học tập  
+**Agent đã làm gì:** Thêm service/provider/UI thống kê, test range và trạng thái lỗi/rỗng  
+**Áp dụng vào đâu:** `StatsService`, `StatsProvider`, `StatsScreen`, test TV3  
+
+---
+
 ## Phạm vi
 
 - Hoàn thiện `StatsService`, thêm `StatsProvider` và `StatsScreen`.

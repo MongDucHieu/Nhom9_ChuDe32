@@ -1,5 +1,14 @@
 # tv2_03_exam.md — Màn hình Thi thử + Kết quả
 
+**Ngày:** 21/11/2026  
+**Người:** Thành viên 2 / nhóm tiền nhiệm  
+**Công cụ AI:** AI Agent  
+**Mục tiêu:** Hoàn thiện luồng Thi thử có đếm giờ và Kết quả  
+**Agent đã làm gì:** Xây timer, cấu hình thi, tự nộp bài, lưu lịch sử và hiển thị kết quả  
+**Áp dụng vào đâu:** `ExamTimer`, `ExamProvider`, `ExamScreen`, `ResultScreen`  
+
+---
+
 > Tài liệu AI handoff do TV2 tạo. Mô tả các file được tạo/sửa trong Prompt 3.
 
 ---

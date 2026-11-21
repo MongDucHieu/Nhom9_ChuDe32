@@ -1,5 +1,14 @@
 # tv2_05_test.md — Báo cáo Kiểm thử Tự động Toàn diện (Unit & Widget Tests)
 
+**Ngày:** 21/11/2026  
+**Người:** Thành viên 2 / nhóm tiền nhiệm  
+**Công cụ AI:** AI Agent  
+**Mục tiêu:** Bổ sung kiểm thử tự động cho các luồng TV2  
+**Agent đã làm gì:** Tạo unit/widget test cho shuffle, score, block, timer, câu sai, ngôn ngữ và luồng UI  
+**Áp dụng vào đâu:** `test/unit/`, `test/widget/`  
+
+---
+
 > **Tài liệu kiểm thử TV2** | Kết quả: **72/72 tests pass (100%)** | `flutter analyze`: **0 lỗi**
 
 ---

@@ -1,5 +1,14 @@
 # TV3.05 — Release APK
 
+**Ngày:** 22/11/2026  
+**Người:** Thành viên 3 / AI Agent  
+**Công cụ AI:** AI Agent  
+**Mục tiêu:** Chuẩn bị Android toolchain, ký và build APK release  
+**Agent đã làm gì:** Cài command-line tools, tạo keystore ngoài repo, cấu hình Gradle, build/copy/verify APK  
+**Áp dụng vào đâu:** cấu hình Android, `D:\bansubai\app-release-chude32.apk`, tài liệu release  
+
+---
+
 ## Ký release
 
 - Keystore release tạo riêng tại `C:\keys\chude32.jks`, nằm ngoài repository.
