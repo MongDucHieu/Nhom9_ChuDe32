@@ -1,4 +1,4 @@
-/// Màn hình cài đặt: ngôn ngữ, mặc định Thi thử, dữ liệu và thông tin AI.
+/// Màn hình cài đặt: ngôn ngữ, mặc định Thi thử, dữ liệu và thông tin AI (Giao diện hiện đại).
 library;
 
 import 'package:bilingual_quiz_app/data/datasources/local_store.dart';
@@ -58,7 +58,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         actions: [
           TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(strings.cancel)),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Colors.red.shade700),
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(label),
           ),
@@ -74,7 +74,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return ListenableBuilder(
       listenable: _provider,
       builder: (context, _) => Scaffold(
-        appBar: AppBar(title: Text(strings.settings), leading: BackButton(onPressed: () => Navigator.of(context).maybePop())),
+        appBar: AppBar(
+          title: Text(strings.settings),
+          leading: BackButton(onPressed: () => Navigator.of(context).maybePop()),
+        ),
         body: LayoutBuilder(
           builder: (context, constraints) => Center(
             child: ConstrainedBox(
@@ -93,20 +96,39 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final selected = context.watch<LanguageProvider>().language;
     final labels = {AppLang.vi: strings.vietnamese, AppLang.en: strings.english, AppLang.both: strings.bilingual};
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
       children: [
         _Section(
           title: strings.language,
+          icon: Icons.language_rounded,
           child: RadioGroup<AppLang>(
             groupValue: selected,
             onChanged: (value) { if (value != null) context.read<LanguageProvider>().setLanguage(value); },
-            child: Column(children: [for (final option in AppLang.values) RadioListTile<AppLang>(value: option, title: Text(labels[option]!), contentPadding: EdgeInsets.zero)]),
+            child: Column(
+              children: [
+                for (final option in AppLang.values)
+                  RadioListTile<AppLang>(
+                    value: option,
+                    title: Text(
+                      labels[option]!,
+                      style: TextStyle(
+                        fontWeight: selected == option ? FontWeight.w700 : FontWeight.w500,
+                        color: const Color(0xFF0F172A),
+                      ),
+                    ),
+                    contentPadding: EdgeInsets.zero,
+                  ),
+              ],
+            ),
           ),
         ),
-        _Section(title: strings.examDefaults, child: _examDefaults(strings)),
-        _Section(title: strings.myData, child: _myData(strings)),
-        _Section(title: strings.about, child: _about(strings)),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
+        _Section(title: strings.examDefaults, icon: Icons.tune_rounded, child: _examDefaults(strings)),
+        const SizedBox(height: 12),
+        _Section(title: strings.myData, icon: Icons.storage_rounded, child: _myData(strings)),
+        const SizedBox(height: 12),
+        _Section(title: strings.about, icon: Icons.info_outline_rounded, child: _about(strings)),
+        const SizedBox(height: 24),
       ],
     );
   }
@@ -114,43 +136,180 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget _examDefaults(AppStrings strings) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(strings.defaultQuestionCount), const SizedBox(height: 8),
-          Wrap(spacing: 8, runSpacing: 8, children: [for (final value in [10, 20, 30, 50]) ChoiceChip(label: Text('$value'), selected: _provider.examQuestionCount == value, onSelected: (_) => _provider.setExamQuestionCount(value))]),
-          const SizedBox(height: 16), Text(strings.defaultMinutes), const SizedBox(height: 8),
-          Wrap(spacing: 8, runSpacing: 8, children: [for (final value in [10, 15, 30, 45]) ChoiceChip(label: Text('$value'), selected: _provider.examMinutes == value, onSelected: (_) => _provider.setExamMinutes(value))]),
+          Text(
+            strings.defaultQuestionCount,
+            style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Color(0xFF475569)),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final value in [10, 20, 30, 50])
+                ChoiceChip(
+                  label: Text('$value câu'),
+                  selected: _provider.examQuestionCount == value,
+                  selectedColor: const Color(0xFFDBEAFE),
+                  side: BorderSide(
+                    color: _provider.examQuestionCount == value ? const Color(0xFF2563EB) : const Color(0xFFCBD5E1),
+                  ),
+                  onSelected: (_) => _provider.setExamQuestionCount(value),
+                ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Text(
+            strings.defaultMinutes,
+            style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Color(0xFF475569)),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final value in [10, 15, 30, 45])
+                ChoiceChip(
+                  label: Text('$value phút'),
+                  selected: _provider.examMinutes == value,
+                  selectedColor: const Color(0xFFDBEAFE),
+                  side: BorderSide(
+                    color: _provider.examMinutes == value ? const Color(0xFF2563EB) : const Color(0xFFCBD5E1),
+                  ),
+                  onSelected: (_) => _provider.setExamMinutes(value),
+                ),
+            ],
+          ),
         ],
       );
 
   Widget _myData(AppStrings strings) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('${strings.completedAttempts}: ${_provider.historyCount}'), const SizedBox(height: 4),
-          Text('${strings.savedWrongQuestions}: ${_provider.wrongQuestionCount}'), const SizedBox(height: 12),
-          Text(strings.storageLocation), const SizedBox(height: 4), Text(strings.questionDataLocation), const SizedBox(height: 16),
-          SizedBox(width: double.infinity, height: 48, child: OutlinedButton(onPressed: () => _confirm(message: strings.confirmClearHistory, label: strings.delete, action: _provider.clearHistory), child: Text(strings.clearHistory))),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF8FAFC),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(strings.completedAttempts, style: const TextStyle(fontSize: 13, color: Color(0xFF64748B))),
+                    Text('${_provider.historyCount}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(strings.savedWrongQuestions, style: const TextStyle(fontSize: 13, color: Color(0xFF64748B))),
+                    Text('${_provider.wrongQuestionCount}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: Color(0xFFDC2626))),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(strings.storageLocation, style: const TextStyle(fontSize: 13, color: Color(0xFF64748B))),
+          const SizedBox(height: 2),
+          Text(strings.questionDataLocation, style: const TextStyle(fontSize: 12, color: Color(0xFF94A3B8))),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            height: 48,
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              onPressed: () => _confirm(message: strings.confirmClearHistory, label: strings.delete, action: _provider.clearHistory),
+              child: Text(strings.clearHistory),
+            ),
+          ),
           const SizedBox(height: 8),
-          SizedBox(width: double.infinity, height: 48, child: OutlinedButton(onPressed: () => _confirm(message: strings.confirmClearWrongQuestions, label: strings.delete, action: _provider.clearWrongQuestions), child: Text(strings.clearWrongQuestions))),
+          SizedBox(
+            width: double.infinity,
+            height: 48,
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              onPressed: () => _confirm(message: strings.confirmClearWrongQuestions, label: strings.delete, action: _provider.clearWrongQuestions),
+              child: Text(strings.clearWrongQuestions),
+            ),
+          ),
           const SizedBox(height: 8),
-          SizedBox(width: double.infinity, height: 48, child: FilledButton(onPressed: () => _confirm(message: strings.confirmResetAll, label: strings.reset, action: _provider.resetAll), child: Text(strings.resetAll))),
+          SizedBox(
+            width: double.infinity,
+            height: 48,
+            child: FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFFDC2626),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              onPressed: () => _confirm(message: strings.confirmResetAll, label: strings.reset, action: _provider.resetAll),
+              child: Text(strings.resetAll),
+            ),
+          ),
         ],
       );
 
   Widget _about(AppStrings strings) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [Text(strings.usingAi, style: Theme.of(context).textTheme.titleMedium), const SizedBox(height: 8), Text(strings.aiTools), const SizedBox(height: 8), Text(strings.aiDocs), const SizedBox(height: 8), Text(strings.aiSummary)],
+        children: [
+          Text(
+            strings.usingAi,
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
+          ),
+          const SizedBox(height: 8),
+          Text(strings.aiTools, style: const TextStyle(fontSize: 13.5, color: Color(0xFF475569), height: 1.4)),
+          const SizedBox(height: 6),
+          Text(strings.aiDocs, style: const TextStyle(fontSize: 13.5, color: Color(0xFF475569), height: 1.4)),
+          const SizedBox(height: 6),
+          Text(strings.aiSummary, style: const TextStyle(fontSize: 13.5, color: Color(0xFF475569), height: 1.4)),
+        ],
       );
 }
 
 class _Section extends StatelessWidget {
-  const _Section({required this.title, required this.child});
+  const _Section({required this.title, required this.child, this.icon});
   final String title;
   final Widget child;
+  final IconData? icon;
 
   @override
-  Widget build(BuildContext context) => Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: Theme.of(context).textTheme.titleLarge), const SizedBox(height: 12), child]),
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                if (icon != null) ...[
+                  Icon(icon, size: 20, color: const Color(0xFF2563EB)),
+                  const SizedBox(width: 8),
+                ],
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF0F172A),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            child,
+          ],
         ),
       );
 }

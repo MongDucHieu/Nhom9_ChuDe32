@@ -1,4 +1,4 @@
-/// Màn hình Kết quả: điểm số, danh sách câu sai, nút làm lại / về nhà.
+/// Màn hình Kết quả: điểm số, danh sách câu sai, nút làm lại / về nhà (Giao diện hiện đại).
 library;
 
 import 'package:bilingual_quiz_app/data/models/question.dart';
@@ -49,11 +49,11 @@ class ResultScreen extends StatelessWidget {
       ),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
+          constraints: const BoxConstraints(maxWidth: 680),
           child: ListView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
             children: [
-              // ── Thẻ tổng kết ─────────────────────────────────────────
+              // ── Thẻ tổng kết điểm ─────────────────────────────────────
               _SummaryCard(result: res, strings: s),
               const SizedBox(height: 20),
 
@@ -61,9 +61,13 @@ class ResultScreen extends StatelessWidget {
               if (res.wrongNumbers.isNotEmpty) ...[
                 Text(
                   'Câu trả lời sai (${res.wrongNumbers.length} câu)',
-                  style: Theme.of(context).textTheme.titleMedium,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF0F172A),
+                  ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
                 ...res.wrongNumbers.map((qNum) {
                   final q = questions.where((q) => q.number == qNum).firstOrNull;
                   return _WrongQuestionTile(
@@ -80,6 +84,13 @@ class ResultScreen extends StatelessWidget {
                 SizedBox(
                   height: 52,
                   child: ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFDC2626),
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
                     onPressed: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(
@@ -87,22 +98,36 @@ class ResultScreen extends StatelessWidget {
                         ),
                       );
                     },
-                    icon: const Icon(Icons.replay),
-                    label: Text(s.wrongRetry),
+                    icon: const Icon(Icons.replay_rounded, size: 22),
+                    label: Text(
+                      s.wrongRetry,
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                    ),
                   ),
                 ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
 
               // ── Nút Về trang chủ ──────────────────────────────────────
               SizedBox(
                 height: 52,
                 child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    side: const BorderSide(color: Color(0xFFCBD5E1), width: 1.2),
+                    foregroundColor: const Color(0xFF334155),
+                  ),
                   onPressed: () =>
                       Navigator.of(context).popUntil((r) => r.isFirst),
-                  icon: const Icon(Icons.home),
-                  label: Text(s.backToHome),
+                  icon: const Icon(Icons.home_rounded, size: 22),
+                  label: Text(
+                    s.backToHome,
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                  ),
                 ),
               ),
+              const SizedBox(height: 20),
             ],
           ),
         ),
@@ -129,77 +154,113 @@ class _SummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final pct = result.total == 0
         ? 0.0
         : result.correct / result.total;
-    final scoreColor = result.score10 >= 5
-        ? Colors.green.shade700
-        : Colors.red.shade700;
+    final isPassed = result.score10 >= 5;
+    final scoreColor = isPassed
+        ? const Color(0xFF16A34A)
+        : const Color(0xFFDC2626);
 
-    return Card(
-      elevation: 3,
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          children: [
-            // Biểu tượng
-            Icon(
-              result.score10 >= 5
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFE2E8F0), width: 1.2),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 16,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          // Biểu tượng thành tích
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: isPassed ? const Color(0xFFF0FDF4) : const Color(0xFFFEF2F2),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              isPassed
                   ? Icons.emoji_events_rounded
                   : Icons.sentiment_dissatisfied_rounded,
-              size: 72,
+              size: 56,
               color: scoreColor,
             ),
-            const SizedBox(height: 12),
+          ),
+          const SizedBox(height: 16),
 
-            // Điểm
-            Text(
-              '${result.score10.toStringAsFixed(1)} / 10',
-              style: theme.textTheme.headlineLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: scoreColor,
-              ),
+          // Điểm
+          Text(
+            '${result.score10.toStringAsFixed(1)} / 10',
+            style: TextStyle(
+              fontSize: 32,
+              fontWeight: FontWeight.w800,
+              color: scoreColor,
+              letterSpacing: -0.5,
             ),
-            const SizedBox(height: 4),
+          ),
+          const SizedBox(height: 4),
 
-            // % đúng
-            Text(
-              '${(pct * 100).round()}% chính xác',
-              style: theme.textTheme.titleMedium,
+          // % đúng
+          Text(
+            '${(pct * 100).round()}% chính xác',
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF475569),
             ),
-            const Divider(height: 24),
+          ),
+          const SizedBox(height: 16),
 
-            // Bảng thống kê
-            _StatRow(
-              label: strings.correct,
-              value: '${result.correct}',
-              color: Colors.green.shade700,
-              icon: Icons.check_circle_outline,
+          // Thanh tiến trình tỷ lệ đúng
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: LinearProgressIndicator(
+              value: pct,
+              minHeight: 8,
+              backgroundColor: const Color(0xFFF1F5F9),
+              valueColor: AlwaysStoppedAnimation<Color>(scoreColor),
             ),
-            const SizedBox(height: 8),
+          ),
+          const SizedBox(height: 20),
+          const Divider(height: 1, color: Color(0xFFE2E8F0)),
+          const SizedBox(height: 16),
+
+          // Bảng thống kê
+          _StatRow(
+            label: strings.correct,
+            value: '${result.correct}',
+            color: const Color(0xFF16A34A),
+            icon: Icons.check_circle_rounded,
+          ),
+          const SizedBox(height: 10),
+          _StatRow(
+            label: strings.incorrect,
+            value: '${result.total - result.correct}',
+            color: const Color(0xFFDC2626),
+            icon: Icons.cancel_rounded,
+          ),
+          const SizedBox(height: 10),
+          _StatRow(
+            label: 'Tổng câu',
+            value: '${result.total}',
+            icon: Icons.quiz_rounded,
+          ),
+          if (result.durationSeconds > 0) ...[
+            const SizedBox(height: 10),
             _StatRow(
-              label: strings.incorrect,
-              value: '${result.total - result.correct}',
-              color: Colors.red.shade700,
-              icon: Icons.cancel_outlined,
+              label: 'Thời gian làm bài',
+              value: _formatDuration(result.durationSeconds),
+              icon: Icons.timer_rounded,
             ),
-            const SizedBox(height: 8),
-            _StatRow(
-              label: 'Tổng câu',
-              value: '${result.total}',
-              icon: Icons.quiz_outlined,
-            ),
-            if (result.durationSeconds > 0) ...[
-              const SizedBox(height: 8),
-              _StatRow(
-                label: 'Thời gian làm bài',
-                value: _formatDuration(result.durationSeconds),
-                icon: Icons.timer_outlined,
-              ),
-            ],
           ],
-        ),
+        ],
       ),
     );
   }
@@ -223,13 +284,26 @@ class _StatRow extends StatelessWidget {
     return Row(
       children: [
         if (icon != null) ...[
-          Icon(icon, size: 20, color: color),
-          const SizedBox(width: 8),
+          Icon(icon, size: 20, color: color ?? const Color(0xFF64748B)),
+          const SizedBox(width: 10),
         ],
-        Expanded(child: Text(label)),
+        Expanded(
+          child: Text(
+            label,
+            style: const TextStyle(
+              fontSize: 14.5,
+              fontWeight: FontWeight.w500,
+              color: Color(0xFF334155),
+            ),
+          ),
+        ),
         Text(
           value,
-          style: TextStyle(fontWeight: FontWeight.bold, color: color),
+          style: TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+            color: color ?? const Color(0xFF0F172A),
+          ),
         ),
       ],
     );
@@ -255,7 +329,7 @@ class _WrongQuestionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     if (question == null) {
       return ListTile(
-        leading: const Icon(Icons.close, color: Colors.red),
+        leading: const Icon(Icons.close_rounded, color: Color(0xFFDC2626)),
         title: Text('Câu $questionNumber (không tìm thấy chi tiết)'),
       );
     }
@@ -269,90 +343,127 @@ class _WrongQuestionTile extends StatelessWidget {
     final explVi = q.explanationVi;
     final explEn = q.explanationEn;
 
-    return Card(
+    return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      color: Colors.red.shade50,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Mã câu + câu hỏi
-            Row(
-              children: [
-                Chip(
-                  label: Text(q.codeId,
-                      style: const TextStyle(fontSize: 11)),
-                  visualDensity: VisualDensity.compact,
-                  backgroundColor: Colors.red.shade100,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFEF2F2),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFFECACA), width: 1.2),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Mã câu + Khối
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEE2E2),
+                  borderRadius: BorderRadius.circular(6),
                 ),
-                const SizedBox(width: 8),
-                Chip(
-                  label: Text('Khối ${q.block}',
-                      style: const TextStyle(fontSize: 11)),
-                  visualDensity: VisualDensity.compact,
+                child: Text(
+                  q.codeId,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFFDC2626),
+                  ),
                 ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(promptText,
-                style: const TextStyle(fontWeight: FontWeight.w500)),
-            const SizedBox(height: 8),
-
-            // Đáp án đúng
-            Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: Colors.green.shade50,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.green.shade300),
               ),
-              child: Row(
-                children: [
-                  const Icon(Icons.check_circle,
-                      color: Colors.green, size: 18),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Đáp án đúng (${q.answer}): $correctText',
-                      style:
-                          const TextStyle(color: Colors.green, fontSize: 13),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: const Color(0xFFFECACA)),
+                ),
+                child: Text(
+                  'Khối ${q.block}',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF64748B),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            promptText,
+            style: const TextStyle(
+              fontWeight: FontWeight.w600,
+              fontSize: 14.5,
+              color: Color(0xFF1E293B),
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 10),
+
+          // Đáp án đúng
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF0FDF4),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: const Color(0xFFBBF7D0)),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.check_circle_rounded, color: Color(0xFF16A34A), size: 18),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Đáp án đúng (${q.answer}): $correctText',
+                    style: const TextStyle(
+                      color: Color(0xFF15803D),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                ],
-              ),
-            ),
-
-            // Giải thích
-            if (explVi.isNotEmpty || explEn.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              if (explVi.isNotEmpty)
-                Text('📌 $explVi',
-                    style: const TextStyle(fontSize: 13, height: 1.4)),
-              if (isBilingual && explEn.isNotEmpty) ...[
-                const SizedBox(height: 4),
-                Text('📌 $explEn',
-                    style: TextStyle(
-                        fontSize: 13,
-                        color: Colors.grey.shade700,
-                        height: 1.4)),
+                ),
               ],
-            ],
+            ),
+          ),
 
-            // Link nguồn
-            if (q.source.isNotEmpty) ...[
-              const SizedBox(height: 6),
+          // Giải thích
+          if (explVi.isNotEmpty || explEn.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            if (explVi.isNotEmpty)
               Text(
-                '🔗 ${q.source}',
-                style: TextStyle(
-                    fontSize: 12,
-                    color: Theme.of(context).colorScheme.primary,
-                    decoration: TextDecoration.underline),
+                '📌 $explVi',
+                style: const TextStyle(fontSize: 13, height: 1.4, color: Color(0xFF334155)),
+              ),
+            if (isBilingual && explEn.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(
+                '📌 $explEn',
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  color: Color(0xFF64748B),
+                  fontStyle: FontStyle.italic,
+                  height: 1.4,
+                ),
               ),
             ],
           ],
-        ),
+
+          // Link nguồn
+          if (q.source.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              '🔗 ${q.source}',
+              style: const TextStyle(
+                fontSize: 12,
+                color: Color(0xFF2563EB),
+                decoration: TextDecoration.underline,
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

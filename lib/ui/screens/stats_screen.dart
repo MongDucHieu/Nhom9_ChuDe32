@@ -1,4 +1,4 @@
-/// Màn hình thống kê lịch sử học tập theo 20 khối kiến thức.
+/// Màn hình thống kê lịch sử học tập theo 20 khối kiến thức (Giao diện hiện đại).
 library;
 
 import 'package:bilingual_quiz_app/data/datasources/local_store.dart';
@@ -97,17 +97,26 @@ class _StatsScreenState extends State<StatsScreen> {
     final stats = _provider.stats!;
     final lang = context.watch<LanguageProvider>().language;
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
       children: [
         _OverviewCard(summary: stats.summary, strings: strings),
         if (stats.weakestBlock case final weakest?) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
           _SuggestionCard(block: weakest, strings: strings, lang: lang),
         ],
-        const SizedBox(height: 8),
+        const SizedBox(height: 16),
+        Text(
+          'Tiến độ 20 khối kiến thức',
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF0F172A),
+          ),
+        ),
+        const SizedBox(height: 10),
         for (final block in stats.blocks)
           _BlockProgressTile(block: block, strings: strings, lang: lang),
-        const SizedBox(height: 16),
+        const SizedBox(height: 24),
       ],
     );
   }
@@ -121,46 +130,131 @@ class _OverviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(strings.statsOverview, style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 16,
-              runSpacing: 12,
-              children: [
-                _Metric(label: strings.attempts, value: '${summary.attempts}'),
-                _Metric(label: strings.averageScore, value: '${summary.avgScore10.toStringAsFixed(1)} / 10'),
-                _Metric(label: strings.totalQuestionsDone, value: '${summary.totalQuestions}'),
-              ],
-            ),
-          ],
-        ),
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFE2E8F0), width: 1.2),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.02),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEFF6FF),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(Icons.insights_rounded, color: Color(0xFF2563EB), size: 22),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                strings.statsOverview,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF0F172A),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final isNarrow = constraints.maxWidth < 450;
+              if (isNarrow) {
+                return Column(
+                  children: [
+                    _Metric(label: strings.attempts, value: '${summary.attempts}', icon: Icons.history_rounded),
+                    const SizedBox(height: 8),
+                    _Metric(label: strings.averageScore, value: '${summary.avgScore10.toStringAsFixed(1)} / 10', icon: Icons.star_rounded, valueColor: const Color(0xFF2563EB)),
+                    const SizedBox(height: 8),
+                    _Metric(label: strings.totalQuestionsDone, value: '${summary.totalQuestions}', icon: Icons.quiz_rounded),
+                  ],
+                );
+              }
+              return Row(
+                children: [
+                  Expanded(child: _Metric(label: strings.attempts, value: '${summary.attempts}', icon: Icons.history_rounded)),
+                  const SizedBox(width: 10),
+                  Expanded(child: _Metric(label: strings.averageScore, value: '${summary.avgScore10.toStringAsFixed(1)} / 10', icon: Icons.star_rounded, valueColor: const Color(0xFF2563EB))),
+                  const SizedBox(width: 10),
+                  Expanded(child: _Metric(label: strings.totalQuestionsDone, value: '${summary.totalQuestions}', icon: Icons.quiz_rounded)),
+                ],
+              );
+            },
+          ),
+        ],
       ),
     );
   }
 }
 
 class _Metric extends StatelessWidget {
-  const _Metric({required this.label, required this.value});
+  const _Metric({
+    required this.label,
+    required this.value,
+    this.icon,
+    this.valueColor,
+  });
 
   final String label;
   final String value;
+  final IconData? icon;
+  final Color? valueColor;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 190,
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8FAFC),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: Theme.of(context).textTheme.labelLarge),
-          const SizedBox(height: 2),
-          Text(value, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+          Row(
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 16, color: const Color(0xFF64748B)),
+                const SizedBox(width: 6),
+              ],
+              Expanded(
+                child: Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF64748B),
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              color: valueColor ?? const Color(0xFF0F172A),
+              letterSpacing: -0.3,
+            ),
+          ),
         ],
       ),
     );
@@ -181,13 +275,50 @@ class _SuggestionCard extends StatelessWidget {
         : lang == AppLang.both
             ? '${block.titleVi} / ${block.titleEn}'
             : block.titleVi;
-    return Card(
-      color: Colors.amber.shade50,
-      child: ListTile(
-        minVerticalPadding: 12,
-        leading: const Icon(Icons.lightbulb_outline, color: Colors.amber),
-        title: Text(strings.studySuggestion, style: const TextStyle(fontWeight: FontWeight.bold)),
-        subtitle: Text('Khối ${block.block}: $title — ${block.accuracyPercent}% (${block.correct}/${block.total})'),
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFBEB),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFFDE68A), width: 1.2),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: const BoxDecoration(
+              color: Color(0xFFFDE68A),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(Icons.lightbulb_rounded, color: Color(0xFFB45309), size: 20),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  strings.studySuggestion,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14.5,
+                    color: Color(0xFF92400E),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Khối ${block.block}: $title — ${block.accuracyPercent}% (${block.correct}/${block.total})',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Color(0xFF78350F),
+                    height: 1.35,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -201,9 +332,9 @@ class _BlockProgressTile extends StatelessWidget {
   final AppLang lang;
 
   Color _color() {
-    if (block.total == 0 || block.accuracy < .5) return Colors.red.shade700;
-    if (block.accuracy < .8) return Colors.amber.shade800;
-    return Colors.green.shade700;
+    if (block.total == 0 || block.accuracy < .5) return const Color(0xFFDC2626);
+    if (block.accuracy < .8) return const Color(0xFFD97706);
+    return const Color(0xFF16A34A);
   }
 
   @override
@@ -217,35 +348,86 @@ class _BlockProgressTile extends StatelessWidget {
     final details = block.total == 0
         ? strings.noAttemptedQuestions
         : '${block.accuracyPercent}% · ${block.correct}/${block.total}';
-    return Card(
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
       child: Semantics(
         label: 'Khối ${block.block}: $title, $details',
-        child: Padding(
-          padding: const EdgeInsets.all(12),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: const Color(0xFFE2E8F0)),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
+                  Container(
+                    width: 32,
+                    height: 32,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF1F5F9),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      'K${block.block.toString().padLeft(2, '0')}',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF475569),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
                   Expanded(
-                    child: Text('Khối ${block.block}: $title', style: const TextStyle(fontWeight: FontWeight.w600)),
+                    child: Text(
+                      'Khối ${block.block}: $title',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14.5,
+                        color: Color(0xFF0F172A),
+                      ),
+                    ),
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    block.total == 0 ? '—' : '${block.accuracyPercent}%',
-                    style: TextStyle(fontWeight: FontWeight.bold, color: color),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: color.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      block.total == 0 ? '—' : '${block.accuracyPercent}%',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12,
+                        color: color,
+                      ),
+                    ),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
-              LinearProgressIndicator(
-                value: block.total == 0 ? 0 : block.accuracy,
-                minHeight: 10,
-                color: color,
-                backgroundColor: color.withValues(alpha: .15),
+              const SizedBox(height: 10),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(6),
+                child: LinearProgressIndicator(
+                  value: block.total == 0 ? 0 : block.accuracy,
+                  minHeight: 8,
+                  color: color,
+                  backgroundColor: const Color(0xFFF1F5F9),
+                ),
               ),
               const SizedBox(height: 6),
-              Text(details, style: Theme.of(context).textTheme.bodySmall),
+              Text(
+                details,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: Color(0xFF64748B),
+                ),
+              ),
             ],
           ),
         ),

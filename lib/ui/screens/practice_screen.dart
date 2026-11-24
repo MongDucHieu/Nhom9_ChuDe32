@@ -301,17 +301,30 @@ class _PracticeScreenState extends State<PracticeScreen> {
           children: [
             Expanded(
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(4),
+                borderRadius: BorderRadius.circular(8),
                 child: LinearProgressIndicator(
                   value: total > 0 ? (currentIdx + 1) / total : 0,
                   minHeight: 8,
+                  backgroundColor: const Color(0xFFE2E8F0),
+                  valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF2563EB)),
                 ),
               ),
             ),
             const SizedBox(width: 12),
-            Text(
-              '${currentIdx + 1}/$total',
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: const Color(0xFFEFF6FF),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                '${currentIdx + 1}/$total',
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 12,
+                  color: Color(0xFF1D4ED8),
+                ),
+              ),
             ),
           ],
         ),

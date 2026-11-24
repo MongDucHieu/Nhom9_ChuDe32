@@ -1,4 +1,4 @@
-/// Màn hình Thi thử: cấu hình → làm bài → kết quả.
+/// Màn hình Thi thử: cấu hình → làm bài → kết quả (Giao diện hiện đại).
 ///
 /// Luồng: [_ExamConfigView] → [_ExamQuizView] → ResultScreen.
 /// Timer tự động tạm dừng khi app vào nền, tiếp tục khi quay lại.
@@ -250,7 +250,6 @@ class _ExamConfigView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppStringsScope.of(context);
-    final theme = Theme.of(context);
 
     return Scaffold(
       appBar: AppBar(
@@ -259,19 +258,87 @@ class _ExamConfigView extends StatelessWidget {
       ),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 600),
+          constraints: const BoxConstraints(maxWidth: 640),
           child: ListView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
             children: [
+              // Header banner thông tin thi thử
+              Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFEF3C7),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(
+                        Icons.timer_outlined,
+                        color: Color(0xFFD97706),
+                        size: 26,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Thi thử tính giờ',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF0F172A),
+                            ),
+                          ),
+                          SizedBox(height: 3),
+                          Text(
+                            'Làm bài trong thời gian quy định, tự động nộp khi hết giờ',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: Color(0xFF64748B),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+
               // ── Số câu ──────────────────────────────────────────────────
-              Text('Số câu hỏi', style: theme.textTheme.titleMedium),
+              const Text(
+                'Số câu hỏi',
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF334155)),
+              ),
               const SizedBox(height: 8),
               Wrap(
-                spacing: 8,
+                spacing: 10,
+                runSpacing: 8,
                 children: countOptions.map((n) {
+                  final isSelected = selectedCount == n;
                   return ChoiceChip(
-                    label: Text('$n câu'),
-                    selected: selectedCount == n,
+                    label: Text(
+                      '$n câu',
+                      style: TextStyle(
+                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                        color: isSelected ? const Color(0xFF92400E) : const Color(0xFF334155),
+                      ),
+                    ),
+                    selected: isSelected,
+                    selectedColor: const Color(0xFFFEF3C7),
+                    backgroundColor: Colors.white,
+                    side: BorderSide(
+                      color: isSelected ? const Color(0xFFF59E0B) : const Color(0xFFCBD5E1),
+                      width: isSelected ? 1.5 : 1,
+                    ),
                     onSelected: (_) => onCountChanged(n),
                   );
                 }).toList(),
@@ -279,14 +346,31 @@ class _ExamConfigView extends StatelessWidget {
               const SizedBox(height: 20),
 
               // ── Thời gian ───────────────────────────────────────────────
-              Text('Thời gian (phút)', style: theme.textTheme.titleMedium),
+              const Text(
+                'Thời gian (phút)',
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF334155)),
+              ),
               const SizedBox(height: 8),
               Wrap(
-                spacing: 8,
+                spacing: 10,
+                runSpacing: 8,
                 children: minuteOptions.map((m) {
+                  final isSelected = selectedMinutes == m;
                   return ChoiceChip(
-                    label: Text('$m phút'),
-                    selected: selectedMinutes == m,
+                    label: Text(
+                      '$m phút',
+                      style: TextStyle(
+                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                        color: isSelected ? const Color(0xFF92400E) : const Color(0xFF334155),
+                      ),
+                    ),
+                    selected: isSelected,
+                    selectedColor: const Color(0xFFFEF3C7),
+                    backgroundColor: Colors.white,
+                    side: BorderSide(
+                      color: isSelected ? const Color(0xFFF59E0B) : const Color(0xFFCBD5E1),
+                      width: isSelected ? 1.5 : 1,
+                    ),
                     onSelected: (_) => onMinutesChanged(m),
                   );
                 }).toList(),
@@ -294,21 +378,49 @@ class _ExamConfigView extends StatelessWidget {
               const SizedBox(height: 20),
 
               // ── Khối kiến thức ──────────────────────────────────────────
-              Text('Khối kiến thức', style: theme.textTheme.titleMedium),
+              const Text(
+                'Khối kiến thức',
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF334155)),
+              ),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
-                runSpacing: 4,
+                runSpacing: 8,
                 children: [
                   ChoiceChip(
-                    label: const Text('Tất cả (300 câu)'),
+                    label: Text(
+                      'Tất cả (300 câu)',
+                      style: TextStyle(
+                        fontWeight: selectedBlock == null ? FontWeight.w700 : FontWeight.w500,
+                        color: selectedBlock == null ? const Color(0xFF1D4ED8) : const Color(0xFF334155),
+                      ),
+                    ),
                     selected: selectedBlock == null,
+                    selectedColor: const Color(0xFFDBEAFE),
+                    backgroundColor: Colors.white,
+                    side: BorderSide(
+                      color: selectedBlock == null ? const Color(0xFF2563EB) : const Color(0xFFCBD5E1),
+                      width: selectedBlock == null ? 1.5 : 1,
+                    ),
                     onSelected: (_) => onBlockChanged(null),
                   ),
                   ...List.generate(20, (i) => i + 1).map((b) {
+                    final isSelected = selectedBlock == b;
                     return ChoiceChip(
-                      label: Text('Khối $b'),
-                      selected: selectedBlock == b,
+                      label: Text(
+                        'Khối $b',
+                        style: TextStyle(
+                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                          color: isSelected ? const Color(0xFF1D4ED8) : const Color(0xFF334155),
+                        ),
+                      ),
+                      selected: isSelected,
+                      selectedColor: const Color(0xFFDBEAFE),
+                      backgroundColor: Colors.white,
+                      side: BorderSide(
+                        color: isSelected ? const Color(0xFF2563EB) : const Color(0xFFCBD5E1),
+                        width: isSelected ? 1.5 : 1,
+                      ),
                       onSelected: (_) => onBlockChanged(b),
                     );
                   }),
@@ -320,12 +432,22 @@ class _ExamConfigView extends StatelessWidget {
               SizedBox(
                 height: 52,
                 child: ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFD97706),
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
                   onPressed: onStart,
-                  icon: const Icon(Icons.play_arrow),
-                  label: Text(s.start,
-                      style: const TextStyle(fontSize: 16)),
+                  icon: const Icon(Icons.play_arrow_rounded, size: 24),
+                  label: Text(
+                    s.start,
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                  ),
                 ),
               ),
+              const SizedBox(height: 20),
             ],
           ),
         ),
@@ -360,9 +482,6 @@ class _ExamQuizViewState extends State<_ExamQuizView> {
     final q = _p.currentQuestion;
     final isWarning = _p.isWarning;
 
-    // Màu đồng hồ: đỏ khi cảnh báo
-    final timerColor = isWarning ? Colors.red.shade700 : null;
-
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
@@ -370,64 +489,105 @@ class _ExamQuizViewState extends State<_ExamQuizView> {
           children: [
             Text(s.exam),
             const Spacer(),
-            // Đồng hồ đếm ngược luôn hiển thị
-            AnimatedDefaultTextStyle(
-              duration: const Duration(milliseconds: 300),
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: timerColor ??
-                    Theme.of(context).appBarTheme.foregroundColor,
-                fontFeatures: const [FontFeature.tabularFigures()],
+            // Đồng hồ đếm ngược thiết kế dạng Pill nổi bật
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: isWarning ? const Color(0xFFFEF2F2) : const Color(0xFFF1F5F9),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: isWarning ? const Color(0xFFEF4444) : const Color(0xFFCBD5E1),
+                  width: 1.2,
+                ),
               ),
-              child: Text(_p.formattedRemainingTime),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    isWarning ? Icons.warning_amber_rounded : Icons.timer_outlined,
+                    color: isWarning ? const Color(0xFFDC2626) : const Color(0xFF475569),
+                    size: 18,
+                  ),
+                  const SizedBox(width: 6),
+                  AnimatedDefaultTextStyle(
+                    duration: const Duration(milliseconds: 300),
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: isWarning ? const Color(0xFFDC2626) : const Color(0xFF0F172A),
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                    child: Text(_p.formattedRemainingTime),
+                  ),
+                ],
+              ),
             ),
-            if (isWarning) ...[
-              const SizedBox(width: 6),
-              const Icon(Icons.warning_amber_rounded,
-                  color: Colors.red, size: 20),
-            ],
-            const SizedBox(width: 8),
           ],
         ),
         actions: [
           // Nút xem lưới câu hỏi
           IconButton(
             icon: Icon(
-              _showReviewGrid ? Icons.grid_off : Icons.grid_view,
+              _showReviewGrid ? Icons.grid_off_rounded : Icons.grid_view_rounded,
             ),
             tooltip: 'Xem tổng quan',
             onPressed: () =>
                 setState(() => _showReviewGrid = !_showReviewGrid),
           ),
-          // Nút nộp bài
+          // Nút nộp bài (Giữ nguyên TextButton để tương thích widget test)
           TextButton(
+            style: TextButton.styleFrom(
+              foregroundColor: const Color(0xFFDC2626),
+            ),
             onPressed: widget.onSubmit,
-            child: Text(s.submit,
-                style: const TextStyle(fontWeight: FontWeight.bold)),
+            child: Text(
+              s.submit,
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+            ),
           ),
         ],
       ),
       body: Column(
         children: [
           // ── Thanh tiến trình ──────────────────────────────────────────
-          LinearProgressIndicator(
-            value: _p.totalQuestions == 0
-                ? 0
-                : (_p.currentIndex + 1) / _p.totalQuestions,
+          ClipRRect(
+            borderRadius: BorderRadius.zero,
+            child: LinearProgressIndicator(
+              value: _p.totalQuestions == 0
+                  ? 0
+                  : (_p.currentIndex + 1) / _p.totalQuestions,
+              minHeight: 6,
+              backgroundColor: const Color(0xFFE2E8F0),
+              valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF2563EB)),
+            ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
                   '${s.question} ${_p.currentIndex + 1} ${s.of} ${_p.totalQuestions}',
-                  style: Theme.of(context).textTheme.labelMedium,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF475569),
+                  ),
                 ),
-                Text(
-                  'Đã làm: ${_p.userAnswers.length}/${_p.totalQuestions}',
-                  style: Theme.of(context).textTheme.labelMedium,
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEFF6FF),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    'Đã làm: ${_p.userAnswers.length}/${_p.totalQuestions}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF1D4ED8),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -436,17 +596,20 @@ class _ExamQuizViewState extends State<_ExamQuizView> {
           // ── Lưới xem lại hoặc câu hỏi ────────────────────────────────
           Expanded(
             child: _showReviewGrid
-                ? _ReviewGrid(provider: _p, onTap: (i) {
-                    _p.goToQuestion(i);
-                    setState(() => _showReviewGrid = false);
-                  })
+                ? _ReviewGrid(
+                    provider: _p,
+                    onTap: (i) {
+                      _p.goToQuestion(i);
+                      setState(() => _showReviewGrid = false);
+                    },
+                  )
                 : Center(
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 640),
+                      constraints: const BoxConstraints(maxWidth: 680),
                       child: q == null
                           ? const SizedBox.shrink()
                           : SingleChildScrollView(
-                              padding: const EdgeInsets.all(16),
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                               child: QuestionCard(
                                 question: q,
                                 lang: lang,
@@ -471,30 +634,39 @@ class _ExamQuizViewState extends State<_ExamQuizView> {
           // ── Điều hướng Trước / Sau ────────────────────────────────────
           if (!_showReviewGrid)
             SafeArea(
-              child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  border: Border(top: BorderSide(color: Color(0xFFE2E8F0))),
+                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     SizedBox(
                       height: 48,
                       child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        ),
                         onPressed: _p.currentIndex > 0
                             ? _p.previousQuestion
                             : null,
-                        icon: const Icon(Icons.arrow_back),
+                        icon: const Icon(Icons.arrow_back_rounded, size: 18),
                         label: const Text('Trước'),
                       ),
                     ),
                     SizedBox(
                       height: 48,
                       child: ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        ),
                         onPressed:
                             _p.currentIndex < _p.totalQuestions - 1
                                 ? _p.nextQuestion
                                 : null,
-                        icon: const Icon(Icons.arrow_forward),
+                        icon: const Icon(Icons.arrow_forward_rounded, size: 18),
                         label: Text(s.next),
                       ),
                     ),
@@ -520,14 +692,12 @@ class _ReviewGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
     return GridView.builder(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 60,
-        mainAxisSpacing: 8,
-        crossAxisSpacing: 8,
+        maxCrossAxisExtent: 64,
+        mainAxisSpacing: 10,
+        crossAxisSpacing: 10,
         childAspectRatio: 1,
       ),
       itemCount: provider.totalQuestions,
@@ -538,39 +708,42 @@ class _ReviewGrid extends StatelessWidget {
 
         Color bg;
         Color fg;
+        Border? border;
+
         if (isCurrent) {
-          bg = colorScheme.primary;
-          fg = colorScheme.onPrimary;
+          bg = const Color(0xFF2563EB);
+          fg = Colors.white;
+          border = Border.all(color: const Color(0xFF1D4ED8), width: 2);
         } else if (answered) {
-          bg = colorScheme.secondaryContainer;
-          fg = colorScheme.onSecondaryContainer;
+          bg = const Color(0xFFEFF6FF);
+          fg = const Color(0xFF1D4ED8);
+          border = Border.all(color: const Color(0xFF93C5FD), width: 1.2);
         } else {
-          bg = colorScheme.surfaceContainerHighest;
-          fg = colorScheme.onSurfaceVariant;
+          bg = const Color(0xFFF8FAFC);
+          fg = const Color(0xFF64748B);
+          border = Border.all(color: const Color(0xFFE2E8F0), width: 1);
         }
 
         return Semantics(
           label: 'Câu ${i + 1}${answered ? ", đã trả lời" : ", chưa trả lời"}',
           button: true,
-          child: InkWell(
-            onTap: () => onTap(i),
-            borderRadius: BorderRadius.circular(8),
-            child: Container(
-              decoration: BoxDecoration(
-                color: bg,
-                borderRadius: BorderRadius.circular(8),
-                border: isCurrent
-                    ? Border.all(
-                        color: colorScheme.primary, width: 2)
-                    : null,
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                '${i + 1}',
-                style: TextStyle(
-                  color: fg,
-                  fontWeight:
-                      isCurrent ? FontWeight.bold : FontWeight.normal,
+          child: Material(
+            color: bg,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: border.top,
+            ),
+            child: InkWell(
+              onTap: () => onTap(i),
+              borderRadius: BorderRadius.circular(12),
+              child: Center(
+                child: Text(
+                  '${i + 1}',
+                  style: TextStyle(
+                    color: fg,
+                    fontSize: 15,
+                    fontWeight: isCurrent || answered ? FontWeight.w700 : FontWeight.w500,
+                  ),
                 ),
               ),
             ),

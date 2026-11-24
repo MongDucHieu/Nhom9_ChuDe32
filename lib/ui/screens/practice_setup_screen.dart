@@ -1,4 +1,4 @@
-/// Màn hình Cài đặt cấu hình Luyện tập: Chọn khối kiến thức (1..20) và số lượng câu hỏi (10/20/30/50).
+/// Màn hình Cài đặt cấu hình Luyện tập: Chọn khối kiến thức (1..20) và số lượng câu hỏi (10/20/30/50) (Giao diện hiện đại).
 library;
 
 import 'package:bilingual_quiz_app/l10n/app_strings.dart';
@@ -80,48 +80,57 @@ class _PracticeSetupScreenState extends State<PracticeSetupScreen> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 680),
           child: ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
             children: [
               // Header Card giới thiệu
-              Card(
-                elevation: 1,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 24,
-                        backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-                        child: Icon(
-                          Icons.tune,
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
+              Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFEFF6FF),
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              isBilingual ? 'Tuỳ chỉnh bài luyện tập' : 'Thiết lập luyện tập',
-                              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              isBilingual
-                                  ? 'Chọn khối chủ đề và số lượng câu hỏi phù hợp'
-                                  : 'Chọn khối chủ đề trong 20 khối và số câu mong muốn',
-                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                    color: Colors.grey.shade700,
-                                  ),
-                            ),
-                          ],
-                        ),
+                      child: const Icon(
+                        Icons.tune_rounded,
+                        color: Color(0xFF2563EB),
+                        size: 26,
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            isBilingual ? 'Tuỳ chỉnh bài luyện tập' : 'Thiết lập luyện tập',
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF0F172A),
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            isBilingual
+                                ? 'Chọn khối chủ đề và số lượng câu hỏi phù hợp'
+                                : 'Chọn khối chủ đề trong 20 khối và số câu mong muốn',
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: Color(0xFF64748B),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 20),
@@ -129,24 +138,34 @@ class _PracticeSetupScreenState extends State<PracticeSetupScreen> {
               // 1. Chọn số câu hỏi: 10 / 20 / 30 / 50
               Text(
                 isBilingual ? 'Số câu hỏi / Number of questions' : 'Số câu hỏi',
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF334155),
+                ),
               ),
               const SizedBox(height: 10),
               Wrap(
-                spacing: 12,
+                spacing: 10,
                 runSpacing: 8,
                 children: _countOptions.map((count) {
                   final isSelected = _selectedCount == count;
                   return ChoiceChip(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     label: Text(
                       '$count câu',
                       style: TextStyle(
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                        color: isSelected ? const Color(0xFF1D4ED8) : const Color(0xFF334155),
                       ),
                     ),
                     selected: isSelected,
+                    selectedColor: const Color(0xFFDBEAFE),
+                    backgroundColor: Colors.white,
+                    side: BorderSide(
+                      color: isSelected ? const Color(0xFF3B82F6) : const Color(0xFFCBD5E1),
+                      width: isSelected ? 1.5 : 1,
+                    ),
                     onSelected: (selected) {
                       if (selected) {
                         setState(() => _selectedCount = count);
@@ -155,7 +174,7 @@ class _PracticeSetupScreenState extends State<PracticeSetupScreen> {
                   );
                 }).toList(),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 22),
 
               // 2. Chọn khối trong 20 khối kiến thức
               Row(
@@ -163,12 +182,18 @@ class _PracticeSetupScreenState extends State<PracticeSetupScreen> {
                 children: [
                   Text(
                     isBilingual ? 'Khối kiến thức / Topic Blocks' : 'Khối kiến thức',
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF334155),
+                    ),
                   ),
                   if (_selectedBlock != null)
                     TextButton(
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        minimumSize: const Size(0, 36),
+                      ),
                       onPressed: () => setState(() => _selectedBlock = null),
                       child: Text(isBilingual ? 'Chọn tất cả / All' : 'Chọn tất cả'),
                     ),
@@ -177,84 +202,119 @@ class _PracticeSetupScreenState extends State<PracticeSetupScreen> {
               const SizedBox(height: 8),
 
               // Mục chọn: Tất cả khối
-              Card(
-                margin: const EdgeInsets.symmetric(vertical: 4),
+              Material(
+                color: _selectedBlock == null ? const Color(0xFFEFF6FF) : Colors.white,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(14),
                   side: BorderSide(
-                    color: _selectedBlock == null
-                        ? Theme.of(context).colorScheme.primary
-                        : Colors.grey.shade300,
+                    color: _selectedBlock == null ? const Color(0xFF2563EB) : const Color(0xFFE2E8F0),
                     width: _selectedBlock == null ? 2 : 1,
                   ),
                 ),
-                color: _selectedBlock == null
-                    ? Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.3)
-                    : null,
-                child: ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: _selectedBlock == null
-                        ? Theme.of(context).colorScheme.primary
-                        : Colors.grey.shade200,
-                    foregroundColor: _selectedBlock == null ? Colors.white : Colors.black87,
-                    child: const Icon(Icons.all_inclusive, size: 20),
-                  ),
-                  title: Text(
-                    isBilingual ? 'Tất cả các khối (Toàn bộ 300 câu)' : 'Tất cả các khối (300 câu)',
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  subtitle: Text(
-                    isBilingual
-                        ? 'Trộn ngẫu nhiên câu hỏi từ toàn bộ 20 khối'
-                        : 'Câu hỏi ngẫu nhiên trong toàn bộ ngân hàng đề',
-                  ),
-                  trailing: _selectedBlock == null
-                      ? Icon(Icons.check_circle, color: Theme.of(context).colorScheme.primary)
-                      : null,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(14),
                   onTap: () => setState(() => _selectedBlock = null),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 20,
+                          backgroundColor: _selectedBlock == null ? const Color(0xFF2563EB) : const Color(0xFFF1F5F9),
+                          foregroundColor: _selectedBlock == null ? Colors.white : const Color(0xFF475569),
+                          child: const Icon(Icons.all_inclusive_rounded, size: 20),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                isBilingual ? 'Tất cả các khối (Toàn bộ 300 câu)' : 'Tất cả các khối (300 câu)',
+                                style: TextStyle(
+                                  fontWeight: _selectedBlock == null ? FontWeight.w700 : FontWeight.w600,
+                                  fontSize: 15,
+                                  color: const Color(0xFF0F172A),
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                isBilingual
+                                    ? 'Trộn ngẫu nhiên câu hỏi từ toàn bộ 20 khối'
+                                    : 'Câu hỏi ngẫu nhiên trong toàn bộ ngân hàng đề',
+                                style: const TextStyle(fontSize: 12.5, color: Color(0xFF64748B)),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (_selectedBlock == null)
+                          const Icon(Icons.check_circle_rounded, color: Color(0xFF2563EB), size: 22),
+                      ],
+                    ),
+                  ),
                 ),
               ),
+              const SizedBox(height: 8),
 
               // 20 khối danh sách
-              for (final block in PracticeSetupScreen.allBlocks)
-                Card(
-                  margin: const EdgeInsets.symmetric(vertical: 4),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    side: BorderSide(
-                      color: _selectedBlock == block.number
-                          ? Theme.of(context).colorScheme.primary
-                          : Colors.grey.shade300,
-                      width: _selectedBlock == block.number ? 2 : 1,
-                    ),
-                  ),
-                  color: _selectedBlock == block.number
-                      ? Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.3)
-                      : null,
-                  child: ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: _selectedBlock == block.number
-                          ? Theme.of(context).colorScheme.primary
-                          : Colors.grey.shade200,
-                      foregroundColor: _selectedBlock == block.number ? Colors.white : Colors.black87,
-                      child: Text(
-                        'K${block.number.toString().padLeft(2, '0')}',
-                        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+              for (final block in PracticeSetupScreen.allBlocks) ...[
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Material(
+                    color: _selectedBlock == block.number ? const Color(0xFFEFF6FF) : Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      side: BorderSide(
+                        color: _selectedBlock == block.number ? const Color(0xFF2563EB) : const Color(0xFFE2E8F0),
+                        width: _selectedBlock == block.number ? 2 : 1,
                       ),
                     ),
-                    title: Text(
-                      block.title(lang),
-                      style: TextStyle(
-                        fontWeight: _selectedBlock == block.number ? FontWeight.bold : FontWeight.normal,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: () => setState(() => _selectedBlock = block.number),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        child: Row(
+                          children: [
+                            CircleAvatar(
+                              radius: 18,
+                              backgroundColor: _selectedBlock == block.number ? const Color(0xFF2563EB) : const Color(0xFFF1F5F9),
+                              foregroundColor: _selectedBlock == block.number ? Colors.white : const Color(0xFF475569),
+                              child: Text(
+                                'K${block.number.toString().padLeft(2, '0')}',
+                                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+                              ),
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    block.title(lang),
+                                    style: TextStyle(
+                                      fontWeight: _selectedBlock == block.number ? FontWeight.w700 : FontWeight.w600,
+                                      fontSize: 14.5,
+                                      color: const Color(0xFF0F172A),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    '${block.count} câu hỏi',
+                                    style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (_selectedBlock == block.number)
+                              const Icon(Icons.check_circle_rounded, color: Color(0xFF2563EB), size: 22),
+                          ],
+                        ),
                       ),
                     ),
-                    subtitle: Text('${block.count} câu hỏi'),
-                    trailing: _selectedBlock == block.number
-                        ? Icon(Icons.check_circle, color: Theme.of(context).colorScheme.primary)
-                        : null,
-                    onTap: () => setState(() => _selectedBlock = block.number),
                   ),
                 ),
+              ],
 
               const SizedBox(height: 24),
 
@@ -272,16 +332,16 @@ class _PracticeSetupScreenState extends State<PracticeSetupScreen> {
                       ),
                     );
                   },
-                  icon: const Icon(Icons.play_arrow),
+                  icon: const Icon(Icons.play_arrow_rounded, size: 22),
                   label: Text(
                     isBilingual
                         ? 'Bắt đầu luyện tập / Start Practice'
                         : 'Bắt đầu luyện tập ($_selectedCount câu)',
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                   ),
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 24),
             ],
           ),
         ),

@@ -1,5 +1,5 @@
 /// Màn hình Làm lại câu sai: đọc danh sách mã câu sai từ máy, nạp câu tương ứng,
-/// hiển thị từng câu theo kiểu Luyện tập (QuestionCard + OptionTile).
+/// hiển thị từng câu theo kiểu Luyện tập (QuestionCard + OptionTile) (Giao diện hiện đại).
 ///
 /// Luồng:
 ///   Loading → đọc WrongRepository + QuestionRepository
@@ -13,6 +13,7 @@ import 'package:bilingual_quiz_app/data/datasources/question_local_datasource.da
 import 'package:bilingual_quiz_app/data/repositories/history_repository_impl.dart';
 import 'package:bilingual_quiz_app/data/repositories/question_repository_impl.dart';
 import 'package:bilingual_quiz_app/data/repositories/wrong_repository_impl.dart';
+import 'package:bilingual_quiz_app/data/models/question.dart';
 import 'package:bilingual_quiz_app/l10n/app_strings.dart';
 import 'package:bilingual_quiz_app/logic/providers/language_provider.dart';
 import 'package:bilingual_quiz_app/logic/providers/wrong_provider.dart';
@@ -77,7 +78,7 @@ class _WrongRetryScreenState extends State<WrongRetryScreen> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red.shade700,
+              backgroundColor: const Color(0xFFDC2626),
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.pop(ctx, true),
@@ -100,7 +101,7 @@ class _WrongRetryScreenState extends State<WrongRetryScreen> {
     return ListenableBuilder(
       listenable: _provider,
       builder: (ctx, _) {
-        // ── Loading ────────────────────────────────────────────────────────
+        // Trạng thái Loading
         if (_provider.isLoading) {
           return Scaffold(
             appBar: AppBar(title: Text(s.wrongRetry)),
@@ -108,14 +109,10 @@ class _WrongRetryScreenState extends State<WrongRetryScreen> {
           );
         }
 
-        // ── Error ──────────────────────────────────────────────────────────
+        // Trạng thái Error
         if (_provider.hasError) {
           return Scaffold(
-            appBar: AppBar(
-              title: Text(s.wrongRetry),
-              leading: BackButton(
-                  onPressed: () => Navigator.of(ctx).maybePop()),
-            ),
+            appBar: AppBar(title: Text(s.wrongRetry)),
             body: ErrorView(
               message: _provider.errorMessage ?? s.errorBody,
               retryLabel: s.retry,
@@ -124,15 +121,15 @@ class _WrongRetryScreenState extends State<WrongRetryScreen> {
           );
         }
 
-        // ── Empty: không còn câu sai nào ──────────────────────────────────
+        // Trạng thái Empty: Chúc mừng không có câu sai
         if (_provider.isEmpty) {
-          return _EmptyCongratulationsScreen(onRetry: _provider.loadWrongQuestions);
+          return const _WrongEmptyView();
         }
 
-        // ── Màn hình làm bài ───────────────────────────────────────────────
+        // Màn hình làm bài câu sai
         return _WrongQuizView(
           provider: _provider,
-          onClearAll: () => _confirmClearAll(ctx),
+          onClearAll: () => _confirmClearAll(context),
         );
       },
     );
@@ -140,13 +137,11 @@ class _WrongRetryScreenState extends State<WrongRetryScreen> {
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-//  Màn hình chúc mừng khi hết câu sai
+//  Màn hình Empty: Chúc mừng không có câu sai
 // ════════════════════════════════════════════════════════════════════════════
 
-class _EmptyCongratulationsScreen extends StatelessWidget {
-  const _EmptyCongratulationsScreen({required this.onRetry});
-
-  final VoidCallback onRetry;
+class _WrongEmptyView extends StatelessWidget {
+  const _WrongEmptyView();
 
   @override
   Widget build(BuildContext context) {
@@ -162,32 +157,49 @@ class _EmptyCongratulationsScreen extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),
           child: Padding(
-            padding: const EdgeInsets.all(32),
+            padding: const EdgeInsets.all(28),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text('🎉', style: TextStyle(fontSize: 72)),
-                const SizedBox(height: 16),
-                Text(
+                Container(
+                  padding: const EdgeInsets.all(22),
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFFEF3C7),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Text('🎉', style: TextStyle(fontSize: 56)),
+                ),
+                const SizedBox(height: 20),
+                const Text(
                   'Tuyệt vời!',
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF0F172A),
+                    letterSpacing: -0.4,
+                  ),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 8),
-                Text(
+                const Text(
                   'Bạn đã làm đúng tất cả các câu sai.\nHãy tiếp tục luyện tập để củng cố thêm!',
-                  style: Theme.of(context).textTheme.bodyMedium,
+                  style: TextStyle(
+                    fontSize: 14.5,
+                    color: Color(0xFF64748B),
+                    height: 1.4,
+                  ),
                   textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: 32),
+                const SizedBox(height: 28),
 
                 // Nút Luyện tập thêm
                 SizedBox(
                   width: double.infinity,
                   height: 52,
                   child: ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    ),
                     onPressed: () {
                       Navigator.of(context).pushReplacement(
                         MaterialPageRoute(
@@ -195,8 +207,8 @@ class _EmptyCongratulationsScreen extends StatelessWidget {
                         ),
                       );
                     },
-                    icon: const Icon(Icons.school),
-                    label: const Text('Luyện tập thêm'),
+                    icon: const Icon(Icons.school_rounded, size: 22),
+                    label: const Text('Luyện tập thêm', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -206,10 +218,15 @@ class _EmptyCongratulationsScreen extends StatelessWidget {
                   width: double.infinity,
                   height: 52,
                   child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      side: const BorderSide(color: Color(0xFFCBD5E1), width: 1.2),
+                      foregroundColor: const Color(0xFF334155),
+                    ),
                     onPressed: () =>
                         Navigator.of(context).popUntil((r) => r.isFirst),
-                    icon: const Icon(Icons.home),
-                    label: Text(s.backToHome),
+                    icon: const Icon(Icons.home_rounded, size: 22),
+                    label: Text(s.backToHome, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
                   ),
                 ),
               ],
@@ -257,23 +274,44 @@ class _WrongQuizView extends StatelessWidget {
       body: Column(
         children: [
           // ── Thanh tiến trình ────────────────────────────────────────────
-          LinearProgressIndicator(
-            value: provider.totalQuestions == 0
-                ? 0
-                : (provider.currentIndex + 1) / provider.totalQuestions,
+          ClipRRect(
+            borderRadius: BorderRadius.zero,
+            child: LinearProgressIndicator(
+              value: provider.totalQuestions == 0
+                  ? 0
+                  : (provider.currentIndex + 1) / provider.totalQuestions,
+              minHeight: 6,
+              backgroundColor: const Color(0xFFE2E8F0),
+              valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFDC2626)),
+            ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
                   '${s.question} ${provider.currentIndex + 1} ${s.of} ${provider.totalQuestions}',
-                  style: Theme.of(context).textTheme.labelMedium,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF475569),
+                  ),
                 ),
-                Text(
-                  'Còn lại: ${provider.totalQuestions - provider.currentIndex} câu',
-                  style: Theme.of(context).textTheme.labelMedium,
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFEF2F2),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    'Còn lại: ${provider.totalQuestions - provider.currentIndex} câu',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFFDC2626),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -283,11 +321,11 @@ class _WrongQuizView extends StatelessWidget {
           Expanded(
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 640),
+                constraints: const BoxConstraints(maxWidth: 680),
                 child: q == null
                     ? const SizedBox.shrink()
                     : SingleChildScrollView(
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                         child: _WrongQuestionWrapper(
                           key: ValueKey(q.number),
                           question: q,
@@ -302,30 +340,39 @@ class _WrongQuizView extends StatelessWidget {
 
           // ── Điều hướng Trước / Sau ─────────────────────────────────────
           SafeArea(
-            child: Padding(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                border: Border(top: BorderSide(color: Color(0xFFE2E8F0))),
+              ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   SizedBox(
                     height: 48,
                     child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
                       onPressed: provider.currentIndex > 0
                           ? provider.previousQuestion
                           : null,
-                      icon: const Icon(Icons.arrow_back),
+                      icon: const Icon(Icons.arrow_back_rounded, size: 18),
                       label: const Text('Trước'),
                     ),
                   ),
                   SizedBox(
                     height: 48,
                     child: ElevatedButton.icon(
-                      onPressed:
-                          provider.currentIndex < provider.totalQuestions - 1
-                              ? provider.nextQuestion
-                              : null,
-                      icon: const Icon(Icons.arrow_forward),
+                      style: ElevatedButton.styleFrom(
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                      onPressed: provider.currentIndex <
+                              provider.totalQuestions - 1
+                          ? provider.nextQuestion
+                          : null,
+                      icon: const Icon(Icons.arrow_forward_rounded, size: 18),
                       label: Text(s.next),
                     ),
                   ),
@@ -340,7 +387,7 @@ class _WrongQuizView extends StatelessWidget {
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-//  Wrapper câu hỏi — xử lý logic xóa câu khi trả lời đúng
+//  Wrapper xử lý logic cho từng câu hỏi sai
 // ════════════════════════════════════════════════════════════════════════════
 
 class _WrongQuestionWrapper extends StatefulWidget {
@@ -352,7 +399,7 @@ class _WrongQuestionWrapper extends StatefulWidget {
     required this.strings,
   });
 
-  final dynamic question; // Question
+  final Question question;
   final AppLang lang;
   final WrongProvider provider;
   final AppStrings strings;
@@ -363,52 +410,40 @@ class _WrongQuestionWrapper extends StatefulWidget {
 
 class _WrongQuestionWrapperState extends State<_WrongQuestionWrapper> {
   String? _selected;
-  bool _revealed = false;
-  bool _removedFromWrong = false;
+  bool _answered = false;
 
-  Future<void> _onSelect(String choice) async {
-    if (_revealed) return;
+  void _onSelect(String choice) {
+    if (_answered) return;
     setState(() {
       _selected = choice;
-      _revealed = true;
+      _answered = true;
     });
-
-    final q = widget.question;
-    final isCorrect = q.isCorrect(choice);
-
-    // Cập nhật WrongRepository ngay tức thì
-    final wrongRepo = WrongRepositoryImpl(const LocalStore());
-    if (isCorrect && !_removedFromWrong) {
-      _removedFromWrong = true;
-      await wrongRepo.removeWrongQuestion(q.number, codeId: q.codeId);
-    } else if (!isCorrect) {
-      // Vẫn giữ lại — đảm bảo có trong danh sách
-      await wrongRepo.addWrongQuestion(q.number, codeId: q.codeId);
-    }
+    // Gọi provider để cập nhật kết quả
+    widget.provider.selectAnswer(widget.question.number, choice);
   }
 
   void _onNext() {
-    // Nếu đúng và còn câu → chuyển câu tiếp; nếu là câu cuối → reload
     if (widget.provider.currentIndex < widget.provider.totalQuestions - 1) {
       widget.provider.nextQuestion();
     } else {
-      // Hết bộ → reload để loại bỏ câu đã đúng khỏi UI
-      widget.provider.loadWrongQuestions();
+      // Đã là câu cuối cùng
+      Navigator.of(context).maybePop();
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final isLast =
+        widget.provider.currentIndex >= widget.provider.totalQuestions - 1;
+
     return QuestionCard(
       question: widget.question,
       lang: widget.lang,
       selected: _selected,
-      revealAnswer: _revealed,
-      onSelect: _revealed ? null : _onSelect,
-      onNext: _revealed ? _onNext : null,
-      nextLabel: widget.provider.currentIndex < widget.provider.totalQuestions - 1
-          ? widget.strings.next
-          : 'Cập nhật danh sách',
+      revealAnswer: _answered,
+      onSelect: _onSelect,
+      onNext: _answered ? _onNext : null,
+      nextLabel: isLast ? 'Hoàn thành' : widget.strings.next,
     );
   }
 }
