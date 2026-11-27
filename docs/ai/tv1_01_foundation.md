@@ -1,6 +1,6 @@
 # TV1.01 — Nền tảng dự án
 
-**Ngày:** Trước handoff TV2 (xem `HANDOFF-2.md`)  
+**Ngày:** Giai đoạn nền tảng TV1  
 **Người:** Thành viên 1 / nhóm tiền nhiệm  
 **Công cụ AI:** Không có log công cụ gốc; tài liệu này tổng hợp từ code và handoff hiện hữu  
 **Mục tiêu:** Thiết lập kiến trúc Flutter ba tầng, mô hình câu hỏi/kết quả và kho dữ liệu cục bộ  

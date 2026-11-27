@@ -65,7 +65,9 @@ Kết quả chi tiết nằm tại docs/test_results.md. Bộ test hiện có 67
 
 ## 7. Dùng AI
 
-AI Agent được dùng để đọc codebase, phân tích kiến trúc, triển khai Thống kê/Cài đặt/CI/release, viết test và chạy kiểm tra chất lượng. AI chỉ hỗ trợ kỹ thuật. Nội dung dữ liệu, quyết định nghiệp vụ và kiểm thử với người dùng thật phải do nhóm rà soát. Nhật ký theo giai đoạn nằm tại docs/ai/.
+Thành viên 2 sử dụng GitHub Copilot SDK trong VS Code, Gemini và ChatGPT để hỗ trợ phân tích codebase, viết nháp mã/tài liệu, tìm lỗi và đề xuất test. Thành viên 3 sử dụng cùng các công cụ này cho thống kê, cài đặt, trợ năng, CI và release.
+
+Tất cả nội dung do AI hỗ trợ đã được thành viên đọc lại, chỉnh sửa và chạy thử trước khi nộp. Nhật ký nằm tại [docs/ai/tv2.md](docs/ai/tv2.md) và [docs/ai/tv3.md](docs/ai/tv3.md).
 
 ## 8. Link APK / Release
 
