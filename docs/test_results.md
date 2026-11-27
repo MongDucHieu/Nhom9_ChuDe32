@@ -1,22 +1,26 @@
 # Kết quả kiểm thử
 
-| Tên test | Kiểm tra cái gì | Kết quả |
+Thời điểm chạy: 27/11/2026, trên Windows, Flutter stable (lệnh lutter analyze và lutter test).
+
+## Kết quả tổng
+
+- lutter analyze: **No issues found** (0 lỗi, 0 cảnh báo).
+- lutter test: **68 test, tất cả PASS** (All tests passed!).
+
+## Nhóm test chính
+
+| Nhóm | File tiêu biểu | Kiểm tra gì |
 |---|---|---|
-| `test/unit/exam_timer_test.dart` | Timer đếm ngược, pause/resume, callback hết giờ và dispose | PASS |
-| `test/unit/i18n_test.dart` | Bảng chuỗi 3 ngôn ngữ và lưu/đọc LanguageProvider | PASS |
-| `test/unit/providers_test.dart` | Luồng Provider Luyện tập, Thi thử và Làm lại câu sai | PASS |
-| `test/unit/tv2_01_shuffle_test.dart` đến `tv2_06_language_switch_test.dart` | Trộn/chấm/lọc theo khối/timer/câu sai/đổi ngôn ngữ giữa bài | PASS |
-| `test/unit/tv3_01_stats_service_test.dart` | Gom lịch sử theo 20 `question_range`, tổng quan và khối yếu | PASS |
-| `test/unit/tv3_02_stats_provider_test.dart` | Empty/Error và xóa lịch sử hỏng của thống kê | PASS |
-| `test/unit/tv3_03_settings_provider_test.dart` | Lưu mặc định Thi thử, reset lịch sử/câu sai/cài đặt | PASS |
-| `test/widget/home_screen_states_test.dart` và `home_screen_test.dart` | Menu Trang chủ, i18n và 3 trạng thái UI | PASS |
-| `test/widget/practice_screen_test.dart`, `practice_widgets_test.dart`, `tv2_01_practice_flow_test.dart` | Thiết lập/làm bài, OptionTile, phản hồi và giải thích | PASS |
-| `test/widget/tv2_02_exam_submit_test.dart` | Luồng thi thử, nộp bài và kết quả | PASS |
-| `test/widget/tv2_03_wrong_empty_test.dart`, `wrong_retry_screen_test.dart` | Empty/Loading/Error và ôn câu sai | PASS |
-| `test/widget/tv3_04_accessibility_test.dart` | Nhãn semantics, tương phản màu và vùng chạm Android cho Home/Luyện tập | PASS |
+| Unit – Provider | 	est/unit/providers_test.dart, 	est/unit/wrong_repository_test.dart, 	est/unit/tv2_05_wrong_list_test.dart | Luyện tập, Thi thử, Làm lại câu sai; tự lưu/xóa câu sai khi chọn đáp án |
+| Unit – Timer Thi thử | 	est/unit/tv2_04_timer_test.dart | Hết giờ tự nộp bài; pause/resume đếm giờ trong ExamProvider |
+| Unit – Quiz, chấm điểm, lọc | 	est/unit/tv2_01_shuffle_test.dart đến 	v2_03_filter_block_test.dart, quiz_service_test.dart | Trộn đề, chấm điểm, lọc theo khối |
+| Unit – Thống kê, Cài đặt, i18n | 	est/unit/tv3_01_stats_service_test.dart, 	v3_02_stats_provider_test.dart, 	v3_03_settings_provider_test.dart, i18n_test.dart | Thống kê 20 khối, xóa dữ liệu, chuyển ngôn ngứ |
+| Widget | 	est/widget/wrong_retry_screen_test.dart, 	v2_03_wrong_empty_test.dart, 	v2_01_practice_flow_test.dart, 	v2_02_exam_submit_test.dart, home_screen*_test.dart, practice_*_test.dart | Trạng thái Loading/Empty/Error, luồng luyện tập và thi thử |
+| Trợ năng | 	est/widget/tv3_04_accessibility_test.dart | Nhãn semantics, vùng chạm tối thiểu |
+| Cài đặt | 	est/widget/tv3_05_settings_test.dart | Đủ 3 lựa chọn ngôn ngỮf, không che hiệu ứng ink splash |
 
-## Tổng kết
+## Thay đổi liên quan đến test trong đợt sửa này
 
-- `flutter analyze`: **No issues found**.
-- `flutter test`: **79 tests passed** sau khi bổ sung hai test trợ năng TV3.
-- Hai test trợ năng chạy đúng theme `AppTheme.light` trong `MaterialApp`, không dùng theme giả.
+- Xóa 	est/unit/exam_timer_test.dart cùng lib/logic/services/exam_timer.dart, vì ExamTimer không được dùng trong app. Timer thật nằm trong ExamProvider.
+- Viết lại 	est/unit/tv2_04_timer_test.dart để kiểm tra trực tiếp ExamProvider.
+- Cập nhật các test WrongProvider và widget WrongRetryScreen để truyền WrongRepository giả.

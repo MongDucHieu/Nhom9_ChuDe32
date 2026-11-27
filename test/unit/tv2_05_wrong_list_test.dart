@@ -69,15 +69,15 @@ void main() {
       await pProvider.loadQuestions(count: 2);
 
       // Trả lời sai câu 1 (chọn 'C' thay vì 'A')
-      pProvider.selectAnswer(1, 'C');
+      await pProvider.selectAnswer(1, 'C');
       expect(wrongRepo.wrongNumbers, contains(1));
 
       // Trả lời đúng câu 2 (chọn 'B')
-      pProvider.selectAnswer(2, 'B');
+      await pProvider.selectAnswer(2, 'B');
       expect(wrongRepo.wrongNumbers, isNot(contains(2)));
 
       // Trả lời lại câu 1 đúng (chọn 'A') -> phải được xóa khỏi danh sách sai
-      pProvider.selectAnswer(1, 'A');
+      await pProvider.selectAnswer(1, 'A');
       expect(wrongRepo.wrongNumbers, isNot(contains(1)));
 
       pProvider.dispose();

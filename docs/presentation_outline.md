@@ -5,7 +5,7 @@
 3. Các luồng chính: Luyện tập, Thi thử, Câu sai, Thống kê, Cài đặt.
 4. Chất lượng UX: responsive, Loading/Error/Empty, vùng chạm 48dp, semantics.
 5. Dữ liệu và thống kê 20 khối: `question_range`, lịch sử và gợi ý ôn.
-6. Kiểm thử: 79 test, analyzer sạch, guideline trợ năng.
+6. Kiểm thử: 67 test, analyzer sạch, guideline trợ năng.
 7. CI/bảo mật/release: GitHub Actions, quét secret, APK signed v2.
 8. Demo thật, phản hồi người dùng và hướng phát triển.
 

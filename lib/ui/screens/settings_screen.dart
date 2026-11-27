@@ -107,16 +107,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Column(
               children: [
                 for (final option in AppLang.values)
-                  RadioListTile<AppLang>(
-                    value: option,
-                    title: Text(
-                      labels[option]!,
-                      style: TextStyle(
-                        fontWeight: selected == option ? FontWeight.w700 : FontWeight.w500,
-                        color: const Color(0xFF0F172A),
+                  // Material trong suốt: ListTile vẽ ink splash lên Material gần nhất,
+                  // nếu thiếu nó thì Container nền trắng của _Section sẽ che mất hiệu ứng.
+                  Material(
+                    type: MaterialType.transparency,
+                    child: RadioListTile<AppLang>(
+                      value: option,
+                      title: Text(
+                        labels[option]!,
+                        style: TextStyle(
+                          fontWeight: selected == option ? FontWeight.w700 : FontWeight.w500,
+                          color: const Color(0xFF0F172A),
+                        ),
                       ),
+                      contentPadding: EdgeInsets.zero,
                     ),
-                    contentPadding: EdgeInsets.zero,
                   ),
               ],
             ),
@@ -126,8 +131,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
         _Section(title: strings.examDefaults, icon: Icons.tune_rounded, child: _examDefaults(strings)),
         const SizedBox(height: 12),
         _Section(title: strings.myData, icon: Icons.storage_rounded, child: _myData(strings)),
-        const SizedBox(height: 12),
-        _Section(title: strings.about, icon: Icons.info_outline_rounded, child: _about(strings)),
         const SizedBox(height: 24),
       ],
     );
@@ -213,10 +216,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 12),
-          Text(strings.storageLocation, style: const TextStyle(fontSize: 13, color: Color(0xFF64748B))),
-          const SizedBox(height: 2),
-          Text(strings.questionDataLocation, style: const TextStyle(fontSize: 12, color: Color(0xFF94A3B8))),
           const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
@@ -254,22 +253,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: Text(strings.resetAll),
             ),
           ),
-        ],
-      );
-
-  Widget _about(AppStrings strings) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            strings.usingAi,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFF0F172A)),
-          ),
-          const SizedBox(height: 8),
-          Text(strings.aiTools, style: const TextStyle(fontSize: 13.5, color: Color(0xFF475569), height: 1.4)),
-          const SizedBox(height: 6),
-          Text(strings.aiDocs, style: const TextStyle(fontSize: 13.5, color: Color(0xFF475569), height: 1.4)),
-          const SizedBox(height: 6),
-          Text(strings.aiSummary, style: const TextStyle(fontSize: 13.5, color: Color(0xFF475569), height: 1.4)),
         ],
       );
 }

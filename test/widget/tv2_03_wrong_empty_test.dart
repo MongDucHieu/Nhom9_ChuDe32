@@ -29,6 +29,7 @@ void main() {
     final provider = WrongProvider(
       questionRepository: qRepo,
       historyRepository: hRepo,
+      wrongRepository: FakeWrongRepository(),
     );
 
     await tester.pumpWidget(_wrap(WrongRetryScreen(provider: provider)));

@@ -204,6 +204,7 @@ void main() {
       provider = WrongProvider(
         questionRepository: qRepo,
         historyRepository: hRepo,
+        wrongRepository: FakeWrongRepository([2, 3]),
       );
     });
 
@@ -235,6 +236,7 @@ void main() {
       final emptyWrongProvider = WrongProvider(
         questionRepository: qRepo,
         historyRepository: emptyHistoryRepo,
+        wrongRepository: FakeWrongRepository(),
       );
       await emptyWrongProvider.loadWrongQuestions();
       expect(emptyWrongProvider.isEmpty, isTrue);

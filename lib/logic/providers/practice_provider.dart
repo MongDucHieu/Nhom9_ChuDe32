@@ -129,7 +129,7 @@ class PracticeProvider extends ChangeNotifier {
   }
 
   /// Chọn đáp án cho câu hỏi.
-  void selectAnswer(int questionNumber, String choice) {
+  Future<void> selectAnswer(int questionNumber, String choice) async {
     if (_isSubmitted) return;
     _userAnswers[questionNumber] = choice;
     notifyListeners();
@@ -141,13 +141,26 @@ class PracticeProvider extends ChangeNotifier {
             orElse: () => null,
           );
       if (q != null) {
-        if (!q.isCorrect(choice)) {
-          wrongRepository!.addWrongQuestion(q.number, codeId: q.codeId);
-        } else {
-          wrongRepository!.removeWrongQuestion(q.number, codeId: q.codeId);
-        }
+        await _queueWrongWrite(() => q.isCorrect(choice)
+            ? wrongRepository!.removeWrongQuestion(q.number, codeId: q.codeId)
+            : wrongRepository!.addWrongQuestion(q.number, codeId: q.codeId));
       }
     }
+  }
+
+  /// Hàng đợi ghi câu sai: mỗi lần ghi chờ lần trước xong để không đọc-ghi chồng lên nhau.
+  Future<void> _wrongWriteQueue = Future<void>.value();
+
+  /// Xếp lệnh ghi vào hàng đợi. Lỗi được ghi log, không làm hỏng luồng làm bài.
+  Future<void> _queueWrongWrite(Future<Result<void>> Function() write) {
+    _wrongWriteQueue = _wrongWriteQueue
+        .then((_) => write())
+        .then((res) => res.when(
+              ok: (_) {},
+              err: (e) => debugPrint('Không ghi được câu sai: ${e.message}'),
+            ))
+        .catchError((Object e) => debugPrint('Không ghi được câu sai: $e'));
+    return _wrongWriteQueue;
   }
 
   /// Chuyển câu hỏi tiếp theo.

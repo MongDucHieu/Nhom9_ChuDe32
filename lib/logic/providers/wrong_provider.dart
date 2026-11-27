@@ -8,6 +8,7 @@ import 'package:bilingual_quiz_app/data/models/question.dart';
 import 'package:bilingual_quiz_app/data/models/quiz_result.dart';
 import 'package:bilingual_quiz_app/logic/repositories/history_repository.dart';
 import 'package:bilingual_quiz_app/logic/repositories/question_repository.dart';
+import 'package:bilingual_quiz_app/logic/repositories/wrong_repository.dart';
 import 'package:bilingual_quiz_app/logic/services/quiz_service.dart';
 import 'package:flutter/foundation.dart';
 
@@ -16,6 +17,7 @@ class WrongProvider extends ChangeNotifier {
   WrongProvider({
     required this.questionRepository,
     required this.historyRepository,
+    required this.wrongRepository,
     QuizService? quizService,
   }) : _quizService = quizService ?? QuizService(questionRepository);
 
@@ -24,6 +26,9 @@ class WrongProvider extends ChangeNotifier {
 
   /// Nguồn lịch sử các lượt làm bài để trích xuất danh sách câu sai.
   final HistoryRepository historyRepository;
+
+  /// Nguồn danh sách câu sai, dùng chung với Luyện tập và Cài đặt.
+  final WrongRepository wrongRepository;
 
   /// Service chấm điểm lượt làm lại.
   final QuizService _quizService;
@@ -87,20 +92,11 @@ class WrongProvider extends ChangeNotifier {
     _result = null;
     notifyListeners();
 
-    // 1. Đọc lịch sử các lượt làm bài
-    final historyRes = await historyRepository.getHistory();
+    // 1. Đọc danh sách câu sai từ WrongRepository (cùng nguồn với Luyện tập và Cài đặt)
+    final wrongRes = await wrongRepository.getWrongQuestionNumbers();
     final List<int> wrongIds = [];
-    historyRes.when(
-      ok: (history) {
-        final seen = <int>{};
-        for (final item in history) {
-          for (final wn in item.wrongNumbers) {
-            if (seen.add(wn)) {
-              wrongIds.add(wn);
-            }
-          }
-        }
-      },
+    wrongRes.when(
+      ok: (numbers) => wrongIds.addAll(numbers),
       err: (e) {
         _errorMessage = e.message;
       },

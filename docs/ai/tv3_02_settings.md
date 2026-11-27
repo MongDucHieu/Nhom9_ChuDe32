@@ -11,7 +11,7 @@
 
 ## Phạm vi
 
-- `SettingsScreen` có bốn nhóm: ngôn ngữ, mặc định Thi thử, dữ liệu của tôi và giới thiệu/Dùng AI.
+- `SettingsScreen` có ba nhóm: ngôn ngữ, mặc định Thi thử và dữ liệu của tôi.
 - `SettingsProvider` điều phối đọc, lưu số câu/phút mặc định, đếm dữ liệu và các thao tác xóa.
 - Ngôn ngữ vẫn do `LanguageProvider` quản lý nên giao diện đổi ngay, đồng thời được ghi vào `settings`.
 
@@ -31,3 +31,4 @@
 
 - Công cụ ghi nhận trong UI là AI Agent; các tài liệu luồng trước nằm trong `docs/ai/`.
 - `tv3_03_settings_provider_test.dart` kiểm tra lưu mặc định Thi thử và reset lịch sử/câu sai/cài đặt.
+- `tv3_05_settings_test.dart` kiểm tra màn Cài đặt hiển thị đủ 3 lựa chọn ngôn ngữ và không che hiệu ứng ink splash.

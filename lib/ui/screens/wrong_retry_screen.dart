@@ -49,6 +49,7 @@ class _WrongRetryScreenState extends State<WrongRetryScreen> {
         questionRepository:
             QuestionRepositoryImpl(const QuestionLocalDatasource()),
         historyRepository: HistoryRepositoryImpl(const LocalStore()),
+        wrongRepository: WrongRepositoryImpl(const LocalStore()),
       );
     }
     // Nạp câu sai ngay sau khi build hoàn tất — KHÔNG gọi trong build()

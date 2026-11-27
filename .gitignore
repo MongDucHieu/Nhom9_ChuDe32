@@ -54,3 +54,7 @@ docs/ai/*.tmp
 
 # Widget Preview related
 .widget_preview/
+
+# Build output (dã g? kh?i git)
+**/build/
+

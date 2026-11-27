@@ -1,36 +1,13 @@
-/// Unit-test TV2: Timer hết giờ thì trạng thái là hết giờ và hàm nộp bài được gọi.
+/// Unit-test TV2: Timer của ca thi thật trong ExamProvider: hết giờ tự nộp, tạm dừng và tiếp tục.
 library;
 
 import 'package:bilingual_quiz_app/logic/providers/exam_provider.dart';
-import 'package:bilingual_quiz_app/logic/services/exam_timer.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/fakes.dart';
 
 void main() {
   group('TV2 04: Timer Test', () {
-    test('ExamTimer khi hết giờ: isTimeUp = true, remainingSeconds = 0, onTimeUp được gọi', () async {
-      final timer = ExamTimer();
-      bool timeUpTriggered = false;
-
-      timer.start(1, onTimeUp: () {
-        timeUpTriggered = true;
-      });
-
-      expect(timer.isRunning, isTrue);
-      expect(timer.remainingSeconds, 1);
-
-      // Chờ qua 1 giây để timer kích hoạt tick cuối
-      await Future<void>.delayed(const Duration(milliseconds: 1200));
-
-      expect(timeUpTriggered, isTrue);
-      expect(timer.isTimeUp, isTrue);
-      expect(timer.remainingSeconds, 0);
-      expect(timer.isRunning, isFalse);
-
-      timer.dispose();
-    });
-
     test('ExamProvider khi hết giờ tự động nộp bài và gán isTimeUp = true', () async {
       final questions = [
         fakeQuestion(number: 1, answer: 'A'),
@@ -63,18 +40,26 @@ void main() {
       provider.dispose();
     });
 
-    test('Tạm dừng và tiếp tục timer hoạt động chính xác', () {
-      final timer = ExamTimer();
-      timer.start(60);
-      expect(timer.isRunning, isTrue);
+    test('ExamProvider pause() dừng đếm giờ, resume() đếm tiếp', () async {
+      final provider = ExamProvider(
+        questionRepository: FakeQuestionRepository(),
+        historyRepository: FakeHistoryRepo(),
+      );
 
-      timer.pause();
-      expect(timer.isRunning, isFalse);
+      await provider.startExam(count: 2, durationSeconds: 60);
+      await Future<void>.delayed(const Duration(milliseconds: 1100));
+      expect(provider.remainingSeconds, lessThan(60));
 
-      timer.resume();
-      expect(timer.isRunning, isTrue);
+      provider.pause();
+      final pausedAt = provider.remainingSeconds;
+      await Future<void>.delayed(const Duration(milliseconds: 1100));
+      expect(provider.remainingSeconds, pausedAt);
 
-      timer.dispose();
+      provider.resume();
+      await Future<void>.delayed(const Duration(milliseconds: 1100));
+      expect(provider.remainingSeconds, lessThan(pausedAt));
+
+      provider.dispose();
     });
   });
 }

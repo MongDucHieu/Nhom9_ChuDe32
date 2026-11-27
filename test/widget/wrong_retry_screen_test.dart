@@ -20,6 +20,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../helpers/fakes.dart';
+
 // ── Fakes ────────────────────────────────────────────────────────────────
 
 final _sampleQuestion = Question(
@@ -55,25 +57,8 @@ class _FakeQuestionRepository implements QuestionRepository {
 }
 
 class _FakeHistoryRepo implements HistoryRepository {
-  final List<int> wrongNums;
-  _FakeHistoryRepo([this.wrongNums = const []]);
-
   @override
-  Future<Result<List<QuizResult>>> getHistory() async => Result.ok(
-        wrongNums.isEmpty
-            ? []
-            : [
-                QuizResult(
-                  id: '1',
-                  dateIso: '2026-01-01',
-                  mode: 'exam',
-                  total: 1,
-                  correct: 0,
-                  questionNumbers: wrongNums,
-                  wrongNumbers: wrongNums,
-                ),
-              ],
-      );
+  Future<Result<List<QuizResult>>> getHistory() async => Result.ok([]);
 
   @override
   Future<Result<void>> addResult(QuizResult result) async => Result.ok(null);
@@ -82,30 +67,18 @@ class _FakeHistoryRepo implements HistoryRepository {
   Future<Result<void>> clear() async => Result.ok(null);
 }
 
-class _ErrorHistoryRepo implements HistoryRepository {
+class _ErrorWrongRepo extends FakeWrongRepository {
   @override
-  Future<Result<List<QuizResult>>> getHistory() async =>
-      Result.err(const AppError('Lỗi đọc lịch sử', code: AppErrorCode.storage));
-
-  @override
-  Future<Result<void>> addResult(QuizResult result) async => Result.ok(null);
-
-  @override
-  Future<Result<void>> clear() async => Result.ok(null);
+  Future<Result<List<int>>> getWrongQuestionNumbers() async =>
+      Result.err(const AppError('Lỗi đọc câu sai', code: AppErrorCode.storage));
 }
 
-class _SlowHistoryRepo implements HistoryRepository {
-  _SlowHistoryRepo(this._future);
-  final Future<Result<List<QuizResult>>> _future;
+class _SlowWrongRepo extends FakeWrongRepository {
+  _SlowWrongRepo(this._future);
+  final Future<Result<List<int>>> _future;
 
   @override
-  Future<Result<List<QuizResult>>> getHistory() => _future;
-
-  @override
-  Future<Result<void>> addResult(QuizResult result) async => Result.ok(null);
-
-  @override
-  Future<Result<void>> clear() async => Result.ok(null);
+  Future<Result<List<int>>> getWrongQuestionNumbers() => _future;
 }
 
 // ── Helper build ──────────────────────────────────────────────────────────
@@ -132,11 +105,11 @@ void main() {
   group('WrongRetryScreen', () {
     testWidgets('Hiển thị LoadingView khi đang tải', (tester) async {
       // Dùng Completer để giữ Future mở — provider sẽ ở trạng thái loading
-      final completer = Completer<Result<List<QuizResult>>>();
-      final slowRepo = _SlowHistoryRepo(completer.future);
+      final completer = Completer<Result<List<int>>>();
       final provider = WrongProvider(
         questionRepository: _FakeQuestionRepository(),
-        historyRepository: slowRepo,
+        historyRepository: _FakeHistoryRepo(),
+        wrongRepository: _SlowWrongRepo(completer.future),
       );
       await tester.pumpWidget(_build(provider));
       // Trigger load
@@ -152,7 +125,8 @@ void main() {
     testWidgets('Hiển thị chúc mừng khi không có câu sai', (tester) async {
       final provider = WrongProvider(
         questionRepository: _FakeQuestionRepository([_sampleQuestion]),
-        historyRepository: _FakeHistoryRepo([]), // không có câu sai
+        historyRepository: _FakeHistoryRepo(),
+        wrongRepository: FakeWrongRepository(), // không có câu sai
       );
       await tester.pumpWidget(_build(provider));
       await provider.loadWrongQuestions();
@@ -165,7 +139,8 @@ void main() {
     testWidgets('Hiển thị QuestionCard khi có câu sai', (tester) async {
       final provider = WrongProvider(
         questionRepository: _FakeQuestionRepository([_sampleQuestion]),
-        historyRepository: _FakeHistoryRepo([42]),
+        historyRepository: _FakeHistoryRepo(),
+        wrongRepository: FakeWrongRepository([42]),
       );
       await tester.pumpWidget(_build(provider));
       await provider.loadWrongQuestions();
@@ -178,7 +153,8 @@ void main() {
     testWidgets('Hiển thị ErrorView khi lỗi đọc lịch sử', (tester) async {
       final provider = WrongProvider(
         questionRepository: _FakeQuestionRepository(),
-        historyRepository: _ErrorHistoryRepo(),
+        historyRepository: _FakeHistoryRepo(),
+        wrongRepository: _ErrorWrongRepo(),
       );
       await tester.pumpWidget(_build(provider));
       await provider.loadWrongQuestions();
