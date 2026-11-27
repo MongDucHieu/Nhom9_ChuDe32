@@ -1,17 +1,26 @@
-# bilingual_quiz_app
+# Bilingual Quiz App
 
-A new Flutter project.
+Ứng dụng ôn tập trắc nghiệm Flutter/Dart song ngữ Việt - Anh.
 
-## Getting Started
+## Chức năng TV2
 
-This project is a starting point for a Flutter application.
+- Trang chủ và điều hướng luồng ứng dụng.
+- Luyện tập theo khối và số câu.
+- Thi thử có đếm giờ, nộp bài và xem kết quả.
+- Làm lại câu sai.
+- Unit test và widget test cho các luồng TV2.
 
-A few resources to get you started if this is your first Flutter project:
+## Chạy dự án
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```powershell
+flutter pub get
+flutter analyze
+flutter test
+flutter run
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Dùng AI
+
+Thành viên 2 sử dụng GitHub Copilot SDK trong VS Code, Gemini và ChatGPT để phân tích codebase, viết nháp mã/tài liệu, tìm lỗi và đề xuất test.
+
+Tất cả nội dung do AI hỗ trợ đã được thành viên đọc lại, chỉnh sửa và chạy thử trước khi nộp. Nhật ký minh bạch nằm tại [docs/ai/tv2.md](docs/ai/tv2.md).
