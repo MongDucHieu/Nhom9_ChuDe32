@@ -56,36 +56,37 @@ void main() {
   });
 
   group('PracticeScreen', () {
-    testWidgets('Hiển thị câu hỏi làm từng câu, chọn đáp án và hiện nút Câu tiếp theo', (
-      tester,
-    ) async {
-      final qRepo = FakeQuestionRepository([
-        fakeQuestion(number: 1, answer: 'A'),
-        fakeQuestion(number: 2, answer: 'B'),
-      ]);
-      final wrongRepo = FakeWrongRepository();
-      final provider = PracticeProvider(
-        questionRepository: qRepo,
-        wrongRepository: wrongRepo,
-      );
+    testWidgets(
+      'Hiển thị câu hỏi làm từng câu, chọn đáp án và hiện nút Câu tiếp theo',
+      (tester) async {
+        final qRepo = FakeQuestionRepository([
+          fakeQuestion(number: 1, answer: 'A'),
+          fakeQuestion(number: 2, answer: 'B'),
+        ]);
+        final wrongRepo = FakeWrongRepository();
+        final provider = PracticeProvider(
+          questionRepository: qRepo,
+          wrongRepository: wrongRepo,
+        );
 
-      await tester.pumpWidget(
-        _wrap(PracticeScreen(provider: provider, count: 2)),
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          _wrap(PracticeScreen(provider: provider, count: 2)),
+        );
+        await tester.pumpAndSettle();
 
-      // Kiểm tra thanh tiến độ
-      expect(find.text('1/2'), findsOneWidget);
+        // Kiểm tra thanh tiến độ
+        expect(find.text('1/2'), findsOneWidget);
 
-      // Chọn đáp án A
-      final optionA = find.widgetWithText(OptionTile, 'Đáp án A');
-      expect(optionA, findsOneWidget);
-      await tester.tap(optionA);
-      await tester.pumpAndSettle();
+        // Chọn đáp án A
+        final optionA = find.widgetWithText(OptionTile, 'Đáp án A');
+        expect(optionA, findsOneWidget);
+        await tester.tap(optionA);
+        await tester.pumpAndSettle();
 
-      // Hiện nút Câu tiếp theo
-      expect(find.text('Câu tiếp theo'), findsOneWidget);
-    });
+        // Hiện nút Câu tiếp theo
+        expect(find.text('Câu tiếp theo'), findsOneWidget);
+      },
+    );
 
     testWidgets('Bấm nút Thoát khi đang làm dở hiện AlertDialog xác nhận', (
       tester,
@@ -122,15 +123,15 @@ void main() {
       final delayedRepo = DelayedQuestionRepository();
       final provider = PracticeProvider(questionRepository: delayedRepo);
 
-      await tester.pumpWidget(
-        _wrap(PracticeScreen(provider: provider)),
-      );
+      await tester.pumpWidget(_wrap(PracticeScreen(provider: provider)));
       // Chưa complete future -> Đang nạp câu hỏi
       await tester.pump();
       expect(find.byType(LoadingView), findsOneWidget);
       expect(find.text('Về trang chủ'), findsOneWidget);
 
-      delayedRepo.completer.complete(Result.ok([fakeQuestion(number: 1, answer: 'A')]));
+      delayedRepo.completer.complete(
+        Result.ok([fakeQuestion(number: 1, answer: 'A')]),
+      );
       await tester.pumpAndSettle();
     });
   });

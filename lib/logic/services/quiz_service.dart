@@ -17,9 +17,15 @@ class QuizService {
   final Random _random;
 
   /// Lấy [count] câu ngẫu nhiên, lọc theo [block]/[level] nếu có.
-  Future<Result<List<Question>>> buildQuiz({int count = 15, int? block, String? level}) async {
+  Future<Result<List<Question>>> buildQuiz({
+    int count = 15,
+    int? block,
+    String? level,
+  }) async {
     if (count <= 0) {
-      return Result.err(const AppError('Số câu phải lớn hơn 0.', code: AppErrorCode.invalidArg));
+      return Result.err(
+        const AppError('Số câu phải lớn hơn 0.', code: AppErrorCode.invalidArg),
+      );
     }
     final all = await questions.getAll();
     return all.when(
@@ -30,17 +36,28 @@ class QuizService {
           pool = pool.where((q) => q.level == level).toList();
         }
         if (pool.isEmpty) {
-          return Result.err(const AppError('Không có câu hỏi phù hợp.', code: AppErrorCode.invalidArg));
+          return Result.err(
+            const AppError(
+              'Không có câu hỏi phù hợp.',
+              code: AppErrorCode.invalidArg,
+            ),
+          );
         }
         final shuffled = [...pool]..shuffle(_random);
-        return Result.ok(shuffled.take(count.clamp(1, shuffled.length)).toList());
+        return Result.ok(
+          shuffled.take(count.clamp(1, shuffled.length)).toList(),
+        );
       },
       err: (e) => Result.err(e),
     );
   }
 
   /// Chấm [answers] (map number -> choice) trên [quiz], tạo QuizResult chế độ [mode].
-  QuizResult grade(List<Question> quiz, Map<int, String> answers, {String mode = 'practice'}) {
+  QuizResult grade(
+    List<Question> quiz,
+    Map<int, String> answers, {
+    String mode = 'practice',
+  }) {
     var correct = 0;
     final wrong = <int>[];
     for (final q in quiz) {

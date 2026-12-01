@@ -10,7 +10,9 @@ import 'package:flutter/services.dart' show rootBundle;
 
 /// Datasource duy nhất đọc câu hỏi: từ `assets/data/flutter_300_questions.json`.
 class QuestionLocalDatasource {
-  const QuestionLocalDatasource({this.assetPath = 'assets/data/flutter_300_questions.json'});
+  const QuestionLocalDatasource({
+    this.assetPath = 'assets/data/flutter_300_questions.json',
+  });
 
   /// Đường dẫn asset JSON.
   final String assetPath;
@@ -24,20 +26,38 @@ class QuestionLocalDatasource {
       if (decoded is Map<String, dynamic>) {
         final q = decoded['questions'];
         if (q is! List) {
-          return Result.err(const AppError('Thiếu mảng "questions" trong JSON.', code: AppErrorCode.dataParse));
+          return Result.err(
+            const AppError(
+              'Thiếu mảng "questions" trong JSON.',
+              code: AppErrorCode.dataParse,
+            ),
+          );
         }
         list = q;
       } else if (decoded is List) {
         list = decoded;
       } else {
-        return Result.err(const AppError('Định dạng JSON không hỗ trợ.', code: AppErrorCode.dataParse));
+        return Result.err(
+          const AppError(
+            'Định dạng JSON không hỗ trợ.',
+            code: AppErrorCode.dataParse,
+          ),
+        );
       }
-      final questions = list.whereType<Map<String, dynamic>>().map(Question.fromJson).toList();
+      final questions = list
+          .whereType<Map<String, dynamic>>()
+          .map(Question.fromJson)
+          .toList();
       return Result.ok(questions);
     } on AppError catch (e) {
       return Result.err(e);
     } catch (_) {
-      return Result.err(const AppError('Không tải được file câu hỏi.', code: AppErrorCode.dataLoad));
+      return Result.err(
+        const AppError(
+          'Không tải được file câu hỏi.',
+          code: AppErrorCode.dataLoad,
+        ),
+      );
     }
   }
 }

@@ -49,7 +49,10 @@ void main() {
     test('clear xóa toàn bộ danh sách câu sai', () async {
       await wrongRepo.addWrongQuestion(1);
       await wrongRepo.addWrongQuestion(2);
-      expect((await wrongRepo.getWrongQuestionNumbers()).valueOrNull!.length, 2);
+      expect(
+        (await wrongRepo.getWrongQuestionNumbers()).valueOrNull!.length,
+        2,
+      );
 
       await wrongRepo.clear();
       expect((await wrongRepo.getWrongQuestionNumbers()).valueOrNull!, isEmpty);
@@ -69,15 +72,15 @@ void main() {
       await pProvider.loadQuestions(count: 2);
 
       // Trả lời sai câu 1 (chọn 'C' thay vì 'A')
-      await pProvider.selectAnswer(1, 'C');
+      pProvider.selectAnswer(1, 'C');
       expect(wrongRepo.wrongNumbers, contains(1));
 
       // Trả lời đúng câu 2 (chọn 'B')
-      await pProvider.selectAnswer(2, 'B');
+      pProvider.selectAnswer(2, 'B');
       expect(wrongRepo.wrongNumbers, isNot(contains(2)));
 
       // Trả lời lại câu 1 đúng (chọn 'A') -> phải được xóa khỏi danh sách sai
-      await pProvider.selectAnswer(1, 'A');
+      pProvider.selectAnswer(1, 'A');
       expect(wrongRepo.wrongNumbers, isNot(contains(1)));
 
       pProvider.dispose();

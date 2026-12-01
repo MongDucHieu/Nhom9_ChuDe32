@@ -31,7 +31,10 @@ final class Err<T> extends Result<T> {
 
 /// Tiện ích `when` để rẽ nhánh gọn trong UI.
 extension ResultWhen<T> on Result<T> {
-  R when<R>({required R Function(T value) ok, required R Function(AppError e) err}) {
+  R when<R>({
+    required R Function(T value) ok,
+    required R Function(AppError e) err,
+  }) {
     final self = this;
     if (self is Ok<T>) return ok(self.value);
     return err((self as Err<T>).error);

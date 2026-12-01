@@ -14,12 +14,12 @@ import 'package:provider/provider.dart';
 import '../helpers/fakes.dart';
 
 Widget _app({required Widget home}) => ChangeNotifierProvider<LanguageProvider>(
-      create: (_) => LanguageProvider(initial: AppLang.vi),
-      child: AppStringsScope(
-        strings: AppStrings.of(AppLang.vi),
-        child: MaterialApp(theme: AppTheme.light, home: home),
-      ),
-    );
+  create: (_) => LanguageProvider(initial: AppLang.vi),
+  child: AppStringsScope(
+    strings: AppStrings.of(AppLang.vi),
+    child: MaterialApp(theme: AppTheme.light, home: home),
+  ),
+);
 
 Future<void> _expectAccessibilityGuidelines(WidgetTester tester) async {
   await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
@@ -28,25 +28,35 @@ Future<void> _expectAccessibilityGuidelines(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('TV3 04: HomeScreen đạt nhãn semantics, tương phản và vùng chạm', (tester) async {
-    await tester.pumpWidget(_app(home: const HomeScreen()));
+  testWidgets(
+    'TV3 04: HomeScreen đạt nhãn semantics, tương phản và vùng chạm',
+    (tester) async {
+      await tester.pumpWidget(_app(home: const HomeScreen()));
 
-    expect(find.bySemanticsLabel('Luyện tập'), findsOneWidget);
-    expect(find.bySemanticsLabel('Thi thử'), findsOneWidget);
-    expect(find.bySemanticsLabel('Cài đặt'), findsOneWidget);
-    await _expectAccessibilityGuidelines(tester);
-  });
+      expect(find.bySemanticsLabel('Luyện tập'), findsOneWidget);
+      expect(find.bySemanticsLabel('Thi thử'), findsOneWidget);
+      expect(find.bySemanticsLabel('Cài đặt'), findsOneWidget);
+      await _expectAccessibilityGuidelines(tester);
+    },
+  );
 
-  testWidgets('TV3 04: PracticeScreen đạt nhãn semantics, tương phản và vùng chạm', (tester) async {
-    final provider = PracticeProvider(
-      questionRepository: FakeQuestionRepository([fakeQuestion(number: 1, answer: 'A')]),
-    );
-    addTearDown(provider.dispose);
+  testWidgets(
+    'TV3 04: PracticeScreen đạt nhãn semantics, tương phản và vùng chạm',
+    (tester) async {
+      final provider = PracticeProvider(
+        questionRepository: FakeQuestionRepository([
+          fakeQuestion(number: 1, answer: 'A'),
+        ]),
+      );
+      addTearDown(provider.dispose);
 
-    await tester.pumpWidget(_app(home: PracticeScreen(provider: provider, count: 1)));
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        _app(home: PracticeScreen(provider: provider, count: 1)),
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.bySemanticsLabel(RegExp('Lựa chọn A')), findsOneWidget);
-    await _expectAccessibilityGuidelines(tester);
-  });
+      expect(find.bySemanticsLabel(RegExp('Lựa chọn A')), findsOneWidget);
+      await _expectAccessibilityGuidelines(tester);
+    },
+  );
 }

@@ -39,7 +39,9 @@ void main() {
       expect(result.wrongNumbers, [9, 10]);
       expect(result.score10, closeTo(8.0, 0.001));
 
-      final percent = result.total == 0 ? 0.0 : (result.correct / result.total) * 100;
+      final percent = result.total == 0
+          ? 0.0
+          : (result.correct / result.total) * 100;
       expect(percent, 80.0);
     });
 

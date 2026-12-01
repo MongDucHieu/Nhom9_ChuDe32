@@ -6,6 +6,8 @@ import 'package:bilingual_quiz_app/data/datasources/question_local_datasource.da
 import 'package:bilingual_quiz_app/data/repositories/history_repository_impl.dart';
 import 'package:bilingual_quiz_app/data/repositories/question_repository_impl.dart';
 import 'package:bilingual_quiz_app/data/repositories/wrong_repository_impl.dart';
+import 'package:bilingual_quiz_app/data/datasources/supabase_config.dart';
+import 'package:bilingual_quiz_app/data/repositories/supabase_learning_repository.dart';
 import 'package:bilingual_quiz_app/l10n/app_strings.dart';
 import 'package:bilingual_quiz_app/logic/providers/language_provider.dart';
 import 'package:bilingual_quiz_app/logic/providers/practice_provider.dart';
@@ -18,12 +20,7 @@ import 'package:provider/provider.dart';
 /// Màn hình Luyện tập câu hỏi: làm từng câu, có giải thích song ngữ tức thì,
 /// lưu câu sai vào WrongRepository, nút Làm lại từ đầu & Thoát có AlertDialog.
 class PracticeScreen extends StatefulWidget {
-  const PracticeScreen({
-    super.key,
-    this.block,
-    this.count = 15,
-    this.provider,
-  });
+  const PracticeScreen({super.key, this.block, this.count = 15, this.provider});
 
   /// Khối câu hỏi được lọc (1..20), null = tất cả.
   final int? block;
@@ -50,19 +47,26 @@ class _PracticeScreenState extends State<PracticeScreen> {
     } else {
       const store = LocalStore();
       _provider = PracticeProvider(
-        questionRepository: const QuestionRepositoryImpl(QuestionLocalDatasource()),
+        questionRepository: const QuestionRepositoryImpl(
+          QuestionLocalDatasource(),
+        ),
         historyRepository: const HistoryRepositoryImpl(store),
         wrongRepository: const WrongRepositoryImpl(store),
+        attemptSaver: SupabaseConfig.isConfigured
+            ? (result, questions, answers) =>
+                  SupabaseLearningRepository(SupabaseConfig.client).saveAttempt(
+                    result: result,
+                    questions: questions,
+                    answers: answers,
+                  )
+            : null,
       );
       _isInternalProvider = true;
     }
 
     // Tải danh sách câu hỏi sau khi khung hình dựng xong
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _provider.loadQuestions(
-        block: widget.block,
-        count: widget.count,
-      );
+      _provider.loadQuestions(block: widget.block, count: widget.count);
     });
   }
 
@@ -160,13 +164,11 @@ class _PracticeScreenState extends State<PracticeScreen> {
               title: Text(
                 total > 0
                     ? (isBilingual
-                        ? 'Luyện tập · Câu ${currentIdx + 1}/$total'
-                        : 'Luyện tập · Câu ${currentIdx + 1}/$total')
+                          ? 'Luyện tập · Câu ${currentIdx + 1}/$total'
+                          : 'Luyện tập · Câu ${currentIdx + 1}/$total')
                     : s.practice,
               ),
-              leading: BackButton(
-                onPressed: () => _handleExit(context),
-              ),
+              leading: BackButton(onPressed: () => _handleExit(context)),
               actions: [
                 // Nút Làm lại từ đầu (hỏi xác nhận nếu đang làm dở)
                 IconButton(
@@ -185,7 +187,15 @@ class _PracticeScreenState extends State<PracticeScreen> {
             body: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 720),
-                child: _buildBody(context, s, lang, isBilingual, total, currentIdx, currentQ),
+                child: _buildBody(
+                  context,
+                  s,
+                  lang,
+                  isBilingual,
+                  total,
+                  currentIdx,
+                  currentQ,
+                ),
               ),
             ),
           );
@@ -270,7 +280,9 @@ class _PracticeScreenState extends State<PracticeScreen> {
                 message: isBilingual
                     ? 'Không tìm thấy câu hỏi phù hợp trong khối đã chọn.'
                     : 'Không tìm thấy câu hỏi phù hợp.',
-                actionLabel: isBilingual ? 'Chọn khối khác / Back' : 'Chọn khối khác',
+                actionLabel: isBilingual
+                    ? 'Chọn khối khác / Back'
+                    : 'Chọn khối khác',
                 onAction: () => Navigator.of(context).pop(),
               ),
               const SizedBox(height: 16),
@@ -306,7 +318,9 @@ class _PracticeScreenState extends State<PracticeScreen> {
                   value: total > 0 ? (currentIdx + 1) / total : 0,
                   minHeight: 8,
                   backgroundColor: const Color(0xFFE2E8F0),
-                  valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF2563EB)),
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    Color(0xFF2563EB),
+                  ),
                 ),
               ),
             ),
@@ -347,7 +361,10 @@ class _PracticeScreenState extends State<PracticeScreen> {
                     if (context.mounted) {
                       Navigator.of(context).pushReplacement(
                         MaterialPageRoute(
-                          builder: (_) => ResultScreen(result: res),
+                          builder: (_) => ResultScreen(
+                            result: res,
+                            persistenceWarning: _provider.persistenceError,
+                          ),
                         ),
                       );
                     }

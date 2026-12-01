@@ -29,7 +29,8 @@ class _StatsScreenState extends State<StatsScreen> {
   @override
   void initState() {
     super.initState();
-    _provider = widget.provider ??
+    _provider =
+        widget.provider ??
         StatsProvider(
           historyRepository: const HistoryRepositoryImpl(LocalStore()),
         );
@@ -46,9 +47,8 @@ class _StatsScreenState extends State<StatsScreen> {
   }
 
   void _openPractice() {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const PracticeSetupScreen()),
-    );
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const PracticeSetupScreen()));
   }
 
   @override
@@ -60,12 +60,16 @@ class _StatsScreenState extends State<StatsScreen> {
         return Scaffold(
           appBar: AppBar(
             title: Text(strings.stats),
-            leading: BackButton(onPressed: () => Navigator.of(context).maybePop()),
+            leading: BackButton(
+              onPressed: () => Navigator.of(context).maybePop(),
+            ),
           ),
           body: LayoutBuilder(
             builder: (context, constraints) => Center(
               child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: constraints.maxWidth >= 760 ? 720 : double.infinity),
+                constraints: BoxConstraints(
+                  maxWidth: constraints.maxWidth >= 760 ? 720 : double.infinity,
+                ),
                 child: _buildBody(context, strings),
               ),
             ),
@@ -155,7 +159,11 @@ class _OverviewCard extends StatelessWidget {
                   color: const Color(0xFFEFF6FF),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.insights_rounded, color: Color(0xFF2563EB), size: 22),
+                child: const Icon(
+                  Icons.insights_rounded,
+                  color: Color(0xFF2563EB),
+                  size: 22,
+                ),
               ),
               const SizedBox(width: 10),
               Text(
@@ -175,21 +183,53 @@ class _OverviewCard extends StatelessWidget {
               if (isNarrow) {
                 return Column(
                   children: [
-                    _Metric(label: strings.attempts, value: '${summary.attempts}', icon: Icons.history_rounded),
+                    _Metric(
+                      label: strings.attempts,
+                      value: '${summary.attempts}',
+                      icon: Icons.history_rounded,
+                    ),
                     const SizedBox(height: 8),
-                    _Metric(label: strings.averageScore, value: '${summary.avgScore10.toStringAsFixed(1)} / 10', icon: Icons.star_rounded, valueColor: const Color(0xFF2563EB)),
+                    _Metric(
+                      label: strings.averageScore,
+                      value: '${summary.avgScore10.toStringAsFixed(1)} / 10',
+                      icon: Icons.star_rounded,
+                      valueColor: const Color(0xFF2563EB),
+                    ),
                     const SizedBox(height: 8),
-                    _Metric(label: strings.totalQuestionsDone, value: '${summary.totalQuestions}', icon: Icons.quiz_rounded),
+                    _Metric(
+                      label: strings.totalQuestionsDone,
+                      value: '${summary.totalQuestions}',
+                      icon: Icons.quiz_rounded,
+                    ),
                   ],
                 );
               }
               return Row(
                 children: [
-                  Expanded(child: _Metric(label: strings.attempts, value: '${summary.attempts}', icon: Icons.history_rounded)),
+                  Expanded(
+                    child: _Metric(
+                      label: strings.attempts,
+                      value: '${summary.attempts}',
+                      icon: Icons.history_rounded,
+                    ),
+                  ),
                   const SizedBox(width: 10),
-                  Expanded(child: _Metric(label: strings.averageScore, value: '${summary.avgScore10.toStringAsFixed(1)} / 10', icon: Icons.star_rounded, valueColor: const Color(0xFF2563EB))),
+                  Expanded(
+                    child: _Metric(
+                      label: strings.averageScore,
+                      value: '${summary.avgScore10.toStringAsFixed(1)} / 10',
+                      icon: Icons.star_rounded,
+                      valueColor: const Color(0xFF2563EB),
+                    ),
+                  ),
                   const SizedBox(width: 10),
-                  Expanded(child: _Metric(label: strings.totalQuestionsDone, value: '${summary.totalQuestions}', icon: Icons.quiz_rounded)),
+                  Expanded(
+                    child: _Metric(
+                      label: strings.totalQuestionsDone,
+                      value: '${summary.totalQuestions}',
+                      icon: Icons.quiz_rounded,
+                    ),
+                  ),
                 ],
               );
             },
@@ -262,7 +302,11 @@ class _Metric extends StatelessWidget {
 }
 
 class _SuggestionCard extends StatelessWidget {
-  const _SuggestionCard({required this.block, required this.strings, required this.lang});
+  const _SuggestionCard({
+    required this.block,
+    required this.strings,
+    required this.lang,
+  });
 
   final BlockStats block;
   final AppStrings strings;
@@ -273,8 +317,8 @@ class _SuggestionCard extends StatelessWidget {
     final title = lang == AppLang.en
         ? block.titleEn
         : lang == AppLang.both
-            ? '${block.titleVi} / ${block.titleEn}'
-            : block.titleVi;
+        ? '${block.titleVi} / ${block.titleEn}'
+        : block.titleVi;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -291,7 +335,11 @@ class _SuggestionCard extends StatelessWidget {
               color: Color(0xFFFDE68A),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.lightbulb_rounded, color: Color(0xFFB45309), size: 20),
+            child: const Icon(
+              Icons.lightbulb_rounded,
+              color: Color(0xFFB45309),
+              size: 20,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -325,7 +373,11 @@ class _SuggestionCard extends StatelessWidget {
 }
 
 class _BlockProgressTile extends StatelessWidget {
-  const _BlockProgressTile({required this.block, required this.strings, required this.lang});
+  const _BlockProgressTile({
+    required this.block,
+    required this.strings,
+    required this.lang,
+  });
 
   final BlockStats block;
   final AppStrings strings;
@@ -342,8 +394,8 @@ class _BlockProgressTile extends StatelessWidget {
     final title = lang == AppLang.en
         ? block.titleEn
         : lang == AppLang.both
-            ? '${block.titleVi} / ${block.titleEn}'
-            : block.titleVi;
+        ? '${block.titleVi} / ${block.titleEn}'
+        : block.titleVi;
     final color = _color();
     final details = block.total == 0
         ? strings.noAttemptedQuestions
@@ -394,7 +446,10 @@ class _BlockProgressTile extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: color.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(8),
@@ -423,10 +478,7 @@ class _BlockProgressTile extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 details,
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: Color(0xFF64748B),
-                ),
+                style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
               ),
             ],
           ),

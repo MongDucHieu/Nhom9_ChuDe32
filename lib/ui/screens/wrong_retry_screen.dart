@@ -46,10 +46,10 @@ class _WrongRetryScreenState extends State<WrongRetryScreen> {
     } else {
       _isInternalProvider = true;
       _provider = WrongProvider(
-        questionRepository:
-            QuestionRepositoryImpl(const QuestionLocalDatasource()),
+        questionRepository: QuestionRepositoryImpl(
+          const QuestionLocalDatasource(),
+        ),
         historyRepository: HistoryRepositoryImpl(const LocalStore()),
-        wrongRepository: WrongRepositoryImpl(const LocalStore()),
       );
     }
     // Nạp câu sai ngay sau khi build hoàn tất — KHÔNG gọi trong build()
@@ -151,8 +151,7 @@ class _WrongEmptyView extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(s.wrongRetry),
-        leading: BackButton(
-            onPressed: () => Navigator.of(context).maybePop()),
+        leading: BackButton(onPressed: () => Navigator.of(context).maybePop()),
       ),
       body: Center(
         child: ConstrainedBox(
@@ -199,7 +198,9 @@ class _WrongEmptyView extends StatelessWidget {
                   height: 52,
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                     ),
                     onPressed: () {
                       Navigator.of(context).pushReplacement(
@@ -209,7 +210,13 @@ class _WrongEmptyView extends StatelessWidget {
                       );
                     },
                     icon: const Icon(Icons.school_rounded, size: 22),
-                    label: const Text('Luyện tập thêm', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                    label: const Text(
+                      'Luyện tập thêm',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -220,14 +227,25 @@ class _WrongEmptyView extends StatelessWidget {
                   height: 52,
                   child: OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                      side: const BorderSide(color: Color(0xFFCBD5E1), width: 1.2),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      side: const BorderSide(
+                        color: Color(0xFFCBD5E1),
+                        width: 1.2,
+                      ),
                       foregroundColor: const Color(0xFF334155),
                     ),
                     onPressed: () =>
                         Navigator.of(context).popUntil((r) => r.isFirst),
                     icon: const Icon(Icons.home_rounded, size: 22),
-                    label: Text(s.backToHome, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                    label: Text(
+                      s.backToHome,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -244,10 +262,7 @@ class _WrongEmptyView extends StatelessWidget {
 // ════════════════════════════════════════════════════════════════════════════
 
 class _WrongQuizView extends StatelessWidget {
-  const _WrongQuizView({
-    required this.provider,
-    required this.onClearAll,
-  });
+  const _WrongQuizView({required this.provider, required this.onClearAll});
 
   final WrongProvider provider;
   final VoidCallback onClearAll;
@@ -261,8 +276,7 @@ class _WrongQuizView extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(s.wrongRetry),
-        leading: BackButton(
-            onPressed: () => Navigator.of(context).maybePop()),
+        leading: BackButton(onPressed: () => Navigator.of(context).maybePop()),
         actions: [
           // Nút xóa toàn bộ câu sai (có xác nhận)
           IconButton(
@@ -283,7 +297,9 @@ class _WrongQuizView extends StatelessWidget {
                   : (provider.currentIndex + 1) / provider.totalQuestions,
               minHeight: 6,
               backgroundColor: const Color(0xFFE2E8F0),
-              valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFDC2626)),
+              valueColor: const AlwaysStoppedAnimation<Color>(
+                Color(0xFFDC2626),
+              ),
             ),
           ),
           Padding(
@@ -300,7 +316,10 @@ class _WrongQuizView extends StatelessWidget {
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFFEF2F2),
                     borderRadius: BorderRadius.circular(10),
@@ -326,7 +345,10 @@ class _WrongQuizView extends StatelessWidget {
                 child: q == null
                     ? const SizedBox.shrink()
                     : SingleChildScrollView(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
                         child: _WrongQuestionWrapper(
                           key: ValueKey(q.number),
                           question: q,
@@ -354,7 +376,9 @@ class _WrongQuizView extends StatelessWidget {
                     height: 48,
                     child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
                       onPressed: provider.currentIndex > 0
                           ? provider.previousQuestion
@@ -367,10 +391,12 @@ class _WrongQuizView extends StatelessWidget {
                     height: 48,
                     child: ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
-                      onPressed: provider.currentIndex <
-                              provider.totalQuestions - 1
+                      onPressed:
+                          provider.currentIndex < provider.totalQuestions - 1
                           ? provider.nextQuestion
                           : null,
                       icon: const Icon(Icons.arrow_forward_rounded, size: 18),

@@ -2,14 +2,14 @@
 
 ## File cần cài
 
-- APK release được tạo bằng `flutter build apk --release` tại `build/app/outputs/flutter-apk/app-release.apk` (khoảng 47.5 MB). Chưa có file APK trong repo; nhóm cần tự build trước khi nộp.
+- APK release đã được xuất tại `D:\\bansubai\\app-release-chude32.apk` (khoảng 47.5 MB).
 - Chép file APK sang điện thoại bằng USB, Drive, email hoặc ứng dụng nhắn tin nội bộ.
 
 ## Cài đặt
 
 1. Trên điện thoại Android, mở **Cài đặt** → **Bảo mật/Quyền riêng tư** → **Cài ứng dụng không rõ nguồn gốc**.
 2. Cho phép ứng dụng dùng để mở APK (ví dụ Files, Chrome hoặc Drive) được cài ứng dụng từ nguồn này.
-3. Mở `app-release.apk`, chọn **Cài đặt / Install** và chờ hoàn tất.
+3. Mở `app-release-chude32.apk`, chọn **Cài đặt / Install** và chờ hoàn tất.
 4. Chọn **Mở / Open**, kiểm tra Trang chủ, Luyện tập, Thi thử, Thống kê và Cài đặt.
 5. Sau khi cài xong có thể tắt lại quyền cài ứng dụng không rõ nguồn gốc nếu không còn cần dùng.
 

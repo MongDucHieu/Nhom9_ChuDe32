@@ -15,7 +15,9 @@ Widget _wrap(Widget child, [AppLang lang = AppLang.vi]) =>
       create: (_) => LanguageProvider(initial: lang),
       child: AppStringsScope(
         strings: AppStrings.of(lang),
-        child: MaterialApp(home: Scaffold(body: SingleChildScrollView(child: child))),
+        child: MaterialApp(
+          home: Scaffold(body: SingleChildScrollView(child: child)),
+        ),
       ),
     );
 
@@ -42,37 +44,38 @@ void main() {
       expect(semantics.label, contains('Lựa chọn A: const'));
     });
 
-    testWidgets('Hiển thị màu xanh khi đúng và màu đỏ khi sai sau khi trả lời', (
-      tester,
-    ) async {
-      // 1. Đáp án đúng
-      await tester.pumpWidget(
-        _wrap(
-          const OptionTile(
-            label: 'C',
-            text: 'const',
-            isCorrect: true,
-            isAnswered: true,
-            selected: true,
+    testWidgets(
+      'Hiển thị màu xanh khi đúng và màu đỏ khi sai sau khi trả lời',
+      (tester) async {
+        // 1. Đáp án đúng
+        await tester.pumpWidget(
+          _wrap(
+            const OptionTile(
+              label: 'C',
+              text: 'const',
+              isCorrect: true,
+              isAnswered: true,
+              selected: true,
+            ),
           ),
-        ),
-      );
-      expect(find.byIcon(Icons.check_circle), findsOneWidget);
+        );
+        expect(find.byIcon(Icons.check_circle), findsOneWidget);
 
-      // 2. Đáp án sai đã chọn
-      await tester.pumpWidget(
-        _wrap(
-          const OptionTile(
-            label: 'A',
-            text: 'final',
-            isCorrect: false,
-            isAnswered: true,
-            selected: true,
+        // 2. Đáp án sai đã chọn
+        await tester.pumpWidget(
+          _wrap(
+            const OptionTile(
+              label: 'A',
+              text: 'final',
+              isCorrect: false,
+              isAnswered: true,
+              selected: true,
+            ),
           ),
-        ),
-      );
-      expect(find.byIcon(Icons.cancel), findsOneWidget);
-    });
+        );
+        expect(find.byIcon(Icons.cancel), findsOneWidget);
+      },
+    );
   });
 
   group('QuestionCard', () {
@@ -95,45 +98,46 @@ void main() {
       source: 'https://dart.dev/language/variables',
     );
 
-    testWidgets('Hiển thị mã câu, mức độ, khối code monospace và giải thích khi trả lời', (
-      tester,
-    ) async {
-      var nextPressed = false;
-      await tester.pumpWidget(
-        _wrap(
-          QuestionCard(
-            question: sampleQ,
-            lang: AppLang.both,
-            selected: 'C',
-            revealAnswer: true,
-            onNext: () => nextPressed = true,
+    testWidgets(
+      'Hiển thị mã câu, mức độ, khối code monospace và giải thích khi trả lời',
+      (tester) async {
+        var nextPressed = false;
+        await tester.pumpWidget(
+          _wrap(
+            QuestionCard(
+              question: sampleQ,
+              lang: AppLang.both,
+              selected: 'C',
+              revealAnswer: true,
+              onNext: () => nextPressed = true,
+            ),
           ),
-        ),
-      );
+        );
 
-      // 1. Mã câu và mức độ
-      expect(find.text('K01-001'), findsOneWidget);
-      expect(find.text('Câu 1'), findsOneWidget);
-      expect(find.textContaining('Nhớ'), findsOneWidget);
+        // 1. Mã câu và mức độ
+        expect(find.text('K01-001'), findsOneWidget);
+        expect(find.text('Câu 1'), findsOneWidget);
+        expect(find.textContaining('Nhớ'), findsOneWidget);
 
-      // 2. Nội dung song ngữ
-      expect(find.text(sampleQ.viQuestion), findsOneWidget);
-      expect(find.text(sampleQ.enQuestion), findsOneWidget);
+        // 2. Nội dung song ngữ
+        expect(find.text(sampleQ.viQuestion), findsOneWidget);
+        expect(find.text(sampleQ.enQuestion), findsOneWidget);
 
-      // 3. Khối code monospace
-      expect(find.text(sampleQ.code!), findsOneWidget);
+        // 3. Khối code monospace
+        expect(find.text(sampleQ.code!), findsOneWidget);
 
-      // 4. Khối giải thích song ngữ và source
-      expect(find.text(sampleQ.explanationVi), findsOneWidget);
-      expect(find.text(sampleQ.explanationEn), findsOneWidget);
-      expect(find.text(sampleQ.source), findsOneWidget);
+        // 4. Khối giải thích song ngữ và source
+        expect(find.text(sampleQ.explanationVi), findsOneWidget);
+        expect(find.text(sampleQ.explanationEn), findsOneWidget);
+        expect(find.text(sampleQ.source), findsOneWidget);
 
-      // 5. Nút chuyển câu
-      final nextBtn = find.byType(ElevatedButton);
-      expect(nextBtn, findsOneWidget);
-      await tester.ensureVisible(nextBtn);
-      await tester.tap(nextBtn);
-      expect(nextPressed, isTrue);
-    });
+        // 5. Nút chuyển câu
+        final nextBtn = find.byType(ElevatedButton);
+        expect(nextBtn, findsOneWidget);
+        await tester.ensureVisible(nextBtn);
+        await tester.tap(nextBtn);
+        expect(nextPressed, isTrue);
+      },
+    );
   });
 }

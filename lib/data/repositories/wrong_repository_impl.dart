@@ -16,7 +16,10 @@ class WrongRepositoryImpl implements WrongRepository {
       store.loadWrongQuestionNumbers();
 
   @override
-  Future<Result<void>> addWrongQuestion(int questionNumber, {String? codeId}) async {
+  Future<Result<void>> addWrongQuestion(
+    int questionNumber, {
+    String? codeId,
+  }) async {
     final current = await store.loadWrongQuestionNumbers();
     return current.when(
       ok: (numbers) {
@@ -31,7 +34,10 @@ class WrongRepositoryImpl implements WrongRepository {
   }
 
   @override
-  Future<Result<void>> removeWrongQuestion(int questionNumber, {String? codeId}) async {
+  Future<Result<void>> removeWrongQuestion(
+    int questionNumber, {
+    String? codeId,
+  }) async {
     final current = await store.loadWrongQuestionNumbers();
     return current.when(
       ok: (numbers) {

@@ -8,11 +8,16 @@ import 'package:bilingual_quiz_app/data/datasources/local_store.dart';
 import 'package:bilingual_quiz_app/data/datasources/question_local_datasource.dart';
 import 'package:bilingual_quiz_app/data/repositories/history_repository_impl.dart';
 import 'package:bilingual_quiz_app/data/repositories/question_repository_impl.dart';
+import 'package:bilingual_quiz_app/data/datasources/supabase_config.dart';
+import 'package:bilingual_quiz_app/core/app_route_observer.dart';
+import 'package:bilingual_quiz_app/data/models/question.dart';
+import 'package:bilingual_quiz_app/data/repositories/supabase_learning_repository.dart';
 import 'package:bilingual_quiz_app/core/result.dart';
 import 'package:bilingual_quiz_app/l10n/app_strings.dart';
 import 'package:bilingual_quiz_app/logic/providers/exam_provider.dart';
 import 'package:bilingual_quiz_app/logic/providers/language_provider.dart';
 import 'package:bilingual_quiz_app/ui/screens/result_screen.dart';
+import 'package:bilingual_quiz_app/ui/screens/tutor_screen.dart';
 import 'package:bilingual_quiz_app/ui/widgets/question_card.dart';
 import 'package:bilingual_quiz_app/ui/widgets/state_views.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,19 +25,39 @@ import 'package:provider/provider.dart';
 
 /// Màn hình Thi thử có đếm ngược thời gian.
 class ExamScreen extends StatefulWidget {
-  const ExamScreen({super.key, this.provider});
+  const ExamScreen({
+    super.key,
+    this.provider,
+    this.roomId,
+    this.studentId,
+    this.studentName,
+    this.examId,
+    this.initialQuestionCount,
+    this.initialDurationMinutes,
+    this.questionOverride,
+  });
 
   /// Provider được inject (dùng cho test hoặc DI).
   final ExamProvider? provider;
+  final String? roomId;
+  final String? studentId;
+  final String? studentName;
+  final String? examId;
+  final int? initialQuestionCount;
+  final int? initialDurationMinutes;
+  final List<Question>? questionOverride;
 
   @override
   State<ExamScreen> createState() => _ExamScreenState();
 }
 
-class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
+class _ExamScreenState extends State<ExamScreen>
+    with WidgetsBindingObserver, RouteAware {
   late final ExamProvider _provider;
   bool _isInternalProvider = false;
   bool _isConfiguring = true;
+  bool _manualSubmissionInProgress = false;
+  PageRoute<dynamic>? _observedRoute;
 
   // ── Cấu hình ca thi ──────────────────────────────────────────────────────
   int _selectedCount = 20;
@@ -51,12 +76,41 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
     } else {
       _isInternalProvider = true;
       _provider = ExamProvider(
-        questionRepository:
-            QuestionRepositoryImpl(const QuestionLocalDatasource()),
+        questionRepository: QuestionRepositoryImpl(
+          const QuestionLocalDatasource(),
+        ),
         historyRepository: HistoryRepositoryImpl(const LocalStore()),
+        attemptSaver: SupabaseConfig.isConfigured
+            ? (result, questions, answers) =>
+                  SupabaseLearningRepository(SupabaseConfig.client).saveAttempt(
+                    result: result,
+                    questions: questions,
+                    answers: answers,
+                  )
+            : null,
       );
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) => _loadDefaultExamSettings());
+    if (widget.questionOverride != null) {
+      _selectedCount =
+          widget.initialQuestionCount ?? widget.questionOverride!.length;
+      _selectedMinutes = widget.initialDurationMinutes ?? 15;
+      _isConfiguring = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _provider.startExam(
+          count: _selectedCount,
+          durationSeconds: _selectedMinutes * 60,
+          roomId: widget.roomId,
+          examId: widget.examId,
+          studentId: widget.studentId,
+          studentName: widget.studentName,
+          questionOverride: widget.questionOverride,
+        );
+      });
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _loadDefaultExamSettings(),
+      );
+    }
   }
 
   Future<void> _loadDefaultExamSettings() async {
@@ -67,18 +121,43 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
     final minutes = settings['examMinutes'];
     setState(() {
       if (count is int && _countOptions.contains(count)) _selectedCount = count;
-      if (minutes is int && _minuteOptions.contains(minutes)) _selectedMinutes = minutes;
+      if (minutes is int && _minuteOptions.contains(minutes)) {
+        _selectedMinutes = minutes;
+      }
     });
   }
 
   @override
   void dispose() {
+    appRouteObserver.unsubscribe(this);
     WidgetsBinding.instance.removeObserver(this);
     if (_isInternalProvider) {
       _provider.dispose();
     }
     super.dispose();
   }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route is PageRoute<dynamic> && route != _observedRoute) {
+      if (_observedRoute != null) appRouteObserver.unsubscribe(this);
+      _observedRoute = route;
+      appRouteObserver.subscribe(this, route);
+    }
+  }
+
+  @override
+  void didPushNext() {
+    if (!_isConfiguring && !_provider.isSubmitted) {
+      _provider.pause();
+      _provider.recordExitEvent('screen_covered');
+    }
+  }
+
+  @override
+  void didPopNext() => _provider.resume();
 
   /// Tạm dừng timer khi app bị ẩn xuống nền, tiếp tục khi quay lại.
   @override
@@ -87,6 +166,9 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
       if (state == AppLifecycleState.paused ||
           state == AppLifecycleState.inactive) {
         _provider.pause();
+        _provider.recordExitEvent(
+          state == AppLifecycleState.paused ? 'app_background' : 'lost_focus',
+        );
       } else if (state == AppLifecycleState.resumed) {
         _provider.resume();
       }
@@ -100,6 +182,11 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
       count: _selectedCount,
       durationSeconds: _selectedMinutes * 60,
       block: _selectedBlock,
+      roomId: widget.roomId,
+      examId: widget.examId,
+      studentId: widget.studentId,
+      studentName: widget.studentName,
+      questionOverride: widget.questionOverride,
     );
   }
 
@@ -129,6 +216,7 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _doSubmit(BuildContext ctx) async {
+    _manualSubmissionInProgress = true;
     final result = await _provider.submitExam();
     if (!ctx.mounted) return;
     Navigator.of(ctx).pushReplacement(
@@ -136,6 +224,7 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
         builder: (_) => ResultScreen(
           result: result,
           questions: _provider.questions,
+          persistenceWarning: _provider.persistenceError,
         ),
       ),
     );
@@ -149,7 +238,11 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
       listenable: _provider,
       builder: (ctx, _) {
         // Tự động chuyển sang ResultScreen khi hết giờ và đã nộp
-        if (!_isConfiguring && _provider.isSubmitted && _provider.result != null) {
+        if (!_manualSubmissionInProgress &&
+            !_isConfiguring &&
+            _provider.isSubmitted &&
+            !_provider.isFinalizing &&
+            _provider.result != null) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (!mounted) return;
             Navigator.of(context).pushReplacement(
@@ -157,6 +250,7 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
                 builder: (_) => ResultScreen(
                   result: _provider.result!,
                   questions: _provider.questions,
+                  persistenceWarning: _provider.persistenceError,
                 ),
               ),
             );
@@ -204,8 +298,7 @@ class _ExamScreenState extends State<ExamScreen> with WidgetsBindingObserver {
             body: EmptyView(
               message: 'Không có câu hỏi cho lựa chọn này.',
               actionLabel: s.backToHome,
-              onAction: () =>
-                  Navigator.of(context).popUntil((r) => r.isFirst),
+              onAction: () => Navigator.of(context).popUntil((r) => r.isFirst),
             ),
           );
         }
@@ -316,7 +409,11 @@ class _ExamConfigView extends StatelessWidget {
               // ── Số câu ──────────────────────────────────────────────────
               const Text(
                 'Số câu hỏi',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF334155)),
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF334155),
+                ),
               ),
               const SizedBox(height: 8),
               Wrap(
@@ -328,15 +425,21 @@ class _ExamConfigView extends StatelessWidget {
                     label: Text(
                       '$n câu',
                       style: TextStyle(
-                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                        color: isSelected ? const Color(0xFF92400E) : const Color(0xFF334155),
+                        fontWeight: isSelected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                        color: isSelected
+                            ? const Color(0xFF92400E)
+                            : const Color(0xFF334155),
                       ),
                     ),
                     selected: isSelected,
                     selectedColor: const Color(0xFFFEF3C7),
                     backgroundColor: Colors.white,
                     side: BorderSide(
-                      color: isSelected ? const Color(0xFFF59E0B) : const Color(0xFFCBD5E1),
+                      color: isSelected
+                          ? const Color(0xFFF59E0B)
+                          : const Color(0xFFCBD5E1),
                       width: isSelected ? 1.5 : 1,
                     ),
                     onSelected: (_) => onCountChanged(n),
@@ -348,7 +451,11 @@ class _ExamConfigView extends StatelessWidget {
               // ── Thời gian ───────────────────────────────────────────────
               const Text(
                 'Thời gian (phút)',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF334155)),
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF334155),
+                ),
               ),
               const SizedBox(height: 8),
               Wrap(
@@ -360,15 +467,21 @@ class _ExamConfigView extends StatelessWidget {
                     label: Text(
                       '$m phút',
                       style: TextStyle(
-                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                        color: isSelected ? const Color(0xFF92400E) : const Color(0xFF334155),
+                        fontWeight: isSelected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                        color: isSelected
+                            ? const Color(0xFF92400E)
+                            : const Color(0xFF334155),
                       ),
                     ),
                     selected: isSelected,
                     selectedColor: const Color(0xFFFEF3C7),
                     backgroundColor: Colors.white,
                     side: BorderSide(
-                      color: isSelected ? const Color(0xFFF59E0B) : const Color(0xFFCBD5E1),
+                      color: isSelected
+                          ? const Color(0xFFF59E0B)
+                          : const Color(0xFFCBD5E1),
                       width: isSelected ? 1.5 : 1,
                     ),
                     onSelected: (_) => onMinutesChanged(m),
@@ -380,7 +493,11 @@ class _ExamConfigView extends StatelessWidget {
               // ── Khối kiến thức ──────────────────────────────────────────
               const Text(
                 'Khối kiến thức',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF334155)),
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF334155),
+                ),
               ),
               const SizedBox(height: 8),
               Wrap(
@@ -391,15 +508,21 @@ class _ExamConfigView extends StatelessWidget {
                     label: Text(
                       'Tất cả (300 câu)',
                       style: TextStyle(
-                        fontWeight: selectedBlock == null ? FontWeight.w700 : FontWeight.w500,
-                        color: selectedBlock == null ? const Color(0xFF1D4ED8) : const Color(0xFF334155),
+                        fontWeight: selectedBlock == null
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                        color: selectedBlock == null
+                            ? const Color(0xFF1D4ED8)
+                            : const Color(0xFF334155),
                       ),
                     ),
                     selected: selectedBlock == null,
                     selectedColor: const Color(0xFFDBEAFE),
                     backgroundColor: Colors.white,
                     side: BorderSide(
-                      color: selectedBlock == null ? const Color(0xFF2563EB) : const Color(0xFFCBD5E1),
+                      color: selectedBlock == null
+                          ? const Color(0xFF2563EB)
+                          : const Color(0xFFCBD5E1),
                       width: selectedBlock == null ? 1.5 : 1,
                     ),
                     onSelected: (_) => onBlockChanged(null),
@@ -410,15 +533,21 @@ class _ExamConfigView extends StatelessWidget {
                       label: Text(
                         'Khối $b',
                         style: TextStyle(
-                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                          color: isSelected ? const Color(0xFF1D4ED8) : const Color(0xFF334155),
+                          fontWeight: isSelected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          color: isSelected
+                              ? const Color(0xFF1D4ED8)
+                              : const Color(0xFF334155),
                         ),
                       ),
                       selected: isSelected,
                       selectedColor: const Color(0xFFDBEAFE),
                       backgroundColor: Colors.white,
                       side: BorderSide(
-                        color: isSelected ? const Color(0xFF2563EB) : const Color(0xFFCBD5E1),
+                        color: isSelected
+                            ? const Color(0xFF2563EB)
+                            : const Color(0xFFCBD5E1),
                         width: isSelected ? 1.5 : 1,
                       ),
                       onSelected: (_) => onBlockChanged(b),
@@ -443,7 +572,10 @@ class _ExamConfigView extends StatelessWidget {
                   icon: const Icon(Icons.play_arrow_rounded, size: 24),
                   label: Text(
                     s.start,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
@@ -493,10 +625,14 @@ class _ExamQuizViewState extends State<_ExamQuizView> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: isWarning ? const Color(0xFFFEF2F2) : const Color(0xFFF1F5F9),
+                color: isWarning
+                    ? const Color(0xFFFEF2F2)
+                    : const Color(0xFFF1F5F9),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: isWarning ? const Color(0xFFEF4444) : const Color(0xFFCBD5E1),
+                  color: isWarning
+                      ? const Color(0xFFEF4444)
+                      : const Color(0xFFCBD5E1),
                   width: 1.2,
                 ),
               ),
@@ -504,8 +640,12 @@ class _ExamQuizViewState extends State<_ExamQuizView> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
-                    isWarning ? Icons.warning_amber_rounded : Icons.timer_outlined,
-                    color: isWarning ? const Color(0xFFDC2626) : const Color(0xFF475569),
+                    isWarning
+                        ? Icons.warning_amber_rounded
+                        : Icons.timer_outlined,
+                    color: isWarning
+                        ? const Color(0xFFDC2626)
+                        : const Color(0xFF475569),
                     size: 18,
                   ),
                   const SizedBox(width: 6),
@@ -514,7 +654,9 @@ class _ExamQuizViewState extends State<_ExamQuizView> {
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: isWarning ? const Color(0xFFDC2626) : const Color(0xFF0F172A),
+                      color: isWarning
+                          ? const Color(0xFFDC2626)
+                          : const Color(0xFF0F172A),
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                     child: Text(_p.formattedRemainingTime),
@@ -525,14 +667,24 @@ class _ExamQuizViewState extends State<_ExamQuizView> {
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: 'Gia sư AI',
+            icon: const Icon(Icons.smart_toy_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => const TutorScreen(activeExam: true),
+              ),
+            ),
+          ),
           // Nút xem lưới câu hỏi
           IconButton(
             icon: Icon(
-              _showReviewGrid ? Icons.grid_off_rounded : Icons.grid_view_rounded,
+              _showReviewGrid
+                  ? Icons.grid_off_rounded
+                  : Icons.grid_view_rounded,
             ),
             tooltip: 'Xem tổng quan',
-            onPressed: () =>
-                setState(() => _showReviewGrid = !_showReviewGrid),
+            onPressed: () => setState(() => _showReviewGrid = !_showReviewGrid),
           ),
           // Nút nộp bài (Giữ nguyên TextButton để tương thích widget test)
           TextButton(
@@ -558,7 +710,18 @@ class _ExamQuizViewState extends State<_ExamQuizView> {
                   : (_p.currentIndex + 1) / _p.totalQuestions,
               minHeight: 6,
               backgroundColor: const Color(0xFFE2E8F0),
-              valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF2563EB)),
+              valueColor: const AlwaysStoppedAnimation<Color>(
+                Color(0xFF2563EB),
+              ),
+            ),
+          ),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+            color: const Color(0xFFF8FAFC),
+            child: const Text(
+              'Ứng dụng ghi nhận sự kiện mất focus hoặc rời màn hình khi nền tảng thông báo; không phát hiện mọi hình thức gian lận.',
+              style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
             ),
           ),
           Padding(
@@ -575,7 +738,10 @@ class _ExamQuizViewState extends State<_ExamQuizView> {
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFEFF6FF),
                     borderRadius: BorderRadius.circular(10),
@@ -609,7 +775,10 @@ class _ExamQuizViewState extends State<_ExamQuizView> {
                       child: q == null
                           ? const SizedBox.shrink()
                           : SingleChildScrollView(
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 12,
+                              ),
                               child: QuestionCard(
                                 question: q,
                                 lang: lang,
@@ -621,8 +790,8 @@ class _ExamQuizViewState extends State<_ExamQuizView> {
                                 onNext: _p.currentIndex < _p.totalQuestions - 1
                                     ? _p.nextQuestion
                                     : null,
-                                nextLabel: _p.currentIndex <
-                                        _p.totalQuestions - 1
+                                nextLabel:
+                                    _p.currentIndex < _p.totalQuestions - 1
                                     ? s.next
                                     : null,
                               ),
@@ -635,7 +804,10 @@ class _ExamQuizViewState extends State<_ExamQuizView> {
           if (!_showReviewGrid)
             SafeArea(
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 10,
+                ),
                 decoration: const BoxDecoration(
                   color: Colors.white,
                   border: Border(top: BorderSide(color: Color(0xFFE2E8F0))),
@@ -647,7 +819,9 @@ class _ExamQuizViewState extends State<_ExamQuizView> {
                       height: 48,
                       child: OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
                         onPressed: _p.currentIndex > 0
                             ? _p.previousQuestion
@@ -660,12 +834,13 @@ class _ExamQuizViewState extends State<_ExamQuizView> {
                       height: 48,
                       child: ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
-                        onPressed:
-                            _p.currentIndex < _p.totalQuestions - 1
-                                ? _p.nextQuestion
-                                : null,
+                        onPressed: _p.currentIndex < _p.totalQuestions - 1
+                            ? _p.nextQuestion
+                            : null,
                         icon: const Icon(Icons.arrow_forward_rounded, size: 18),
                         label: Text(s.next),
                       ),
@@ -742,7 +917,9 @@ class _ReviewGrid extends StatelessWidget {
                   style: TextStyle(
                     color: fg,
                     fontSize: 15,
-                    fontWeight: isCurrent || answered ? FontWeight.w700 : FontWeight.w500,
+                    fontWeight: isCurrent || answered
+                        ? FontWeight.w700
+                        : FontWeight.w500,
                   ),
                 ),
               ),

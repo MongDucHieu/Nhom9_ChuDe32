@@ -12,12 +12,12 @@ import 'package:provider/provider.dart';
 import '../helpers/fakes.dart';
 
 Widget _wrap(Widget child) => ChangeNotifierProvider<LanguageProvider>(
-      create: (_) => LanguageProvider(initial: AppLang.vi),
-      child: AppStringsScope(
-        strings: AppStrings.of(AppLang.vi),
-        child: MaterialApp(home: child),
-      ),
-    );
+  create: (_) => LanguageProvider(initial: AppLang.vi),
+  child: AppStringsScope(
+    strings: AppStrings.of(AppLang.vi),
+    child: MaterialApp(home: child),
+  ),
+);
 
 void main() {
   testWidgets('TV2 03 Widget Test: Không có câu sai thì hiện Empty chúc mừng', (
@@ -29,7 +29,6 @@ void main() {
     final provider = WrongProvider(
       questionRepository: qRepo,
       historyRepository: hRepo,
-      wrongRepository: FakeWrongRepository(),
     );
 
     await tester.pumpWidget(_wrap(WrongRetryScreen(provider: provider)));

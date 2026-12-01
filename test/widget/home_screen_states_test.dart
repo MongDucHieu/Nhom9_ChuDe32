@@ -24,11 +24,7 @@ void main() {
   ) async {
     var homePressed = false;
     await tester.pumpWidget(
-      _wrap(
-        HomeScreen.loading(
-          onBackToHome: () => homePressed = true,
-        ),
-      ),
+      _wrap(HomeScreen.loading(onBackToHome: () => homePressed = true)),
     );
 
     expect(find.byType(LoadingView), findsOneWidget);
@@ -39,62 +35,64 @@ void main() {
     expect(homePressed, isTrue);
   });
 
-  testWidgets('HomeScreen hiển thị trạng thái Error với lối ra Thử lại & Về trang chủ', (
-    tester,
-  ) async {
-    var retryPressed = false;
-    var homePressed = false;
+  testWidgets(
+    'HomeScreen hiển thị trạng thái Error với lối ra Thử lại & Về trang chủ',
+    (tester) async {
+      var retryPressed = false;
+      var homePressed = false;
 
-    await tester.pumpWidget(
-      _wrap(
-        HomeScreen.error(
-          message: 'Không thể kết nối máy chủ',
-          onRetry: () => retryPressed = true,
-          onBackToHome: () => homePressed = true,
+      await tester.pumpWidget(
+        _wrap(
+          HomeScreen.error(
+            message: 'Không thể kết nối máy chủ',
+            onRetry: () => retryPressed = true,
+            onBackToHome: () => homePressed = true,
+          ),
         ),
-      ),
-    );
+      );
 
-    expect(find.byType(ErrorView), findsOneWidget);
-    expect(find.text('Không thể kết nối máy chủ'), findsOneWidget);
+      expect(find.byType(ErrorView), findsOneWidget);
+      expect(find.text('Không thể kết nối máy chủ'), findsOneWidget);
 
-    final retryBtn = find.text(AppStrings.of(AppLang.vi).retry);
-    final homeBtn = find.text(AppStrings.of(AppLang.vi).backToHome);
-    expect(retryBtn, findsOneWidget);
-    expect(homeBtn, findsOneWidget);
+      final retryBtn = find.text(AppStrings.of(AppLang.vi).retry);
+      final homeBtn = find.text(AppStrings.of(AppLang.vi).backToHome);
+      expect(retryBtn, findsOneWidget);
+      expect(homeBtn, findsOneWidget);
 
-    await tester.tap(retryBtn);
-    expect(retryPressed, isTrue);
+      await tester.tap(retryBtn);
+      expect(retryPressed, isTrue);
 
-    await tester.tap(homeBtn);
-    expect(homePressed, isTrue);
-  });
+      await tester.tap(homeBtn);
+      expect(homePressed, isTrue);
+    },
+  );
 
-  testWidgets('HomeScreen hiển thị trạng thái Empty với lối ra Thử lại & Về trang chủ', (
-    tester,
-  ) async {
-    var retryPressed = false;
-    var homePressed = false;
+  testWidgets(
+    'HomeScreen hiển thị trạng thái Empty với lối ra Thử lại & Về trang chủ',
+    (tester) async {
+      var retryPressed = false;
+      var homePressed = false;
 
-    await tester.pumpWidget(
-      _wrap(
-        HomeScreen.empty(
-          onRetry: () => retryPressed = true,
-          onBackToHome: () => homePressed = true,
+      await tester.pumpWidget(
+        _wrap(
+          HomeScreen.empty(
+            onRetry: () => retryPressed = true,
+            onBackToHome: () => homePressed = true,
+          ),
         ),
-      ),
-    );
+      );
 
-    expect(find.byType(EmptyView), findsOneWidget);
-    final retryBtn = find.text(AppStrings.of(AppLang.vi).retry);
-    final homeBtn = find.text(AppStrings.of(AppLang.vi).backToHome);
-    expect(retryBtn, findsOneWidget);
-    expect(homeBtn, findsOneWidget);
+      expect(find.byType(EmptyView), findsOneWidget);
+      final retryBtn = find.text(AppStrings.of(AppLang.vi).retry);
+      final homeBtn = find.text(AppStrings.of(AppLang.vi).backToHome);
+      expect(retryBtn, findsOneWidget);
+      expect(homeBtn, findsOneWidget);
 
-    await tester.tap(retryBtn);
-    expect(retryPressed, isTrue);
+      await tester.tap(retryBtn);
+      expect(retryPressed, isTrue);
 
-    await tester.tap(homeBtn);
-    expect(homePressed, isTrue);
-  });
+      await tester.tap(homeBtn);
+      expect(homePressed, isTrue);
+    },
+  );
 }

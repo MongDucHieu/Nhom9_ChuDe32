@@ -13,7 +13,7 @@ import 'package:flutter/foundation.dart';
 class LanguageProvider extends ChangeNotifier {
   /// Tạo provider với repository cấu hình (có thể truyền fake khi test).
   LanguageProvider({this.settingsRepository, AppLang initial = AppLang.vi})
-      : _lang = initial;
+    : _lang = initial;
 
   /// Repository dùng để đọc/ghi ngôn ngữ xuống máy.
   SettingsRepository? settingsRepository;
@@ -57,7 +57,8 @@ class LanguageProvider extends ChangeNotifier {
   }
 
   /// Đặt repository (dùng khi khởi tạo muộn trong main.dart).
-  void attachRepository(SettingsRepository repository) => settingsRepository = repository;
+  void attachRepository(SettingsRepository repository) =>
+      settingsRepository = repository;
 
   @override
   void dispose() {

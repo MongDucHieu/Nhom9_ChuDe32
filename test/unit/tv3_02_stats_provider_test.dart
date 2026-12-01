@@ -23,8 +23,9 @@ class _BrokenHistoryRepository implements HistoryRepository {
   }
 
   @override
-  Future<Result<List<QuizResult>>> getHistory() async =>
-      Result.err(const AppError('Lịch sử bị hỏng.', code: AppErrorCode.storage));
+  Future<Result<List<QuizResult>>> getHistory() async => Result.err(
+    const AppError('Lịch sử bị hỏng.', code: AppErrorCode.storage),
+  );
 }
 
 void main() {

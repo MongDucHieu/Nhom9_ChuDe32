@@ -7,6 +7,9 @@ import 'package:bilingual_quiz_app/ui/screens/practice_setup_screen.dart';
 import 'package:bilingual_quiz_app/ui/screens/settings_screen.dart';
 import 'package:bilingual_quiz_app/ui/screens/stats_screen.dart';
 import 'package:bilingual_quiz_app/ui/screens/wrong_retry_screen.dart';
+import 'package:bilingual_quiz_app/ui/screens/exam_room_screen.dart';
+import 'package:bilingual_quiz_app/ui/screens/role_screen.dart';
+import 'package:bilingual_quiz_app/ui/screens/tutor_screen.dart';
 import 'package:bilingual_quiz_app/ui/widgets/state_views.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,16 +22,18 @@ class HomeScreen extends StatelessWidget {
     this.isEmpty = false,
     this.onRetry,
     this.onBackToHome,
+    this.offlineMode = false,
   });
 
   /// Trạng thái đang tải dữ liệu.
   const HomeScreen.loading({
     super.key,
     this.onBackToHome,
-  })  : isLoading = true,
-        errorMessage = null,
-        isEmpty = false,
-        onRetry = null;
+    this.offlineMode = false,
+  }) : isLoading = true,
+       errorMessage = null,
+       isEmpty = false,
+       onRetry = null;
 
   /// Trạng thái lỗi tải dữ liệu với lối ra Thử lại & Về trang chủ.
   const HomeScreen.error({
@@ -36,18 +41,20 @@ class HomeScreen extends StatelessWidget {
     required String message,
     this.onRetry,
     this.onBackToHome,
-  })  : isLoading = false,
-        errorMessage = message,
-        isEmpty = false;
+    this.offlineMode = false,
+  }) : isLoading = false,
+       errorMessage = message,
+       isEmpty = false;
 
   /// Trạng thái dữ liệu rỗng.
   const HomeScreen.empty({
     super.key,
     this.onRetry,
     this.onBackToHome,
-  })  : isLoading = false,
-        errorMessage = null,
-        isEmpty = true;
+    this.offlineMode = false,
+  }) : isLoading = false,
+       errorMessage = null,
+       isEmpty = true;
 
   /// Cờ hiển thị trạng thái Loading.
   final bool isLoading;
@@ -63,6 +70,7 @@ class HomeScreen extends StatelessWidget {
 
   /// Callback cho hành động Về trang chủ.
   final VoidCallback? onBackToHome;
+  final bool offlineMode;
 
   @override
   Widget build(BuildContext context) {
@@ -162,12 +170,33 @@ class HomeScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(s.appTitle),
         actions: [
+          if (!offlineMode)
+            IconButton(
+              tooltip: 'Phòng thi',
+              icon: const Icon(Icons.meeting_room_rounded),
+              onPressed: () => Navigator.of(
+                context,
+              ).push(MaterialPageRoute(builder: (_) => const ExamRoomScreen())),
+            ),
+          IconButton(
+            tooltip: 'Gia sư AI',
+            icon: const Icon(Icons.smart_toy_rounded),
+            onPressed: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const TutorScreen())),
+          ),
+          if (!offlineMode)
+            IconButton(
+              tooltip: 'Vai trò',
+              icon: const Icon(Icons.person_outline),
+              onPressed: () => Navigator.of(context)
+                  .push(MaterialPageRoute(builder: (_) => const RoleScreen())),
+            ),
           IconButton(
             tooltip: s.settings,
             icon: const Icon(Icons.settings_outlined),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const SettingsScreen()),
-            ),
+            onPressed: () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
           ),
         ],
       ),
@@ -215,7 +244,10 @@ class HomeScreen extends StatelessWidget {
                         ),
                         const SizedBox(width: 12),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.white.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(20),
@@ -261,7 +293,9 @@ class HomeScreen extends StatelessWidget {
                 label: s.practice,
                 backgroundColor: const Color(0xFF1D4ED8),
                 onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const PracticeSetupScreen()),
+                  MaterialPageRoute(
+                    builder: (_) => const PracticeSetupScreen(),
+                  ),
                 ),
               ),
 
@@ -270,9 +304,9 @@ class HomeScreen extends StatelessWidget {
                 icon: Icons.timer_rounded,
                 label: s.exam,
                 backgroundColor: const Color(0xFF92400E),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const ExamScreen()),
-                ),
+                onTap: () => Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => const ExamScreen())),
               ),
 
               // Nút 3: Làm lại câu sai (>= 48dp)
@@ -290,9 +324,9 @@ class HomeScreen extends StatelessWidget {
                 icon: Icons.bar_chart_rounded,
                 label: s.stats,
                 backgroundColor: const Color(0xFF0F766E),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const StatsScreen()),
-                ),
+                onTap: () => Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => const StatsScreen())),
               ),
 
               const SizedBox(height: 6),
@@ -351,7 +385,10 @@ class _MenuButton extends StatelessWidget {
                   ),
                   side: const BorderSide(color: Color(0xFFCBD5E1), width: 1.2),
                   foregroundColor: const Color(0xFF334155),
-                  textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                  textStyle: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 onPressed: onTap,
                 icon: Icon(icon, size: 22),
@@ -366,7 +403,10 @@ class _MenuButton extends StatelessWidget {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                  textStyle: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 onPressed: onTap,
                 icon: Icon(icon, size: 22),

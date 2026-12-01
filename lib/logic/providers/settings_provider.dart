@@ -74,11 +74,17 @@ class SettingsProvider extends ChangeNotifier {
   }
 
   Future<void> clearHistory() async {
-    await _runMutation(historyRepository.clear, onSuccess: () => _historyCount = 0);
+    await _runMutation(
+      historyRepository.clear,
+      onSuccess: () => _historyCount = 0,
+    );
   }
 
   Future<void> clearWrongQuestions() async {
-    await _runMutation(wrongRepository.clear, onSuccess: () => _wrongQuestionCount = 0);
+    await _runMutation(
+      wrongRepository.clear,
+      onSuccess: () => _wrongQuestionCount = 0,
+    );
   }
 
   Future<void> resetAll() async {
@@ -101,10 +107,13 @@ class SettingsProvider extends ChangeNotifier {
 
   Future<void> _saveExamDefaults() async {
     final current = await store.loadSettings();
-    if (current is Err<Map<String, dynamic>>) return _setError(current.error.message);
-    final next = Map<String, dynamic>.of((current as Ok<Map<String, dynamic>>).value)
-      ..['examQuestionCount'] = _examQuestionCount
-      ..['examMinutes'] = _examMinutes;
+    if (current is Err<Map<String, dynamic>>) {
+      return _setError(current.error.message);
+    }
+    final next =
+        Map<String, dynamic>.of((current as Ok<Map<String, dynamic>>).value)
+          ..['examQuestionCount'] = _examQuestionCount
+          ..['examMinutes'] = _examMinutes;
     final saved = await store.saveSettings(next);
     if (saved is Err) return _setError(saved.error.message);
     notifyListeners();

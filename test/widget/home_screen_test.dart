@@ -10,15 +10,17 @@ import 'package:provider/provider.dart';
 
 /// Dựng HomeScreen với ngôn ngữ cho trước.
 Widget _home(AppLang lang) => ChangeNotifierProvider<LanguageProvider>(
-      create: (_) => LanguageProvider(initial: lang),
-      child: AppStringsScope(
-        strings: AppStrings.of(lang),
-        child: const MaterialApp(home: HomeScreen()),
-      ),
-    );
+  create: (_) => LanguageProvider(initial: lang),
+  child: AppStringsScope(
+    strings: AppStrings.of(lang),
+    child: const MaterialApp(home: HomeScreen()),
+  ),
+);
 
 void main() {
-  testWidgets('HomeScreen hiện tiêu đề song ngữ từ app_strings', (tester) async {
+  testWidgets('HomeScreen hiện tiêu đề song ngữ từ app_strings', (
+    tester,
+  ) async {
     await tester.pumpWidget(_home(AppLang.vi));
     expect(find.text(AppStrings.of(AppLang.vi).appTitle), findsWidgets);
   });
@@ -26,7 +28,13 @@ void main() {
   testWidgets('HomeScreen có đủ 5 nút menu', (tester) async {
     await tester.pumpWidget(_home(AppLang.vi));
     final s = AppStrings.of(AppLang.vi);
-    for (final label in [s.practice, s.exam, s.wrongRetry, s.stats, s.settings]) {
+    for (final label in [
+      s.practice,
+      s.exam,
+      s.wrongRetry,
+      s.stats,
+      s.settings,
+    ]) {
       expect(find.text(label), findsOneWidget);
     }
   });

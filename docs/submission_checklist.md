@@ -2,10 +2,10 @@
 
 | # | Hạng mục | Trạng thái | Bằng chứng / việc còn thiếu |
 |---|---|---|---|
-| 1 | Mã nguồn Flutter | [x] | Có `lib/`, `test/`, `pubspec.yaml`. |
+| 1 | Mã nguồn Flutter | [x] | Workspace `D:\app_final`, có `lib/`, `test/`, `pubspec.yaml`. |
 | 2 | README chạy trong 15 phút | [x] | `README.md` có cài đặt, chạy Android, test, lưu trữ và AI. |
-| 3 | APK release | [ ] | Chưa có file APK trong repo. Chạy `flutter build apk --release` và kiểm tra file `build/app/outputs/flutter-apk/app-release.apk`. |
-| 4 | Kiểm thử tự động | [x] | `flutter test` 67/67 pass; báo cáo `docs/test_results.md`. |
+| 3 | APK release đã ký | [x] | `D:\bansubai\app-release-chude32.apk`, xác minh v2 signer `CN=chude32`. |
+| 4 | Kiểm thử tự động | [x] | `flutter test` 79/79 pass; báo cáo `docs/test_results.md`. |
 | 5 | CI và quét bảo mật | [x] | `.github/workflows/ci.yml`, `docs/ai/tv3.md`. |
 | 6 | Nhật ký AI và tài liệu kỹ thuật | [x] | `docs/ai/README.md`, log TV1/TV2/TV3, build/test docs. |
 | 7 | Slide/báo cáo/phân công | [ ] | Cần hoàn thiện slide `.pptx` hoặc PDF từ `docs/presentation_outline.md`, và điền tên thật trong `docs/team_contributions.md`. |

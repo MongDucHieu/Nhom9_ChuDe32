@@ -61,17 +61,20 @@ class Question {
   final String source;
 
   /// true nếu [choice] trùng đáp án (so sánh hoa/thường, trim).
-  bool isCorrect(String choice) => choice.trim().toUpperCase() == answer.trim().toUpperCase();
+  bool isCorrect(String choice) =>
+      choice.trim().toUpperCase() == answer.trim().toUpperCase();
 
   /// Câu hỏi hiển thị theo ngôn ngữ: 'vi' hoặc 'en'.
   String prompt(String lang) => lang == 'en' ? enQuestion : viQuestion;
 
   /// Giải thích hiển thị theo ngôn ngữ.
-  String explanation(String lang) => lang == 'en' ? explanationEn : explanationVi;
+  String explanation(String lang) =>
+      lang == 'en' ? explanationEn : explanationVi;
 
   /// Nội dung đáp án theo ngôn ngữ ('vi' hoặc 'en').
-  String optionText(String key, String lang) =>
-      lang == 'en' ? (optionsEn[key] ?? options[key] ?? '') : (options[key] ?? '');
+  String optionText(String key, String lang) => lang == 'en'
+      ? (optionsEn[key] ?? options[key] ?? '')
+      : (options[key] ?? '');
 
   factory Question.fromJson(Map<String, dynamic> json) {
     final rawOptions = json['options'];
@@ -120,23 +123,23 @@ class Question {
   }
 
   Map<String, dynamic> toJson() => {
-        'number': number,
-        'code_id': codeId,
-        'block': block,
-        'level': level,
-        'level_vi': levelVi,
-        'topic_vi': topicVi,
-        'topic_en': topicEn,
-        'vi_question': viQuestion,
-        'en_question': enQuestion,
-        'options': options,
-        'answer': answer,
-        'code': code,
-        'tier': tier,
-        'importance': importance,
-        'answer_text_vi': answerTextVi,
-        'explanation_vi': explanationVi,
-        'explanation_en': explanationEn,
-        'source': source,
-      };
+    'number': number,
+    'code_id': codeId,
+    'block': block,
+    'level': level,
+    'level_vi': levelVi,
+    'topic_vi': topicVi,
+    'topic_en': topicEn,
+    'vi_question': viQuestion,
+    'en_question': enQuestion,
+    'options': options,
+    'answer': answer,
+    'code': code,
+    'tier': tier,
+    'importance': importance,
+    'answer_text_vi': answerTextVi,
+    'explanation_vi': explanationVi,
+    'explanation_en': explanationEn,
+    'source': source,
+  };
 }

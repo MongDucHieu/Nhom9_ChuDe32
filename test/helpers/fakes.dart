@@ -20,28 +20,38 @@ Question fakeQuestion({
   String explanationVi = 'Giải thích chi tiết tiếng Việt.',
   String explanationEn = 'Detailed explanation in English.',
   String? code,
-}) =>
-    Question(
-      number: number,
-      codeId: 'K${block.toString().padLeft(2, '0')}-${number.toString().padLeft(3, '0')}',
-      block: block,
-      level: level,
-      levelVi: levelVi,
-      topicVi: 'Chủ đề mẫu',
-      topicEn: 'Sample topic',
-      viQuestion: viQuestion.isNotEmpty ? viQuestion : 'Câu hỏi mẫu số $number?',
-      enQuestion: enQuestion.isNotEmpty ? enQuestion : 'Sample question $number?',
-      options: const {'A': 'Đáp án A', 'B': 'Đáp án B', 'C': 'Đáp án C', 'D': 'Đáp án D'},
-      answer: answer,
-      explanationVi: explanationVi,
-      explanationEn: explanationEn,
-      code: code,
-    );
+}) => Question(
+  number: number,
+  codeId:
+      'K${block.toString().padLeft(2, '0')}-${number.toString().padLeft(3, '0')}',
+  block: block,
+  level: level,
+  levelVi: levelVi,
+  topicVi: 'Chủ đề mẫu',
+  topicEn: 'Sample topic',
+  viQuestion: viQuestion.isNotEmpty ? viQuestion : 'Câu hỏi mẫu số $number?',
+  enQuestion: enQuestion.isNotEmpty ? enQuestion : 'Sample question $number?',
+  options: const {
+    'A': 'Đáp án A',
+    'B': 'Đáp án B',
+    'C': 'Đáp án C',
+    'D': 'Đáp án D',
+  },
+  answer: answer,
+  explanationVi: explanationVi,
+  explanationEn: explanationEn,
+  code: code,
+);
 
 /// Repository giả trả về danh sách cố định.
 class FakeQuestionRepository implements QuestionRepository {
   FakeQuestionRepository([List<Question>? seed])
-      : questions = seed ?? [fakeQuestion(number: 1, answer: 'A'), fakeQuestion(number: 2, answer: 'B')];
+    : questions =
+          seed ??
+          [
+            fakeQuestion(number: 1, answer: 'A'),
+            fakeQuestion(number: 2, answer: 'B'),
+          ];
 
   final List<Question> questions;
 
@@ -49,25 +59,36 @@ class FakeQuestionRepository implements QuestionRepository {
   Future<Result<List<Question>>> getAll() async => Result.ok(questions);
 
   @override
-  Future<Result<List<Question>>> getByBlock(int? block) async =>
-      Result.ok(block == null ? questions : questions.where((q) => q.block == block).toList());
+  Future<Result<List<Question>>> getByBlock(int? block) async => Result.ok(
+    block == null
+        ? questions
+        : questions.where((q) => q.block == block).toList(),
+  );
 
   @override
-  Future<Result<List<Question>>> getByLevel(String? level) async =>
-      Result.ok(level == null || level.isEmpty ? questions : questions.where((q) => q.level == level).toList());
+  Future<Result<List<Question>>> getByLevel(String? level) async => Result.ok(
+    level == null || level.isEmpty
+        ? questions
+        : questions.where((q) => q.level == level).toList(),
+  );
 }
 
 /// Fake WrongRepository dùng cho unit-test.
 class FakeWrongRepository implements WrongRepository {
-  FakeWrongRepository([List<int>? seed]) : wrongNumbers = List.of(seed ?? const []);
+  FakeWrongRepository([List<int>? seed])
+    : wrongNumbers = List.of(seed ?? const []);
 
   final List<int> wrongNumbers;
 
   @override
-  Future<Result<List<int>>> getWrongQuestionNumbers() async => Result.ok(wrongNumbers);
+  Future<Result<List<int>>> getWrongQuestionNumbers() async =>
+      Result.ok(wrongNumbers);
 
   @override
-  Future<Result<void>> addWrongQuestion(int questionNumber, {String? codeId}) async {
+  Future<Result<void>> addWrongQuestion(
+    int questionNumber, {
+    String? codeId,
+  }) async {
     if (!wrongNumbers.contains(questionNumber)) {
       wrongNumbers.add(questionNumber);
     }
@@ -75,7 +96,10 @@ class FakeWrongRepository implements WrongRepository {
   }
 
   @override
-  Future<Result<void>> removeWrongQuestion(int questionNumber, {String? codeId}) async {
+  Future<Result<void>> removeWrongQuestion(
+    int questionNumber, {
+    String? codeId,
+  }) async {
     wrongNumbers.remove(questionNumber);
     return Result.ok(null);
   }
@@ -89,7 +113,8 @@ class FakeWrongRepository implements WrongRepository {
 
 /// Fake HistoryRepository dùng cho unit-test và widget-test.
 class FakeHistoryRepo implements HistoryRepository {
-  FakeHistoryRepo([List<QuizResult>? seed]) : results = List.of(seed ?? const []);
+  FakeHistoryRepo([List<QuizResult>? seed])
+    : results = List.of(seed ?? const []);
 
   final List<QuizResult> results;
 

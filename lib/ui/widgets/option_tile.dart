@@ -112,7 +112,8 @@ class OptionTile extends StatelessWidget {
 
     // 2. Chuẩn bị Semantics Label cho trình đọc màn hình (Screen Reader / a11y)
     final semanticBuffer = StringBuffer('Lựa chọn $label: $text');
-    final hasEnglish = isBilingual &&
+    final hasEnglish =
+        isBilingual &&
         textEn != null &&
         textEn!.trim().isNotEmpty &&
         textEn != text;
@@ -138,7 +139,9 @@ class OptionTile extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
             side: BorderSide(
               color: borderColor,
-              width: selected || (isAnswered && (isCorrect || selected)) ? 2 : 1.2,
+              width: selected || (isAnswered && (isCorrect || selected))
+                  ? 2
+                  : 1.2,
             ),
           ),
           clipBehavior: Clip.antiAlias,
@@ -187,12 +190,16 @@ class OptionTile extends StatelessWidget {
                           text,
                           style: TextStyle(
                             fontSize: 15,
-                            fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                            fontWeight: selected
+                                ? FontWeight.w600
+                                : FontWeight.w400,
                             color: textColor,
                             height: 1.35,
                           ),
                         ),
-                        if (isBilingual && textEn != null && textEn!.isNotEmpty) ...[
+                        if (isBilingual &&
+                            textEn != null &&
+                            textEn!.isNotEmpty) ...[
                           const SizedBox(height: 3),
                           Text(
                             textEn!,

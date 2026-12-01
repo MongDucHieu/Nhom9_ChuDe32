@@ -12,12 +12,12 @@ import 'package:provider/provider.dart';
 import '../helpers/fakes.dart';
 
 Widget _wrap(Widget child) => ChangeNotifierProvider<LanguageProvider>(
-      create: (_) => LanguageProvider(initial: AppLang.vi),
-      child: AppStringsScope(
-        strings: AppStrings.of(AppLang.vi),
-        child: MaterialApp(home: child),
-      ),
-    );
+  create: (_) => LanguageProvider(initial: AppLang.vi),
+  child: AppStringsScope(
+    strings: AppStrings.of(AppLang.vi),
+    child: MaterialApp(home: child),
+  ),
+);
 
 void main() {
   testWidgets('TV2 02 Widget Test: Vào Thi thử, nộp bài, xác nhận hiện điểm', (

@@ -12,7 +12,10 @@ abstract class WrongRepository {
   Future<Result<void>> addWrongQuestion(int questionNumber, {String? codeId});
 
   /// Xóa một câu khỏi danh sách câu sai khi người dùng đã trả lời đúng.
-  Future<Result<void>> removeWrongQuestion(int questionNumber, {String? codeId});
+  Future<Result<void>> removeWrongQuestion(
+    int questionNumber, {
+    String? codeId,
+  });
 
   /// Xóa toàn bộ danh sách câu hỏi làm sai.
   Future<Result<void>> clear();

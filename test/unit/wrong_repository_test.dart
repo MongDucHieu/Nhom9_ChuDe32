@@ -26,20 +26,20 @@ void main() {
 
       // 1. Trả lời sai q0
       final wrongChoice0 = q0.answer == 'A' ? 'B' : 'A';
-      await provider.selectAnswer(q0.number, wrongChoice0);
+      provider.selectAnswer(q0.number, wrongChoice0);
 
       expect(wrongRepo.wrongNumbers, contains(q0.number));
       expect(wrongRepo.wrongNumbers.length, 1);
 
       // 2. Trả lời sai q1
       final wrongChoice1 = q1.answer == 'A' ? 'B' : 'A';
-      await provider.selectAnswer(q1.number, wrongChoice1);
+      provider.selectAnswer(q1.number, wrongChoice1);
 
       expect(wrongRepo.wrongNumbers, containsAll([q0.number, q1.number]));
       expect(wrongRepo.wrongNumbers.length, 2);
 
       // 3. Trả lời đúng lại q0 -> Xóa khỏi danh sách sai
-      await provider.selectAnswer(q0.number, q0.answer);
+      provider.selectAnswer(q0.number, q0.answer);
       expect(wrongRepo.wrongNumbers, isNot(contains(q0.number)));
       expect(wrongRepo.wrongNumbers, contains(q1.number));
       expect(wrongRepo.wrongNumbers.length, 1);

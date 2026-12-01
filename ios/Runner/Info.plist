@@ -66,5 +66,9 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Dùng camera để quét mã QR hoặc chụp ảnh câu hỏi cho gia sư.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Dùng thư viện ảnh để người dùng chủ động chọn ảnh câu hỏi cho gia sư.</string>
 </dict>
 </plist>

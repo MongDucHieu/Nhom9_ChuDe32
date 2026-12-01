@@ -7,6 +7,7 @@ import 'dart:async';
 
 import 'package:bilingual_quiz_app/core/result.dart';
 import 'package:bilingual_quiz_app/data/models/question.dart';
+import 'package:bilingual_quiz_app/data/models/exit_event.dart';
 import 'package:bilingual_quiz_app/data/models/quiz_result.dart';
 import 'package:bilingual_quiz_app/logic/repositories/history_repository.dart';
 import 'package:bilingual_quiz_app/logic/repositories/question_repository.dart';
@@ -19,6 +20,7 @@ class ExamProvider extends ChangeNotifier {
     required this.questionRepository,
     QuizService? quizService,
     this.historyRepository,
+    this.attemptSaver,
   }) : _quizService = quizService ?? QuizService(questionRepository);
 
   /// Nguồn câu hỏi.
@@ -29,6 +31,12 @@ class ExamProvider extends ChangeNotifier {
 
   /// Nơi lưu kết quả thi thử.
   final HistoryRepository? historyRepository;
+  final Future<Result<void>> Function(
+    QuizResult result,
+    List<Question> questions,
+    Map<int, String> answers,
+  )?
+  attemptSaver;
 
   Timer? _timer;
   int _remainingSeconds = 0;
@@ -40,7 +48,14 @@ class ExamProvider extends ChangeNotifier {
   final Map<int, String> _userAnswers = {};
   bool _isSubmitted = false;
   bool _isTimeUp = false;
+  bool _isFinalizing = false;
   QuizResult? _result;
+  final List<ExamExitEvent> _exitEvents = [];
+  String? _roomId;
+  String? _studentId;
+  String? _studentName;
+  String? _examId;
+  String? _persistenceError;
 
   /// true nếu đang nạp đề thi.
   bool get isLoading => _isLoading;
@@ -68,6 +83,7 @@ class ExamProvider extends ChangeNotifier {
 
   /// true nếu bài thi đã được nộp.
   bool get isSubmitted => _isSubmitted;
+  bool get isFinalizing => _isFinalizing;
 
   /// true nếu bài thi kết thúc do hết thời gian làm bài.
   bool get isTimeUp => _isTimeUp;
@@ -87,13 +103,18 @@ class ExamProvider extends ChangeNotifier {
   /// Thời gian đã trôi qua kể từ khi bắt đầu thi.
   int get elapsedSeconds => _initialDurationSeconds - _remainingSeconds;
 
+  /// Các lần app/rộng cửa sổ rời foreground trong lượt thi.
+  List<ExamExitEvent> get exitEvents => List.unmodifiable(_exitEvents);
+
+  String? get persistenceError => _persistenceError;
+
   /// Câu hỏi hiện tại đang xem.
   Question? get currentQuestion =>
       (_questions.isNotEmpty &&
-              _currentIndex >= 0 &&
-              _currentIndex < _questions.length)
-          ? _questions[_currentIndex]
-          : null;
+          _currentIndex >= 0 &&
+          _currentIndex < _questions.length)
+      ? _questions[_currentIndex]
+      : null;
 
   /// Lấy đáp án đã chọn của một câu hỏi.
   String? selectedAnswerFor(int questionNumber) => _userAnswers[questionNumber];
@@ -110,6 +131,11 @@ class ExamProvider extends ChangeNotifier {
     int count = 20,
     int durationSeconds = 15 * 60,
     int? block,
+    String? roomId,
+    String? examId,
+    String? studentId,
+    String? studentName,
+    List<Question>? questionOverride,
   }) async {
     _stopTimer();
     _isLoading = true;
@@ -119,9 +145,23 @@ class ExamProvider extends ChangeNotifier {
     _currentIndex = 0;
     _userAnswers.clear();
     _result = null;
+    _persistenceError = null;
+    _exitEvents.clear();
+    _roomId = roomId;
+    _examId = examId;
+    _studentId = studentId;
+    _studentName = studentName;
     _initialDurationSeconds = durationSeconds;
     _remainingSeconds = durationSeconds;
     notifyListeners();
+
+    if (questionOverride != null) {
+      _questions = List.unmodifiable(questionOverride);
+      _isLoading = false;
+      _startTimer();
+      notifyListeners();
+      return;
+    }
 
     final res = await _quizService.buildQuiz(count: count, block: block);
     res.when(
@@ -166,6 +206,17 @@ class ExamProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Ghi nhận một sự kiện rời foreground theo thông tin nền tảng cung cấp.
+  void recordExitEvent(String type) {
+    if (_isSubmitted || _questions.isEmpty) return;
+    _exitEvents.add(
+      ExamExitEvent(
+        type: type,
+        occurredAtIso: DateTime.now().toIso8601String(),
+      ),
+    );
+  }
+
   /// Tiếp tục đếm giờ (khi app quay lại foreground).
   void resume() {
     if (_isSubmitted || _remainingSeconds <= 0 || _timer != null) return;
@@ -208,11 +259,7 @@ class ExamProvider extends ChangeNotifier {
     if (_isSubmitted && _result != null) return _result!;
 
     _stopTimer();
-    final res = _quizService.grade(
-      _questions,
-      _userAnswers,
-      mode: 'exam',
-    );
+    final res = _quizService.grade(_questions, _userAnswers, mode: 'exam');
     final gradedResult = QuizResult(
       id: res.id,
       dateIso: res.dateIso,
@@ -222,14 +269,34 @@ class ExamProvider extends ChangeNotifier {
       questionNumbers: res.questionNumbers,
       wrongNumbers: res.wrongNumbers,
       durationSeconds: elapsedSeconds,
+      roomId: _roomId,
+      examId: _examId,
+      studentId: _studentId,
+      studentName: _studentName,
+      exitEvents: List.unmodifiable(_exitEvents),
     );
     _result = gradedResult;
     _isSubmitted = true;
+    _isFinalizing = historyRepository != null || attemptSaver != null;
     notifyListeners();
 
     if (historyRepository != null) {
       await historyRepository!.addResult(gradedResult);
     }
+    if (attemptSaver != null) {
+      final saved = await attemptSaver!(
+        gradedResult,
+        List.unmodifiable(_questions),
+        Map.unmodifiable(_userAnswers),
+      );
+      saved.when(
+        ok: (_) => _persistenceError = null,
+        err: (error) => _persistenceError = error.message,
+      );
+      notifyListeners();
+    }
+    _isFinalizing = false;
+    notifyListeners();
     return gradedResult;
   }
 

@@ -1,6 +1,8 @@
 /// Model kết quả một lượt làm bài, lưu vào lịch sử (SharedPreferences).
 library;
 
+import 'package:bilingual_quiz_app/data/models/exit_event.dart';
+
 /// Một lần nộp bài của người dùng.
 class QuizResult {
   const QuizResult({
@@ -12,6 +14,11 @@ class QuizResult {
     required this.questionNumbers,
     required this.wrongNumbers,
     this.durationSeconds = 0,
+    this.roomId,
+    this.examId,
+    this.studentId,
+    this.studentName,
+    this.exitEvents = const [],
   });
 
   /// id duy nhất (microsecondsSinceEpoch).
@@ -29,6 +36,11 @@ class QuizResult {
   final List<int> questionNumbers;
   final List<int> wrongNumbers;
   final int durationSeconds;
+  final String? roomId;
+  final String? examId;
+  final String? studentId;
+  final String? studentName;
+  final List<ExamExitEvent> exitEvents;
 
   /// Điểm thang 10.
   double get score10 => total == 0 ? 0 : correct * 10 / total;
@@ -41,7 +53,8 @@ class QuizResult {
       return const [];
     }
 
-    int asInt(dynamic v) => v is int ? v : int.tryParse(v?.toString() ?? '') ?? 0;
+    int asInt(dynamic v) =>
+        v is int ? v : int.tryParse(v?.toString() ?? '') ?? 0;
     return QuizResult(
       id: json['id']?.toString() ?? '',
       dateIso: json['dateIso']?.toString() ?? '',
@@ -51,17 +64,34 @@ class QuizResult {
       questionNumbers: asInts(json['questionNumbers']),
       wrongNumbers: asInts(json['wrongNumbers']),
       durationSeconds: asInt(json['durationSeconds']),
+      roomId: json['roomId']?.toString(),
+      examId: json['examId']?.toString(),
+      studentId: json['studentId']?.toString(),
+      studentName: json['studentName']?.toString(),
+      exitEvents: json['exitEvents'] is List
+          ? (json['exitEvents'] as List)
+                .whereType<Map>()
+                .map(
+                  (e) => ExamExitEvent.fromJson(Map<String, dynamic>.from(e)),
+                )
+                .toList()
+          : const [],
     );
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'dateIso': dateIso,
-        'mode': mode,
-        'total': total,
-        'correct': correct,
-        'questionNumbers': questionNumbers,
-        'wrongNumbers': wrongNumbers,
-        'durationSeconds': durationSeconds,
-      };
+    'id': id,
+    'dateIso': dateIso,
+    'mode': mode,
+    'total': total,
+    'correct': correct,
+    'questionNumbers': questionNumbers,
+    'wrongNumbers': wrongNumbers,
+    'durationSeconds': durationSeconds,
+    'roomId': roomId,
+    'examId': examId,
+    'studentId': studentId,
+    'studentName': studentName,
+    'exitEvents': exitEvents.map((e) => e.toJson()).toList(),
+  };
 }

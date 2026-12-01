@@ -12,13 +12,19 @@ import 'package:provider/provider.dart';
 
 /// Màn hình hiển thị kết quả sau khi nộp bài thi / luyện tập.
 class ResultScreen extends StatelessWidget {
-  const ResultScreen({super.key, this.result, this.questions = const []});
+  const ResultScreen({
+    super.key,
+    this.result,
+    this.questions = const [],
+    this.persistenceWarning,
+  });
 
   /// Kết quả bài thi truyền vào.
   final QuizResult? result;
 
   /// Danh sách câu hỏi đã làm (để tra cứu câu sai).
   final List<Question> questions;
+  final String? persistenceWarning;
 
   @override
   Widget build(BuildContext context) {
@@ -29,13 +35,13 @@ class ResultScreen extends StatelessWidget {
         appBar: AppBar(
           title: Text(s.score),
           leading: BackButton(
-              onPressed: () => Navigator.of(context).maybePop()),
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
         ),
         body: EmptyView(
           message: s.emptyBody,
           actionLabel: s.backToHome,
-          onAction: () =>
-              Navigator.of(context).popUntil((r) => r.isFirst),
+          onAction: () => Navigator.of(context).popUntil((r) => r.isFirst),
         ),
       );
     }
@@ -43,10 +49,7 @@ class ResultScreen extends StatelessWidget {
     final res = result!;
 
     return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        title: Text(s.score),
-      ),
+      appBar: AppBar(automaticallyImplyLeading: false, title: Text(s.score)),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 680),
@@ -55,6 +58,21 @@ class ResultScreen extends StatelessWidget {
             children: [
               // ── Thẻ tổng kết điểm ─────────────────────────────────────
               _SummaryCard(result: res, strings: s),
+              if (persistenceWarning != null) ...[
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF7ED),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: const Color(0xFFFED7AA)),
+                  ),
+                  child: Text(
+                    'Kết quả đã chấm nhưng chưa lưu được lên tài khoản: $persistenceWarning',
+                    style: const TextStyle(color: Color(0xFF9A3412)),
+                  ),
+                ),
+              ],
               const SizedBox(height: 20),
 
               // ── Danh sách câu sai ─────────────────────────────────────
@@ -69,7 +87,9 @@ class ResultScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 ...res.wrongNumbers.map((qNum) {
-                  final q = questions.where((q) => q.number == qNum).firstOrNull;
+                  final q = questions
+                      .where((q) => q.number == qNum)
+                      .firstOrNull;
                   return _WrongQuestionTile(
                     questionNumber: qNum,
                     question: q,
@@ -101,7 +121,10 @@ class ResultScreen extends StatelessWidget {
                     icon: const Icon(Icons.replay_rounded, size: 22),
                     label: Text(
                       s.wrongRetry,
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
@@ -115,7 +138,10 @@ class ResultScreen extends StatelessWidget {
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    side: const BorderSide(color: Color(0xFFCBD5E1), width: 1.2),
+                    side: const BorderSide(
+                      color: Color(0xFFCBD5E1),
+                      width: 1.2,
+                    ),
                     foregroundColor: const Color(0xFF334155),
                   ),
                   onPressed: () =>
@@ -123,7 +149,10 @@ class ResultScreen extends StatelessWidget {
                   icon: const Icon(Icons.home_rounded, size: 22),
                   label: Text(
                     s.backToHome,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
@@ -154,9 +183,7 @@ class _SummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pct = result.total == 0
-        ? 0.0
-        : result.correct / result.total;
+    final pct = result.total == 0 ? 0.0 : result.correct / result.total;
     final isPassed = result.score10 >= 5;
     final scoreColor = isPassed
         ? const Color(0xFF16A34A)
@@ -182,7 +209,9 @@ class _SummaryCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: isPassed ? const Color(0xFFF0FDF4) : const Color(0xFFFEF2F2),
+              color: isPassed
+                  ? const Color(0xFFF0FDF4)
+                  : const Color(0xFFFEF2F2),
               shape: BoxShape.circle,
             ),
             child: Icon(
@@ -413,7 +442,11 @@ class _WrongQuestionTile extends StatelessWidget {
             ),
             child: Row(
               children: [
-                const Icon(Icons.check_circle_rounded, color: Color(0xFF16A34A), size: 18),
+                const Icon(
+                  Icons.check_circle_rounded,
+                  color: Color(0xFF16A34A),
+                  size: 18,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -435,7 +468,11 @@ class _WrongQuestionTile extends StatelessWidget {
             if (explVi.isNotEmpty)
               Text(
                 '📌 $explVi',
-                style: const TextStyle(fontSize: 13, height: 1.4, color: Color(0xFF334155)),
+                style: const TextStyle(
+                  fontSize: 13,
+                  height: 1.4,
+                  color: Color(0xFF334155),
+                ),
               ),
             if (isBilingual && explEn.isNotEmpty) ...[
               const SizedBox(height: 4),

@@ -9,7 +9,7 @@ import 'package:flutter/foundation.dart';
 /// Điều phối các trạng thái Loading / Error / Empty / Data của StatsScreen.
 class StatsProvider extends ChangeNotifier {
   StatsProvider({required this.historyRepository, StatsService? statsService})
-      : _statsService = statsService ?? const StatsService();
+    : _statsService = statsService ?? const StatsService();
 
   final HistoryRepository historyRepository;
   final StatsService _statsService;
@@ -22,7 +22,8 @@ class StatsProvider extends ChangeNotifier {
   bool get hasError => _errorMessage != null;
   String? get errorMessage => _errorMessage;
   DetailedStats? get stats => _stats;
-  bool get isEmpty => !_isLoading && !hasError && (_stats?.summary.attempts ?? 0) == 0;
+  bool get isEmpty =>
+      !_isLoading && !hasError && (_stats?.summary.attempts ?? 0) == 0;
 
   /// Tải lịch sử từ repository, sau đó tính thống kê trên một luồng dữ liệu duy nhất.
   Future<void> load() async {

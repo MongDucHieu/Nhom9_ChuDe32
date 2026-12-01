@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'package:bilingual_quiz_app/core/app_error.dart';
 import 'package:bilingual_quiz_app/core/result.dart';
 import 'package:bilingual_quiz_app/data/models/quiz_result.dart';
+import 'package:bilingual_quiz_app/data/models/exam_room.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Key lưu trong SharedPreferences.
@@ -13,6 +14,9 @@ abstract class LocalStoreKeys {
   static const String history = 'history_list';
   static const String wrongQuestions = 'wrong_question_codes';
   static const String settings = 'settings';
+  static const String examRooms = 'exam_rooms';
+  static const String appRole = 'app_role';
+  static const String tutorCache = 'tutor_cache';
 
   static const String _legacyHistory = 'quiz_history_v1';
   static const String _legacyLang = 'app_lang_v1';
@@ -26,17 +30,28 @@ class LocalStore {
   Future<Result<List<QuizResult>>> loadHistory() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(LocalStoreKeys.history) ??
+      final raw =
+          prefs.getString(LocalStoreKeys.history) ??
           prefs.getString(LocalStoreKeys._legacyHistory);
       if (raw == null || raw.isEmpty) return Result.ok(const []);
       final decoded = jsonDecode(raw);
       if (decoded is! List) {
-        return Result.err(const AppError('Lịch sử bị lỗi định dạng.', code: AppErrorCode.storage));
+        return Result.err(
+          const AppError(
+            'Lịch sử bị lỗi định dạng.',
+            code: AppErrorCode.storage,
+          ),
+        );
       }
-      final items = decoded.whereType<Map<String, dynamic>>().map(QuizResult.fromJson).toList();
+      final items = decoded
+          .whereType<Map<String, dynamic>>()
+          .map(QuizResult.fromJson)
+          .toList();
       return Result.ok(items);
     } catch (_) {
-      return Result.err(const AppError('Không đọc được lịch sử.', code: AppErrorCode.storage));
+      return Result.err(
+        const AppError('Không đọc được lịch sử.', code: AppErrorCode.storage),
+      );
     }
   }
 
@@ -47,7 +62,112 @@ class LocalStore {
       await prefs.setString(LocalStoreKeys.history, raw);
       return Result.ok(null);
     } catch (_) {
-      return Result.err(const AppError('Không lưu được lịch sử.', code: AppErrorCode.storage));
+      return Result.err(
+        const AppError('Không lưu được lịch sử.', code: AppErrorCode.storage),
+      );
+    }
+  }
+
+  Future<Result<List<ExamRoom>>> loadExamRooms() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(LocalStoreKeys.examRooms);
+      if (raw == null || raw.isEmpty) return Result.ok(const []);
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) {
+        return Result.err(
+          const AppError(
+            'Danh sách phòng thi bị lỗi định dạng.',
+            code: AppErrorCode.storage,
+          ),
+        );
+      }
+      return Result.ok(
+        decoded
+            .whereType<Map>()
+            .map((e) => ExamRoom.fromJson(Map<String, dynamic>.from(e)))
+            .toList(),
+      );
+    } catch (_) {
+      return Result.err(
+        const AppError('Không đọc được phòng thi.', code: AppErrorCode.storage),
+      );
+    }
+  }
+
+  Future<Result<void>> saveExamRooms(List<ExamRoom> rooms) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        LocalStoreKeys.examRooms,
+        jsonEncode(rooms.map((e) => e.toJson()).toList()),
+      );
+      return Result.ok(null);
+    } catch (_) {
+      return Result.err(
+        const AppError('Không lưu được phòng thi.', code: AppErrorCode.storage),
+      );
+    }
+  }
+
+  Future<Result<String?>> loadRole() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return Result.ok(prefs.getString(LocalStoreKeys.appRole));
+    } catch (_) {
+      return Result.err(
+        const AppError('Không đọc được vai trò.', code: AppErrorCode.storage),
+      );
+    }
+  }
+
+  Future<Result<void>> saveRole(String role) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(LocalStoreKeys.appRole, role);
+      return Result.ok(null);
+    } catch (_) {
+      return Result.err(
+        const AppError('Không lưu được vai trò.', code: AppErrorCode.storage),
+      );
+    }
+  }
+
+  Future<Result<List<Map<String, dynamic>>>> loadTutorCache() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(LocalStoreKeys.tutorCache);
+      if (raw == null || raw.isEmpty) return Result.ok(const []);
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return Result.ok(const []);
+      return Result.ok(
+        decoded
+            .whereType<Map>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList(),
+      );
+    } catch (_) {
+      return Result.err(
+        const AppError(
+          'Không đọc được lịch sử gia sư.',
+          code: AppErrorCode.storage,
+        ),
+      );
+    }
+  }
+
+  Future<Result<void>> saveTutorCache(List<Map<String, dynamic>> items) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(LocalStoreKeys.tutorCache, jsonEncode(items));
+      return Result.ok(null);
+    } catch (_) {
+      return Result.err(
+        const AppError(
+          'Không lưu được lịch sử gia sư.',
+          code: AppErrorCode.storage,
+        ),
+      );
     }
   }
 
@@ -55,11 +175,15 @@ class LocalStore {
     try {
       final prefs = await SharedPreferences.getInstance();
       final settings = _readSettings(prefs);
-      return Result.ok(settings['lang']?.toString() ??
-          prefs.getString(LocalStoreKeys._legacyLang) ??
-          'vi');
+      return Result.ok(
+        settings['lang']?.toString() ??
+            prefs.getString(LocalStoreKeys._legacyLang) ??
+            'vi',
+      );
     } catch (_) {
-      return Result.err(const AppError('Không đọc được ngôn ngữ.', code: AppErrorCode.storage));
+      return Result.err(
+        const AppError('Không đọc được ngôn ngữ.', code: AppErrorCode.storage),
+      );
     }
   }
 
@@ -71,20 +195,31 @@ class LocalStore {
       await prefs.remove(LocalStoreKeys._legacyLang);
       return Result.ok(null);
     } catch (_) {
-      return Result.err(const AppError('Không lưu được ngôn ngữ.', code: AppErrorCode.storage));
+      return Result.err(
+        const AppError('Không lưu được ngôn ngữ.', code: AppErrorCode.storage),
+      );
     }
   }
 
   Future<Result<List<int>>> loadWrongQuestionNumbers() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final list = prefs.getStringList(LocalStoreKeys.wrongQuestions) ??
+      final list =
+          prefs.getStringList(LocalStoreKeys.wrongQuestions) ??
           prefs.getStringList(LocalStoreKeys._legacyWrongQuestions);
       if (list == null || list.isEmpty) return Result.ok(const []);
-      final numbers = list.map((e) => int.tryParse(e) ?? 0).where((n) => n > 0).toList();
+      final numbers = list
+          .map((e) => int.tryParse(e) ?? 0)
+          .where((n) => n > 0)
+          .toList();
       return Result.ok(numbers);
     } catch (_) {
-      return Result.err(const AppError('Không đọc được danh sách câu sai.', code: AppErrorCode.storage));
+      return Result.err(
+        const AppError(
+          'Không đọc được danh sách câu sai.',
+          code: AppErrorCode.storage,
+        ),
+      );
     }
   }
 
@@ -95,7 +230,12 @@ class LocalStore {
       await prefs.setStringList(LocalStoreKeys.wrongQuestions, strList);
       return Result.ok(null);
     } catch (_) {
-      return Result.err(const AppError('Không lưu được danh sách câu sai.', code: AppErrorCode.storage));
+      return Result.err(
+        const AppError(
+          'Không lưu được danh sách câu sai.',
+          code: AppErrorCode.storage,
+        ),
+      );
     }
   }
 
@@ -104,7 +244,9 @@ class LocalStore {
       final prefs = await SharedPreferences.getInstance();
       return Result.ok(_readSettings(prefs));
     } catch (_) {
-      return Result.err(const AppError('Không đọc được cài đặt.', code: AppErrorCode.storage));
+      return Result.err(
+        const AppError('Không đọc được cài đặt.', code: AppErrorCode.storage),
+      );
     }
   }
 
@@ -114,7 +256,9 @@ class LocalStore {
       await prefs.setString(LocalStoreKeys.settings, jsonEncode(settings));
       return Result.ok(null);
     } catch (_) {
-      return Result.err(const AppError('Không lưu được cài đặt.', code: AppErrorCode.storage));
+      return Result.err(
+        const AppError('Không lưu được cài đặt.', code: AppErrorCode.storage),
+      );
     }
   }
 
@@ -125,7 +269,9 @@ class LocalStore {
       await prefs.remove(LocalStoreKeys._legacyLang);
       return Result.ok(null);
     } catch (_) {
-      return Result.err(const AppError('Không xóa được cài đặt.', code: AppErrorCode.storage));
+      return Result.err(
+        const AppError('Không xóa được cài đặt.', code: AppErrorCode.storage),
+      );
     }
   }
 
@@ -133,6 +279,8 @@ class LocalStore {
     final raw = prefs.getString(LocalStoreKeys.settings);
     if (raw == null || raw.isEmpty) return <String, dynamic>{};
     final decoded = jsonDecode(raw);
-    return decoded is Map<String, dynamic> ? Map.of(decoded) : <String, dynamic>{};
+    return decoded is Map<String, dynamic>
+        ? Map.of(decoded)
+        : <String, dynamic>{};
   }
 }

@@ -5,14 +5,21 @@ library;
 enum AppErrorCode {
   /// Không đọc được asset JSON.
   dataLoad,
+
   /// Dữ liệu JSON sai định dạng.
   dataParse,
+
   /// Lỗi đọc/ghi bộ nhớ máy (SharedPreferences).
   storage,
+
   /// Tham số không hợp lệ (ví dụ xin 0 câu hỏi).
   invalidArg,
+
   /// Lỗi chưa phân loại.
   unknown,
+
+  /// Lỗi mạng hoặc dịch vụ trực tuyến.
+  network,
 }
 
 /// Đối tượng lỗi chuẩn của app.

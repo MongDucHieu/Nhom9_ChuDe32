@@ -1,10 +1,7 @@
 # Phân công thành viên
 
-| STT | Thành viên | MSSV | Vai trò | Hạng mục phụ trách | Đóng góp | Minh chứng |
-|---|---|---|---|---|---|---|
-| 1 | Mông Đức Hiếu | B24DCCC117 | Nhóm trưởng | Nền tảng dữ liệu, model, repository, LocalStore, quiz service, bộ fake test dùng chung | 34% | docs/ai/tv1_01_foundation.md |
-| 2 | Nguyễn Danh Thắng | B24DCCC243 | Thành viên | Luồng Luyện tập, Thi thử (đếm giờ, nộp bài), Làm lại câu sai, widget/test TV2 | 33% | docs/ai/tv2.md |
-| 3 | Nguyễn Trọng Đạt | B24DCCC056 | Thành viên | Thống kê 20 khối, Cài đặt, trợ năng/test, CI, rà soát bảo mật, release | 33% | docs/ai/tv3.md |
-| | | | | **Tổng** | **100%** | |
-
-Tỷ lệ trên là đề xuất của nhóm dựa trên phạm vi công việc và số commit theo tác giả. Nhóm cần đối chiếu và thống nhất lại trước khi nộp.
+| Thành viên | Phần phụ trách | Minh chứng |
+|---|---|---|
+| Thành viên 1 — **Mông Đức Hiếu - B24DCCC117** | Nền tảng dữ liệu, core, repository, mô hình | `docs/ai/tv1_01_foundation.md` |
+| Thành viên 2 — **Nguyễn Danh Thắng - B24DCCC243** | Luồng Luyện tập, Thi thử, câu sai, widget/test TV2 | `docs/ai/tv2.md` |
+| Thành viên 3 — **Nguyễn Trọng Đạt** | Thống kê, Cài đặt, test/a11y, CI, security, release | `docs/ai/tv3.md` |

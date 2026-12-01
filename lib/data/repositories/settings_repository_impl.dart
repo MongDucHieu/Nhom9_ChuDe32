@@ -17,5 +17,4 @@ class SettingsRepositoryImpl implements SettingsRepository {
     final normalized = lang == 'en' || lang == 'both' ? lang : 'vi';
     return store.saveLang(normalized);
   }
-
 }

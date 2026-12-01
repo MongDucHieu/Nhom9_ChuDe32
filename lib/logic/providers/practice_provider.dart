@@ -19,6 +19,7 @@ class PracticeProvider extends ChangeNotifier {
     QuizService? quizService,
     this.historyRepository,
     this.wrongRepository,
+    this.attemptSaver,
   }) : _quizService = quizService ?? QuizService(questionRepository);
 
   /// Nguồn câu hỏi.
@@ -32,6 +33,15 @@ class PracticeProvider extends ChangeNotifier {
 
   /// Nơi lưu/xóa câu hỏi sai vào bộ nhớ máy.
   final WrongRepository? wrongRepository;
+  final Future<Result<void>> Function(
+    QuizResult result,
+    List<Question> questions,
+    Map<int, String> answers,
+  )?
+  attemptSaver;
+  String? _persistenceError;
+
+  String? get persistenceError => _persistenceError;
 
   bool _isLoading = false;
   String? _errorMessage;
@@ -83,10 +93,10 @@ class PracticeProvider extends ChangeNotifier {
   /// Câu hỏi hiện tại đang xem.
   Question? get currentQuestion =>
       (_questions.isNotEmpty &&
-              _currentIndex >= 0 &&
-              _currentIndex < _questions.length)
-          ? _questions[_currentIndex]
-          : null;
+          _currentIndex >= 0 &&
+          _currentIndex < _questions.length)
+      ? _questions[_currentIndex]
+      : null;
 
   /// Lấy đáp án đã chọn của một câu hỏi.
   String? selectedAnswerFor(int questionNumber) => _userAnswers[questionNumber];
@@ -105,6 +115,7 @@ class PracticeProvider extends ChangeNotifier {
     _userAnswers.clear();
     _isSubmitted = false;
     _result = null;
+    _persistenceError = null;
     notifyListeners();
 
     final quizResult = await _quizService.buildQuiz(
@@ -129,7 +140,7 @@ class PracticeProvider extends ChangeNotifier {
   }
 
   /// Chọn đáp án cho câu hỏi.
-  Future<void> selectAnswer(int questionNumber, String choice) async {
+  void selectAnswer(int questionNumber, String choice) {
     if (_isSubmitted) return;
     _userAnswers[questionNumber] = choice;
     notifyListeners();
@@ -137,30 +148,17 @@ class PracticeProvider extends ChangeNotifier {
     // Tự động lưu mã câu sai / xóa câu đúng vào WrongRepository
     if (wrongRepository != null) {
       final q = _questions.cast<Question?>().firstWhere(
-            (item) => item?.number == questionNumber,
-            orElse: () => null,
-          );
+        (item) => item?.number == questionNumber,
+        orElse: () => null,
+      );
       if (q != null) {
-        await _queueWrongWrite(() => q.isCorrect(choice)
-            ? wrongRepository!.removeWrongQuestion(q.number, codeId: q.codeId)
-            : wrongRepository!.addWrongQuestion(q.number, codeId: q.codeId));
+        if (!q.isCorrect(choice)) {
+          wrongRepository!.addWrongQuestion(q.number, codeId: q.codeId);
+        } else {
+          wrongRepository!.removeWrongQuestion(q.number, codeId: q.codeId);
+        }
       }
     }
-  }
-
-  /// Hàng đợi ghi câu sai: mỗi lần ghi chờ lần trước xong để không đọc-ghi chồng lên nhau.
-  Future<void> _wrongWriteQueue = Future<void>.value();
-
-  /// Xếp lệnh ghi vào hàng đợi. Lỗi được ghi log, không làm hỏng luồng làm bài.
-  Future<void> _queueWrongWrite(Future<Result<void>> Function() write) {
-    _wrongWriteQueue = _wrongWriteQueue
-        .then((_) => write())
-        .then((res) => res.when(
-              ok: (_) {},
-              err: (e) => debugPrint('Không ghi được câu sai: ${e.message}'),
-            ))
-        .catchError((Object e) => debugPrint('Không ghi được câu sai: $e'));
-    return _wrongWriteQueue;
   }
 
   /// Chuyển câu hỏi tiếp theo.
@@ -191,17 +189,25 @@ class PracticeProvider extends ChangeNotifier {
   Future<QuizResult> submitQuiz() async {
     if (_isSubmitted && _result != null) return _result!;
 
-    final res = _quizService.grade(
-      _questions,
-      _userAnswers,
-      mode: 'practice',
-    );
+    final res = _quizService.grade(_questions, _userAnswers, mode: 'practice');
     _result = res;
     _isSubmitted = true;
     notifyListeners();
 
     if (historyRepository != null) {
       await historyRepository!.addResult(res);
+    }
+    if (attemptSaver != null) {
+      final saved = await attemptSaver!(
+        res,
+        List.unmodifiable(_questions),
+        Map.unmodifiable(_userAnswers),
+      );
+      saved.when(
+        ok: (_) => _persistenceError = null,
+        err: (error) => _persistenceError = error.message,
+      );
+      notifyListeners();
     }
     return res;
   }

@@ -8,7 +8,6 @@ import 'package:bilingual_quiz_app/data/models/question.dart';
 import 'package:bilingual_quiz_app/data/models/quiz_result.dart';
 import 'package:bilingual_quiz_app/logic/repositories/history_repository.dart';
 import 'package:bilingual_quiz_app/logic/repositories/question_repository.dart';
-import 'package:bilingual_quiz_app/logic/repositories/wrong_repository.dart';
 import 'package:bilingual_quiz_app/logic/services/quiz_service.dart';
 import 'package:flutter/foundation.dart';
 
@@ -17,7 +16,6 @@ class WrongProvider extends ChangeNotifier {
   WrongProvider({
     required this.questionRepository,
     required this.historyRepository,
-    required this.wrongRepository,
     QuizService? quizService,
   }) : _quizService = quizService ?? QuizService(questionRepository);
 
@@ -26,9 +24,6 @@ class WrongProvider extends ChangeNotifier {
 
   /// Nguồn lịch sử các lượt làm bài để trích xuất danh sách câu sai.
   final HistoryRepository historyRepository;
-
-  /// Nguồn danh sách câu sai, dùng chung với Luyện tập và Cài đặt.
-  final WrongRepository wrongRepository;
 
   /// Service chấm điểm lượt làm lại.
   final QuizService _quizService;
@@ -74,10 +69,10 @@ class WrongProvider extends ChangeNotifier {
   /// Câu hỏi hiện tại đang xem.
   Question? get currentQuestion =>
       (_wrongQuestions.isNotEmpty &&
-              _currentIndex >= 0 &&
-              _currentIndex < _wrongQuestions.length)
-          ? _wrongQuestions[_currentIndex]
-          : null;
+          _currentIndex >= 0 &&
+          _currentIndex < _wrongQuestions.length)
+      ? _wrongQuestions[_currentIndex]
+      : null;
 
   /// Lấy đáp án đã chọn của một câu hỏi.
   String? selectedAnswerFor(int questionNumber) => _userAnswers[questionNumber];
@@ -92,11 +87,20 @@ class WrongProvider extends ChangeNotifier {
     _result = null;
     notifyListeners();
 
-    // 1. Đọc danh sách câu sai từ WrongRepository (cùng nguồn với Luyện tập và Cài đặt)
-    final wrongRes = await wrongRepository.getWrongQuestionNumbers();
+    // 1. Đọc lịch sử các lượt làm bài
+    final historyRes = await historyRepository.getHistory();
     final List<int> wrongIds = [];
-    wrongRes.when(
-      ok: (numbers) => wrongIds.addAll(numbers),
+    historyRes.when(
+      ok: (history) {
+        final seen = <int>{};
+        for (final item in history) {
+          for (final wn in item.wrongNumbers) {
+            if (seen.add(wn)) {
+              wrongIds.add(wn);
+            }
+          }
+        }
+      },
       err: (e) {
         _errorMessage = e.message;
       },
@@ -120,8 +124,9 @@ class WrongProvider extends ChangeNotifier {
     allRes.when(
       ok: (allQuestions) {
         final idSet = wrongIds.toSet();
-        _wrongQuestions =
-            allQuestions.where((q) => idSet.contains(q.number)).toList();
+        _wrongQuestions = allQuestions
+            .where((q) => idSet.contains(q.number))
+            .toList();
         _isLoading = false;
         notifyListeners();
       },
@@ -159,7 +164,9 @@ class WrongProvider extends ChangeNotifier {
 
   /// Chuyển đến vị trí câu hỏi cụ thể.
   void goToQuestion(int index) {
-    if (index >= 0 && index < _wrongQuestions.length && index != _currentIndex) {
+    if (index >= 0 &&
+        index < _wrongQuestions.length &&
+        index != _currentIndex) {
       _currentIndex = index;
       notifyListeners();
     }

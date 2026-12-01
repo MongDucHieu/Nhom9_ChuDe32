@@ -7,7 +7,7 @@ AI được phép hỗ trợ viết mã, tìm lỗi và viết tài liệu, như
 ## Quy ước tên file
 
 - `tv1_XX_<chu-de>.md`: nền tảng do Thành viên 1 phụ trách.
-- `tv2.md`: luyện tập, thi thử, câu sai và test do Thành viên 2 phụ trách.
+- `tv2.md`: luồng người dùng và test do Thành viên 2 phụ trách.
 - `tv3.md`: thống kê, cài đặt, trợ năng, CI và release do Thành viên 3 phụ trách.
 
 ## Nội dung bắt buộc

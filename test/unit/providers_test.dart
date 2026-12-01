@@ -17,7 +17,7 @@ import '../helpers/fakes.dart';
 /// Fake HistoryRepository dùng cho unit-test.
 class FakeHistoryRepository implements HistoryRepository {
   FakeHistoryRepository([List<QuizResult>? seed])
-      : results = List.of(seed ?? const []);
+    : results = List.of(seed ?? const []);
 
   final List<QuizResult> results;
 
@@ -40,16 +40,19 @@ class FakeHistoryRepository implements HistoryRepository {
 /// Fake QuestionRepository trả về lỗi để test trạng thái Error.
 class FailingQuestionRepository implements QuestionRepository {
   @override
-  Future<Result<List<Question>>> getAll() async =>
-      Result.err(const AppError('Lỗi đọc ngân hàng câu hỏi.', code: AppErrorCode.dataLoad));
+  Future<Result<List<Question>>> getAll() async => Result.err(
+    const AppError('Lỗi đọc ngân hàng câu hỏi.', code: AppErrorCode.dataLoad),
+  );
 
   @override
-  Future<Result<List<Question>>> getByBlock(int? block) async =>
-      Result.err(const AppError('Lỗi đọc câu hỏi theo block.', code: AppErrorCode.dataLoad));
+  Future<Result<List<Question>>> getByBlock(int? block) async => Result.err(
+    const AppError('Lỗi đọc câu hỏi theo block.', code: AppErrorCode.dataLoad),
+  );
 
   @override
-  Future<Result<List<Question>>> getByLevel(String? level) async =>
-      Result.err(const AppError('Lỗi đọc câu hỏi theo level.', code: AppErrorCode.dataLoad));
+  Future<Result<List<Question>>> getByLevel(String? level) async => Result.err(
+    const AppError('Lỗi đọc câu hỏi theo level.', code: AppErrorCode.dataLoad),
+  );
 }
 
 void main() {
@@ -104,25 +107,28 @@ void main() {
       expect(provider.currentIndex, 0);
     });
 
-    test('submitQuiz() chấm điểm và lưu kết quả vào HistoryRepository', () async {
-      await provider.loadQuestions(count: 2);
-      final q0 = provider.questions[0];
-      final q1 = provider.questions[1];
+    test(
+      'submitQuiz() chấm điểm và lưu kết quả vào HistoryRepository',
+      () async {
+        await provider.loadQuestions(count: 2);
+        final q0 = provider.questions[0];
+        final q1 = provider.questions[1];
 
-      // q0 chọn đúng đáp án
-      provider.selectAnswer(q0.number, q0.answer);
-      // q1 chọn sai đáp án
-      final wrongChoice = q1.answer == 'A' ? 'B' : 'A';
-      provider.selectAnswer(q1.number, wrongChoice);
+        // q0 chọn đúng đáp án
+        provider.selectAnswer(q0.number, q0.answer);
+        // q1 chọn sai đáp án
+        final wrongChoice = q1.answer == 'A' ? 'B' : 'A';
+        provider.selectAnswer(q1.number, wrongChoice);
 
-      final res = await provider.submitQuiz();
-      expect(provider.isSubmitted, isTrue);
-      expect(res.correct, 1);
-      expect(res.total, 2);
-      expect(res.wrongNumbers, [q1.number]);
-      expect(hRepo.results.length, 1);
-      expect(hRepo.results.first.mode, 'practice');
-    });
+        final res = await provider.submitQuiz();
+        expect(provider.isSubmitted, isTrue);
+        expect(res.correct, 1);
+        expect(res.total, 2);
+        expect(res.wrongNumbers, [q1.number]);
+        expect(hRepo.results.length, 1);
+        expect(hRepo.results.first.mode, 'practice');
+      },
+    );
 
     test('Xử lý lỗi nạp câu hỏi trong PracticeProvider', () async {
       final failProvider = PracticeProvider(
@@ -204,7 +210,6 @@ void main() {
       provider = WrongProvider(
         questionRepository: qRepo,
         historyRepository: hRepo,
-        wrongRepository: FakeWrongRepository([2, 3]),
       );
     });
 
@@ -231,17 +236,19 @@ void main() {
       expect(hRepo.results.first.mode, 'retry');
     });
 
-    test('loadWrongQuestions() khi lịch sử không có câu sai trả về isEmpty', () async {
-      final emptyHistoryRepo = FakeHistoryRepository();
-      final emptyWrongProvider = WrongProvider(
-        questionRepository: qRepo,
-        historyRepository: emptyHistoryRepo,
-        wrongRepository: FakeWrongRepository(),
-      );
-      await emptyWrongProvider.loadWrongQuestions();
-      expect(emptyWrongProvider.isEmpty, isTrue);
-      expect(emptyWrongProvider.wrongQuestions, isEmpty);
-      emptyWrongProvider.dispose();
-    });
+    test(
+      'loadWrongQuestions() khi lịch sử không có câu sai trả về isEmpty',
+      () async {
+        final emptyHistoryRepo = FakeHistoryRepository();
+        final emptyWrongProvider = WrongProvider(
+          questionRepository: qRepo,
+          historyRepository: emptyHistoryRepo,
+        );
+        await emptyWrongProvider.loadWrongQuestions();
+        expect(emptyWrongProvider.isEmpty, isTrue);
+        expect(emptyWrongProvider.wrongQuestions, isEmpty);
+        emptyWrongProvider.dispose();
+      },
+    );
   });
 }
