@@ -1,11 +1,12 @@
 import 'package:bilingual_quiz_app/core/result.dart';
-import 'package:bilingual_quiz_app/data/datasources/question_local_datasource.dart';
+import 'package:bilingual_quiz_app/core/vietnam_datetime.dart';
+import 'package:bilingual_quiz_app/data/datasources/supabase_config.dart';
 import 'package:bilingual_quiz_app/data/models/learning_records.dart';
-import 'package:bilingual_quiz_app/data/models/question.dart';
+import 'package:bilingual_quiz_app/data/models/student_gamification.dart';
 import 'package:bilingual_quiz_app/data/models/user_profile.dart';
 import 'package:bilingual_quiz_app/data/repositories/account_repository.dart';
 import 'package:bilingual_quiz_app/data/repositories/learning_repository.dart';
-import 'package:bilingual_quiz_app/data/repositories/question_repository_impl.dart';
+import 'package:bilingual_quiz_app/data/repositories/student_gamification_repository.dart';
 import 'package:bilingual_quiz_app/ui/screens/exam_screen.dart';
 import 'package:bilingual_quiz_app/ui/screens/practice_setup_screen.dart';
 import 'package:bilingual_quiz_app/ui/screens/tutor_screen.dart';
@@ -30,17 +31,20 @@ class StudentDashboardScreen extends StatefulWidget {
 
 class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
   final _pin = TextEditingController();
-  final _questions = const QuestionRepositoryImpl(QuestionLocalDatasource());
   List<AttemptSummary> _attempts = const [];
   List<SectionProgress> _sections = const [];
   bool _loading = true;
   bool _joining = false;
+  bool _gamificationLoading = true;
   String? _error;
+  String? _gamificationError;
+  StudentGamification? _gamification;
 
   @override
   void initState() {
     super.initState();
     _load();
+    _loadGamification();
   }
 
   @override
@@ -74,6 +78,35 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
     });
   }
 
+  Future<void> _refreshAll() async {
+    await Future.wait([_load(), _loadGamification()]);
+  }
+
+  Future<void> _loadGamification() async {
+    if (!SupabaseConfig.isConfigured) {
+      if (mounted) setState(() => _gamificationLoading = false);
+      return;
+    }
+    setState(() {
+      _gamificationLoading = true;
+      _gamificationError = null;
+    });
+    final result = await SupabaseStudentGamificationRepository(
+      SupabaseConfig.client,
+    ).load();
+    if (!mounted) return;
+    result.when(
+      ok: (data) => setState(() {
+        _gamification = data;
+        _gamificationLoading = false;
+      }),
+      err: (error) => setState(() {
+        _gamificationError = error.message;
+        _gamificationLoading = false;
+      }),
+    );
+  }
+
   Future<void> _joinRoom() => _joinPin(_pin.text);
 
   Future<void> _joinPin(String pin) async {
@@ -93,19 +126,9 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
         return;
       }
       final room = (result as Ok<JoinedRoom>).value;
-      final bankResult = await _questions.getAll();
-      if (!mounted) return;
-      if (bankResult case Err<List<Question>>(:final error)) {
-        _showError(error.message);
-        return;
-      }
-      final bank = (bankResult as Ok<List<Question>>).value;
-      final byId = {for (final question in bank) question.codeId: question};
-      final examQuestions = room.questionIds.map((id) => byId[id]).toList();
-      if (examQuestions.any((question) => question == null)) {
-        _showError(
-          'Ngân hàng câu hỏi cục bộ không khớp với bài thi trên máy chủ. Hãy cập nhật nội dung câu hỏi.',
-        );
+      final examQuestions = room.questions;
+      if (examQuestions.isEmpty) {
+        _showError('Máy chủ chưa trả về nội dung câu hỏi của bài thi.');
         return;
       }
       setState(() => _joining = false);
@@ -118,7 +141,7 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
             studentName: widget.profile.displayName,
             initialQuestionCount: examQuestions.length,
             initialDurationMinutes: room.durationMinutes,
-            questionOverride: examQuestions.cast<Question>(),
+            questionOverride: examQuestions,
           ),
         ),
       );
@@ -186,7 +209,7 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
           : _error != null
           ? _errorView()
           : RefreshIndicator(
-              onRefresh: _load,
+              onRefresh: _refreshAll,
               child: ListView(
                 padding: const EdgeInsets.all(18),
                 children: [
@@ -198,6 +221,8 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
+                  _gamificationSection(),
+                  const SizedBox(height: 12),
                   FilledButton.icon(
                     onPressed: () => Navigator.of(context).push(
                       MaterialPageRoute(
@@ -291,7 +316,8 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
                           title: Text(attempt.title),
                           subtitle: Text(
                             '${attempt.mode} · ${attempt.correct}/${attempt.total} câu · '
-                            '${attempt.durationSeconds}s\n${attempt.submittedAt}',
+                            '${attempt.durationSeconds}s\n'
+                            '${VietnamDateTime.formatIso(attempt.submittedAt)}',
                           ),
                           isThreeLine: true,
                           trailing: Text(attempt.score.toStringAsFixed(1)),
@@ -302,6 +328,107 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
             ),
     );
   }
+
+  Widget _gamificationSection() {
+    if (!SupabaseConfig.isConfigured) return const SizedBox.shrink();
+    if (_gamificationLoading) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 12),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+    if (_gamificationError != null) {
+      return Card(
+        child: ListTile(
+          title: const Text('Chưa tải được thành tích'),
+          subtitle: Text(_gamificationError!),
+          trailing: IconButton(
+            tooltip: 'Thử lại',
+            onPressed: _loadGamification,
+            icon: const Icon(Icons.refresh),
+          ),
+        ),
+      );
+    }
+    final data = _gamification;
+    if (data == null) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Wrap(
+              alignment: WrapAlignment.spaceAround,
+              spacing: 16,
+              runSpacing: 12,
+              children: [
+                _gamificationMetric(
+                  'Chuỗi hiện tại',
+                  '${data.currentStreak} ngày',
+                ),
+                _gamificationMetric('Kỷ lục', '${data.bestStreak} ngày'),
+                _gamificationMetric('Điểm', '${data.points}'),
+              ],
+            ),
+          ),
+        ),
+        if (data.badges.isNotEmpty)
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.workspace_premium_outlined),
+              title: const Text('Huy hiệu chủ đề'),
+              subtitle: Text(data.badges.join(' · ')),
+            ),
+          ),
+        for (final leaderboard in data.leaderboards)
+          Card(
+            child: ExpansionTile(
+              leading: const Icon(Icons.leaderboard_outlined),
+              title: Text('Bảng xếp hạng · ${leaderboard.className}'),
+              children: [
+                if (leaderboard.students.isEmpty)
+                  const ListTile(title: Text('Chưa có dữ liệu xếp hạng.'))
+                else
+                  for (
+                    var index = 0;
+                    index < leaderboard.students.length;
+                    index++
+                  )
+                    ListTile(
+                      dense: true,
+                      leading: CircleAvatar(
+                        radius: 15,
+                        child: Text('${index + 1}'),
+                      ),
+                      title: Text(leaderboard.students[index].displayName),
+                      subtitle: Text(
+                        '${leaderboard.students[index].currentStreak} ngày liên tiếp',
+                      ),
+                      trailing: Text(
+                        '${leaderboard.students[index].points} điểm',
+                      ),
+                    ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _gamificationMetric(String label, String value) => SizedBox(
+    width: 110,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: const TextStyle(color: Color(0xFF64748B))),
+        Text(
+          value,
+          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+        ),
+      ],
+    ),
+  );
 
   Widget _errorView() => Center(
     child: Padding(

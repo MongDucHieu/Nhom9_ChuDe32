@@ -1,17 +1,27 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:bilingual_quiz_app/core/csv_document.dart';
 import 'package:bilingual_quiz_app/core/result.dart';
+import 'package:bilingual_quiz_app/core/vietnam_datetime.dart';
 import 'package:bilingual_quiz_app/data/models/learning_records.dart';
 import 'package:bilingual_quiz_app/data/repositories/learning_repository.dart';
+import 'package:bilingual_quiz_app/data/repositories/live_exam_monitoring_repository.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class TeacherExamStatsScreen extends StatefulWidget {
   const TeacherExamStatsScreen({
     super.key,
     required this.room,
     required this.repository,
+    this.liveMonitoring,
   });
 
   final RoomSummary room;
   final LearningRepository repository;
+  final SupabaseLiveExamMonitoringRepository? liveMonitoring;
 
   @override
   State<TeacherExamStatsScreen> createState() => _TeacherExamStatsScreenState();
@@ -21,11 +31,64 @@ class _TeacherExamStatsScreenState extends State<TeacherExamStatsScreen> {
   bool _loading = true;
   String? _error;
   List<AttemptDetail> _attempts = const [];
+  List<LiveExamEvent> _liveEvents = const [];
+  List<LiveExamParticipant> _liveParticipants = const [];
+  String? _liveError;
+  RealtimeChannel? _liveChannel;
 
   @override
   void initState() {
     super.initState();
     _load();
+    final monitor = widget.liveMonitoring;
+    if (monitor != null) {
+      _loadLiveEvents();
+      _loadLiveParticipants();
+      _liveChannel = monitor.watchRoom(widget.room.id, _refreshLiveData);
+    }
+  }
+
+  @override
+  void dispose() {
+    final channel = _liveChannel;
+    final monitor = widget.liveMonitoring;
+    if (channel != null && monitor != null) {
+      monitor.stopWatching(channel);
+    }
+    super.dispose();
+  }
+
+  void _refreshLiveData() {
+    _loadLiveEvents();
+    _loadLiveParticipants();
+  }
+
+  Future<void> _loadLiveEvents() async {
+    final monitor = widget.liveMonitoring;
+    if (monitor == null) return;
+    final result = await monitor.getEvents(widget.room.id);
+    if (!mounted) return;
+    result.when(
+      ok: (events) => setState(() {
+        _liveEvents = events;
+        _liveError = null;
+      }),
+      err: (error) => setState(() => _liveError = error.message),
+    );
+  }
+
+  Future<void> _loadLiveParticipants() async {
+    final monitor = widget.liveMonitoring;
+    if (monitor == null) return;
+    final result = await monitor.getParticipants(widget.room.id);
+    if (!mounted) return;
+    result.when(
+      ok: (participants) => setState(() {
+        _liveParticipants = participants;
+        _liveError = null;
+      }),
+      err: (error) => setState(() => _liveError = error.message),
+    );
   }
 
   Future<void> _load() async {
@@ -49,9 +112,66 @@ class _TeacherExamStatsScreenState extends State<TeacherExamStatsScreen> {
     );
   }
 
+  Future<void> _exportCsv() async {
+    final rows = <List<String>>[
+      [
+        'student',
+        'score',
+        'correct',
+        'total',
+        'duration_seconds',
+        'submitted_at',
+        'exit_event_count',
+        'exit_events',
+      ],
+      for (final attempt in _attempts)
+        [
+          attempt.summary.studentName ?? '',
+          attempt.summary.score.toStringAsFixed(2),
+          '${attempt.summary.correct}',
+          '${attempt.summary.total}',
+          '${attempt.summary.durationSeconds}',
+          attempt.summary.submittedAt,
+          '${attempt.exitEvents.length}',
+          attempt.exitEvents
+              .map((event) => '${event.type} @ ${event.occurredAtIso}')
+              .join('; '),
+        ],
+    ];
+    try {
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [
+            XFile.fromData(
+              Uint8List.fromList(utf8.encode(encodeCsvDocument(rows))),
+              name: 'exam-${widget.room.examId}-results.csv',
+              mimeType: 'text/csv',
+            ),
+          ],
+        ),
+      );
+    } on Exception catch (error) {
+      if (mounted) _showShareError(error.toString());
+    }
+  }
+
+  void _showShareError(String error) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text('Không thể xuất CSV: $error')));
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text('Thống kê: ${widget.room.title}')),
+    appBar: AppBar(
+      title: Text('Thống kê: ${widget.room.title}'),
+      actions: [
+        IconButton(
+          tooltip: 'Xuất kết quả CSV',
+          onPressed: _loading || _attempts.isEmpty ? null : _exportCsv,
+          icon: const Icon(Icons.download_outlined),
+        ),
+      ],
+    ),
     body: _loading
         ? const Center(child: CircularProgressIndicator())
         : _error != null
@@ -73,6 +193,10 @@ class _TeacherExamStatsScreenState extends State<TeacherExamStatsScreen> {
               padding: const EdgeInsets.all(18),
               children: [
                 _metrics(),
+                if (widget.liveMonitoring != null) ...[
+                  const SizedBox(height: 18),
+                  _liveMonitoringSection(),
+                ],
                 const SizedBox(height: 18),
                 const Text(
                   'Phân bố điểm',
@@ -85,18 +209,7 @@ class _TeacherExamStatsScreenState extends State<TeacherExamStatsScreen> {
                   'Người tham gia',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
                 ),
-                if (widget.room.participants.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 12),
-                    child: Text('Chưa có học sinh tham gia.'),
-                  )
-                else
-                  for (final participant in widget.room.participants)
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.person_outline),
-                      title: Text(participant.displayName),
-                    ),
+                ..._participantRows(),
                 const SizedBox(height: 16),
                 const Text(
                   'Kết quả từng học sinh',
@@ -120,7 +233,7 @@ class _TeacherExamStatsScreenState extends State<TeacherExamStatsScreen> {
                           '${attempt.summary.correct}/${attempt.summary.total} đúng · '
                           '${attempt.summary.durationSeconds}s · '
                           '${attempt.exitEvents.length} sự kiện rời màn hình\n'
-                          'Nộp lúc: ${attempt.summary.submittedAt}',
+                          'Nộp lúc: ${VietnamDateTime.formatIso(attempt.summary.submittedAt)}',
                         ),
                         isThreeLine: true,
                         trailing: Text(
@@ -133,6 +246,52 @@ class _TeacherExamStatsScreenState extends State<TeacherExamStatsScreen> {
             ),
           ),
   );
+
+  List<Widget> _participantRows() {
+    if (widget.liveMonitoring != null) {
+      if (_liveParticipants.isEmpty) {
+        return [
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 12),
+            child: Text('Chưa có học sinh tham gia.'),
+          ),
+        ];
+      }
+      return [
+        for (final participant in _liveParticipants)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(
+              participant.status == 'Đã khóa'
+                  ? Icons.lock_outline
+                  : Icons.person_outline,
+              color: participant.status == 'Đã khóa' ? Colors.red : null,
+            ),
+            title: Text(participant.displayName),
+            subtitle: Text(
+              '${participant.status} · ${participant.violationCount} sự kiện',
+            ),
+          ),
+      ];
+    }
+
+    if (widget.room.participants.isEmpty) {
+      return [
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 12),
+          child: Text('Chưa có học sinh tham gia.'),
+        ),
+      ];
+    }
+    return [
+      for (final participant in widget.room.participants)
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.person_outline),
+          title: Text(participant.displayName),
+        ),
+    ];
+  }
 
   Widget _metrics() {
     final scores = _attempts.map((attempt) => attempt.summary.score).toList();
@@ -216,7 +375,10 @@ class _TeacherExamStatsScreenState extends State<TeacherExamStatsScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('Thời điểm nộp: ${attempt.summary.submittedAt}'),
+              Text(
+                'Thời điểm nộp: '
+                '${VietnamDateTime.formatIso(attempt.summary.submittedAt)}',
+              ),
               Text('Thời lượng: ${attempt.summary.durationSeconds}s'),
               Text(
                 'Điểm: ${attempt.summary.correct}/${attempt.summary.total} · '
@@ -231,7 +393,10 @@ class _TeacherExamStatsScreenState extends State<TeacherExamStatsScreen> {
                 const Text('Không ghi nhận sự kiện.')
               else
                 for (final event in attempt.exitEvents)
-                  Text('${event.type} — ${event.occurredAtIso}'),
+                  Text(
+                    '${event.type} — '
+                    '${VietnamDateTime.formatIso(event.occurredAtIso)}',
+                  ),
             ],
           ),
         ),
@@ -243,5 +408,47 @@ class _TeacherExamStatsScreenState extends State<TeacherExamStatsScreen> {
         ),
       ],
     ),
+  );
+
+  Widget _liveMonitoringSection() => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const Text(
+        'Giám sát trực tiếp',
+        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+      ),
+      const SizedBox(height: 6),
+      const Text(
+        'Chỉ gồm sự kiện ứng dụng mất focus/được hệ điều hành báo. '
+        'Đây không phải bằng chứng chắc chắn về gian lận.',
+      ),
+      if (_liveError != null)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Text(_liveError!, style: const TextStyle(color: Colors.red)),
+        )
+      else if (_liveEvents.isEmpty)
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 8),
+          child: Text('Chưa ghi nhận sự kiện trực tiếp.'),
+        )
+      else
+        for (final event in _liveEvents.take(20))
+          ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(
+              event.violationNumber >= 3
+                  ? Icons.lock_outline
+                  : Icons.visibility_outlined,
+              color: event.violationNumber >= 3 ? Colors.red : null,
+            ),
+            title: Text(
+              'Học sinh ${event.studentId.substring(0, 8)} · '
+              '${event.type} · lần ${event.violationNumber}',
+            ),
+            subtitle: Text(VietnamDateTime.formatIso(event.occurredAt)),
+          ),
+    ],
   );
 }

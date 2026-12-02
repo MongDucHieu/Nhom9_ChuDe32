@@ -3,6 +3,7 @@ library;
 
 import 'package:bilingual_quiz_app/core/app_error.dart';
 import 'package:bilingual_quiz_app/core/result.dart';
+import 'package:bilingual_quiz_app/data/datasources/local_store.dart';
 import 'package:bilingual_quiz_app/data/models/question.dart';
 import 'package:bilingual_quiz_app/data/models/quiz_result.dart';
 import 'package:bilingual_quiz_app/logic/providers/exam_provider.dart';
@@ -11,6 +12,7 @@ import 'package:bilingual_quiz_app/logic/providers/wrong_provider.dart';
 import 'package:bilingual_quiz_app/logic/repositories/history_repository.dart';
 import 'package:bilingual_quiz_app/logic/repositories/question_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/fakes.dart';
 
@@ -56,6 +58,9 @@ class FailingQuestionRepository implements QuestionRepository {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  SharedPreferences.setMockInitialValues({});
+
   group('PracticeProvider', () {
     late FakeQuestionRepository qRepo;
     late FakeHistoryRepository hRepo;
@@ -223,6 +228,21 @@ void main() {
       expect(provider.totalQuestions, 2);
       expect(provider.wrongQuestions.map((q) => q.number), containsAll([2, 3]));
     });
+
+    test(
+      'selectAnswer() persists the SM-2 review date by question ID',
+      () async {
+        await provider.loadWrongQuestions();
+        final question = provider.wrongQuestions.first;
+
+        provider.selectAnswer(question.number, question.answer);
+        await Future<void>.delayed(Duration.zero);
+
+        final schedules = await const LocalStore()
+            .loadSpacedRepetitionSchedules();
+        expect(schedules.valueOrNull?[question.codeId]?['intervalDays'], 1);
+      },
+    );
 
     test('submitRetry() nộp bài và lưu vào lịch sử với mode retry', () async {
       await provider.loadWrongQuestions();

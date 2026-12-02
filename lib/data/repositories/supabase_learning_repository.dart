@@ -2,17 +2,23 @@ import 'dart:async';
 
 import 'package:bilingual_quiz_app/core/app_error.dart';
 import 'package:bilingual_quiz_app/core/result.dart';
+import 'package:bilingual_quiz_app/data/datasources/local_store.dart';
 import 'package:bilingual_quiz_app/data/models/exit_event.dart';
 import 'package:bilingual_quiz_app/data/models/learning_records.dart';
 import 'package:bilingual_quiz_app/data/models/question.dart';
 import 'package:bilingual_quiz_app/data/models/quiz_result.dart';
 import 'package:bilingual_quiz_app/data/repositories/learning_repository.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class SupabaseLearningRepository implements LearningRepository {
-  const SupabaseLearningRepository(this.client);
+  const SupabaseLearningRepository(
+    this.client, {
+    this._localStore = const LocalStore(),
+  });
 
   final SupabaseClient client;
+  final LocalStore _localStore;
 
   @override
   Future<Result<List<LearningClass>>> getTeacherClasses() async {
@@ -265,7 +271,7 @@ class SupabaseLearningRepository implements LearningRepository {
       final row = await client
           .from('exam_rooms')
           .select(
-            'id,exam_id,exams(title,duration_minutes,question_count,exam_questions(position,questions(id)))',
+            'id,exam_id,exams(title,duration_minutes,question_count,exam_questions(position,questions(id,content)))',
           )
           .eq('id', roomId.toString())
           .single()
@@ -284,6 +290,7 @@ class SupabaseLearningRepository implements LearningRepository {
         );
       }
       final orderedQuestions = <MapEntry<int, String>>[];
+      final examQuestions = <MapEntry<int, Question>>[];
       for (final rawLink in rawLinks) {
         if (rawLink is! Map) {
           throw const FormatException(
@@ -296,16 +303,28 @@ class SupabaseLearningRepository implements LearningRepository {
         if (position is! num ||
             question is! Map ||
             question['id'] == null ||
-            question['id'].toString().isEmpty) {
+            question['id'].toString().isEmpty ||
+            question['content'] is! Map) {
           throw const FormatException(
-            'Một câu hỏi của bài thi bị thiếu mã hoặc thứ tự.',
+            'Một câu hỏi của bài thi bị thiếu nội dung hoặc thứ tự.',
           );
         }
-        orderedQuestions.add(
-          MapEntry(position.toInt(), question['id'].toString()),
+        final questionId = question['id'].toString();
+        orderedQuestions.add(MapEntry(position.toInt(), questionId));
+        examQuestions.add(
+          MapEntry(
+            position.toInt(),
+            Question.fromJson({
+              ...Map<String, dynamic>.from(question['content'] as Map),
+              'number': position.toInt(),
+              'code_id': questionId,
+              'answer': '',
+            }),
+          ),
         );
       }
       orderedQuestions.sort((a, b) => a.key.compareTo(b.key));
+      examQuestions.sort((a, b) => a.key.compareTo(b.key));
       final questionIds = orderedQuestions.map((entry) => entry.value).toList();
       final expectedCount = int.tryParse(
         exam['question_count']?.toString() ?? '',
@@ -327,6 +346,7 @@ class SupabaseLearningRepository implements LearningRepository {
           durationMinutes:
               int.tryParse(exam['duration_minutes'].toString()) ?? 15,
           questionIds: questionIds,
+          questions: examQuestions.map((entry) => entry.value).toList(),
         ),
       );
     } on TimeoutException {
@@ -511,52 +531,238 @@ class SupabaseLearningRepository implements LearningRepository {
   }
 
   @override
-  Future<Result<void>> saveAttempt({
+  Future<Result<QuizResult?>> saveAttempt({
     required QuizResult result,
     required List<Question> questions,
     required Map<int, String> answers,
   }) async {
+    final attemptMode = result.roomId == null
+        ? (result.mode == 'practice' ? 'practice' : 'mock')
+        : 'exam';
+    final request = _attemptRequest(result, questions, answers, attemptMode);
+    if (attemptMode != 'exam' && await _isOffline()) {
+      final queued = await _queueAttempt(request);
+      return queued.when(
+        ok: (_) => Result.ok(null),
+        err: (error) => Result.err(error),
+      );
+    }
+
     try {
-      final submittedAnswers = questions
+      if (attemptMode == 'exam') {
+        final response = await client.rpc(
+          'submit_exam_attempt_with_result',
+          params: {
+            'target_exam': result.examId,
+            'target_room': result.roomId,
+            'attempt_started_at': request['attempt_started_at'],
+            'attempt_submitted_at': request['attempt_submitted_at'],
+            'elapsed_seconds': result.durationSeconds,
+            'submitted_answers': request['submitted_answers'],
+            'exit_events': request['exit_events'],
+          },
+        );
+        return Result.ok(
+          _gradedExamResult(
+            response,
+            result: result,
+            questions: questions,
+            answers: answers,
+          ),
+        );
+      } else {
+        await client.rpc(
+          'submit_attempt_idempotent',
+          params: {
+            'client_request_id': request['request_id'],
+            'attempt_mode': attemptMode,
+            'target_exam': null,
+            'target_room': null,
+            'attempt_started_at': request['attempt_started_at'],
+            'attempt_submitted_at': request['attempt_submitted_at'],
+            'elapsed_seconds': result.durationSeconds,
+            'submitted_answers': request['submitted_answers'],
+            'exit_events': request['exit_events'],
+          },
+        );
+      }
+      return Result.ok(null);
+    } on FormatException catch (error) {
+      return Result.err(AppError(error.message, code: AppErrorCode.dataParse));
+    } on PostgrestException catch (error) {
+      return Result.err(_networkError(error));
+    } on Exception catch (error) {
+      if (attemptMode != 'exam' && await _isOffline()) {
+        final queued = await _queueAttempt(request);
+        return queued.when(
+          ok: (_) => Result.ok(null),
+          err: (queueError) => Result.err(queueError),
+        );
+      }
+      return Result.err(_unexpectedNetworkError(error));
+    }
+  }
+
+  QuizResult _gradedExamResult(
+    dynamic response, {
+    required QuizResult result,
+    required List<Question> questions,
+    required Map<int, String> answers,
+  }) {
+    if (response is! Map ||
+        response['attempt_id'] == null ||
+        response['correct'] is! num ||
+        response['total'] is! num ||
+        response['submitted_at'] == null ||
+        response['correct_question_ids'] is! List) {
+      throw const FormatException('Máy chủ chưa trả về điểm thi hợp lệ.');
+    }
+    final correctIds = (response['correct_question_ids'] as List)
+        .map((id) => id.toString())
+        .toSet();
+    final questionById = {
+      for (final question in questions) question.codeId: question,
+    };
+    if (correctIds.any((id) => !questionById.containsKey(id))) {
+      throw const FormatException(
+        'Máy chủ trả về câu đúng không thuộc bài thi.',
+      );
+    }
+    final correct = (response['correct'] as num).toInt();
+    final total = (response['total'] as num).toInt();
+    if (total != questions.length || correct != correctIds.length) {
+      throw const FormatException(
+        'Kết quả chấm máy chủ không khớp với số câu thi.',
+      );
+    }
+    final correctNumbers = questions
+        .where((question) => correctIds.contains(question.codeId))
+        .map((question) => question.number)
+        .toSet();
+    final questionNumbers = questions
+        .map((question) => question.number)
+        .toList();
+    return QuizResult(
+      id: response['attempt_id'].toString(),
+      dateIso: response['submitted_at'].toString(),
+      mode: 'exam',
+      total: total,
+      correct: correct,
+      questionNumbers: questionNumbers,
+      wrongNumbers: questionNumbers
+          .where((number) => !correctNumbers.contains(number))
+          .toList(),
+      durationSeconds: result.durationSeconds,
+      roomId: result.roomId,
+      examId: result.examId,
+      studentId: result.studentId,
+      studentName: result.studentName,
+      exitEvents: result.exitEvents,
+      selectedAnswers: answers,
+    );
+  }
+
+  Future<Result<int>> syncPendingAttempts() async {
+    final userId = client.auth.currentUser?.id;
+    if (userId == null) {
+      return Result.err(
+        AppError(
+          'Đăng nhập để đồng bộ lượt làm bài.',
+          code: AppErrorCode.network,
+        ),
+      );
+    }
+    final pendingResult = await _localStore.loadPendingAttempts();
+    if (pendingResult case Err<List<Map<String, dynamic>>>(:final error)) {
+      return Result.err(error);
+    }
+    final pending = (pendingResult as Ok<List<Map<String, dynamic>>>).value;
+    var synced = 0;
+    for (final request in pending) {
+      if (request['student_id'] != userId) continue;
+      try {
+        await client.rpc(
+          'submit_attempt_idempotent',
+          params: {
+            'client_request_id': request['request_id'],
+            'attempt_mode': request['attempt_mode'],
+            'target_exam': null,
+            'target_room': null,
+            'attempt_started_at': request['attempt_started_at'],
+            'attempt_submitted_at': request['attempt_submitted_at'],
+            'elapsed_seconds': request['elapsed_seconds'],
+            'submitted_answers': request['submitted_answers'],
+            'exit_events': request['exit_events'],
+          },
+        );
+        final removed = await _localStore.removePendingAttempt(
+          request['request_id'].toString(),
+          studentId: userId,
+        );
+        if (removed case Err<void>(:final error)) return Result.err(error);
+        synced++;
+      } on PostgrestException catch (error) {
+        return Result.err(_networkError(error));
+      } on Exception catch (error) {
+        return Result.err(_unexpectedNetworkError(error));
+      }
+    }
+    return Result.ok(synced);
+  }
+
+  Map<String, dynamic> _attemptRequest(
+    QuizResult result,
+    List<Question> questions,
+    Map<int, String> answers,
+    String attemptMode,
+  ) {
+    final submittedAt = DateTime.parse(result.dateIso).toUtc();
+    return {
+      'request_id': result.id,
+      'student_id': client.auth.currentUser?.id,
+      'attempt_mode': attemptMode,
+      'attempt_started_at': submittedAt
+          .subtract(Duration(seconds: result.durationSeconds))
+          .toIso8601String(),
+      'attempt_submitted_at': submittedAt.toIso8601String(),
+      'elapsed_seconds': result.durationSeconds,
+      'submitted_answers': questions
           .map(
             (question) => {
               'question_id': question.codeId,
               'choice': answers[question.number],
             },
           )
-          .toList();
-      await client.rpc(
-        'submit_attempt',
-        params: {
-          'attempt_mode': result.roomId == null
-              ? (result.mode == 'practice' ? 'practice' : 'mock')
-              : 'exam',
-          'target_exam': result.examId,
-          'target_room': result.roomId,
-          'attempt_started_at': DateTime.parse(result.dateIso)
-              .subtract(Duration(seconds: result.durationSeconds))
-              .toUtc()
-              .toIso8601String(),
-          'attempt_submitted_at': DateTime.parse(result.dateIso)
-              .toUtc()
-              .toIso8601String(),
-          'elapsed_seconds': result.durationSeconds,
-          'submitted_answers': submittedAnswers,
-          'exit_events': result.exitEvents
-              .map(
-                (event) => {
-                  'type': event.type,
-                  'occurredAtIso': event.occurredAtIso,
-                },
-              )
-              .toList(),
-        },
-      );
-      return Result.ok(null);
-    } on PostgrestException catch (error) {
-      return Result.err(_networkError(error));
-    } on Exception catch (error) {
-      return Result.err(_unexpectedNetworkError(error));
+          .toList(),
+      'exit_events': result.exitEvents
+          .map(
+            (event) => {
+              'type': event.type,
+              'occurredAtIso': event.occurredAtIso,
+            },
+          )
+          .toList(),
+    };
+  }
+
+  Future<Result<void>> _queueAttempt(Map<String, dynamic> request) async {
+    if (request['student_id'] == null) return _authenticationRequired();
+    final queued = await _localStore.enqueueAttempt(request);
+    if (queued case Err<void>(:final error)) return Result.err(error);
+    return Result.err(
+      AppError(
+        'Lượt luyện tập đã lưu trên thiết bị và đang chờ đồng bộ khi có mạng.',
+        code: AppErrorCode.network,
+      ),
+    );
+  }
+
+  Future<bool> _isOffline() async {
+    try {
+      final connectivity = await Connectivity().checkConnectivity();
+      return connectivity.contains(ConnectivityResult.none);
+    } on Exception {
+      return false;
     }
   }
 

@@ -27,30 +27,43 @@ class TutorProvider extends ChangeNotifier {
   Future<void> sendText({
     required String question,
     required bool allowDirectAnswer,
+    String? studyContext,
   }) async {
     if (!_acceptRequest()) return;
     _messages.add(TutorMessage(role: 'user', text: question));
     _answering = true;
     _error = null;
     notifyListeners();
+    var streamedAnswer = '';
 
-    final result = await _service.ask(
-      question: question,
-      allowDirectAnswer: allowDirectAnswer,
-    );
-    result.when(
-      ok: (answer) =>
-          _messages.add(TutorMessage(role: 'assistant', text: answer)),
-      err: (error) => _error = error.message,
-    );
-    _answering = false;
-    notifyListeners();
+    try {
+      final result = await _service.ask(
+        question: question,
+        allowDirectAnswer: allowDirectAnswer,
+        studyContext: studyContext,
+        onChunk: (chunk) {
+          streamedAnswer += chunk;
+          _setPartialAnswer(streamedAnswer);
+        },
+      );
+      result.when(
+        ok: (answer) => _setFinalAnswer(answer),
+        err: (error) => _error = error.message,
+      );
+    } on Exception catch (error) {
+      debugPrint('Tutor text request failed: $error');
+      _error = 'Không thể nhận câu trả lời lúc này. Vui lòng thử lại.';
+    } finally {
+      _answering = false;
+      notifyListeners();
+    }
   }
 
   Future<void> sendImage({
     required Uint8List bytes,
     required String question,
     required bool allowDirectAnswer,
+    String? studyContext,
   }) async {
     if (!_acceptRequest()) return;
     _messages.add(
@@ -62,22 +75,34 @@ class TutorProvider extends ChangeNotifier {
     _answering = true;
     _error = null;
     notifyListeners();
+    var streamedAnswer = '';
 
-    final result = await _service.ask(
-      question: question,
-      imageBase64: base64Encode(bytes),
-      allowDirectAnswer: allowDirectAnswer,
-    );
-    result.when(
-      ok: (answer) =>
-          _messages.add(TutorMessage(role: 'assistant', text: answer)),
-      err: (error) => _error = error.message,
-    );
-    _answering = false;
-    notifyListeners();
+    try {
+      final result = await _service.ask(
+        question: question,
+        imageBase64: base64Encode(bytes),
+        allowDirectAnswer: allowDirectAnswer,
+        studyContext: studyContext,
+        onChunk: (chunk) {
+          streamedAnswer += chunk;
+          _setPartialAnswer(streamedAnswer);
+        },
+      );
+      result.when(
+        ok: (answer) => _setFinalAnswer(answer),
+        err: (error) => _error = error.message,
+      );
+    } on Exception catch (error) {
+      debugPrint('Tutor image request failed: $error');
+      _error = 'Không thể nhận câu trả lời lúc này. Vui lòng thử lại.';
+    } finally {
+      _answering = false;
+      notifyListeners();
+    }
   }
 
   bool _acceptRequest() {
+    if (_answering) return false;
     final now = DateTime.now();
     _requestTimes.removeWhere(
       (time) => now.difference(time) > const Duration(minutes: 1),
@@ -89,6 +114,29 @@ class TutorProvider extends ChangeNotifier {
     }
     _requestTimes.add(now);
     return true;
+  }
+
+  void _setPartialAnswer(String answer) {
+    if (_messages.isNotEmpty && _messages.last.role == 'assistant') {
+      _messages[_messages.length - 1] = TutorMessage(
+        role: 'assistant',
+        text: answer,
+      );
+    } else {
+      _messages.add(TutorMessage(role: 'assistant', text: answer));
+    }
+    notifyListeners();
+  }
+
+  void _setFinalAnswer(String answer) {
+    if (_messages.isNotEmpty && _messages.last.role == 'assistant') {
+      _messages[_messages.length - 1] = TutorMessage(
+        role: 'assistant',
+        text: answer,
+      );
+    } else {
+      _messages.add(TutorMessage(role: 'assistant', text: answer));
+    }
   }
 
   void clear() {

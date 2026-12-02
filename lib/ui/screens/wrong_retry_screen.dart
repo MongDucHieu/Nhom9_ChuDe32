@@ -18,6 +18,7 @@ import 'package:bilingual_quiz_app/l10n/app_strings.dart';
 import 'package:bilingual_quiz_app/logic/providers/language_provider.dart';
 import 'package:bilingual_quiz_app/logic/providers/wrong_provider.dart';
 import 'package:bilingual_quiz_app/ui/screens/practice_setup_screen.dart';
+import 'package:bilingual_quiz_app/ui/screens/tutor_screen.dart';
 import 'package:bilingual_quiz_app/ui/widgets/question_card.dart';
 import 'package:bilingual_quiz_app/ui/widgets/state_views.dart';
 import 'package:material_ui/material_ui.dart';
@@ -278,6 +279,29 @@ class _WrongQuizView extends StatelessWidget {
         title: Text(s.wrongRetry),
         leading: BackButton(onPressed: () => Navigator.of(context).maybePop()),
         actions: [
+          IconButton(
+            tooltip: 'Hỏi gia sư về câu này',
+            icon: const Icon(Icons.smart_toy_outlined),
+            onPressed: q == null
+                ? null
+                : () {
+                    final previousAnswer = provider.previousWrongAnswerFor(
+                      q.number,
+                    );
+                    final contextText = [
+                      'Câu hỏi: ${q.prompt(lang.code)}',
+                      if (previousAnswer != null)
+                        'Đáp án đã chọn sai trước đây: $previousAnswer — '
+                            '${q.optionText(previousAnswer, lang.code)}',
+                      'Giải thích tham khảo: ${q.explanation(lang.code)}',
+                    ].join('\n');
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => TutorScreen(studyContext: contextText),
+                      ),
+                    );
+                  },
+          ),
           // Nút xóa toàn bộ câu sai (có xác nhận)
           IconButton(
             icon: const Icon(Icons.delete_sweep_outlined),
@@ -336,6 +360,32 @@ class _WrongQuizView extends StatelessWidget {
               ],
             ),
           ),
+          if (q != null && provider.nextReviewAtFor(q.codeId) != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 0, 18, 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Lịch ôn SM-2 tiếp theo: '
+                  '${provider.nextReviewAtFor(q.codeId)!.toLocal()}',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFF475569),
+                  ),
+                ),
+              ),
+            ),
+          if (provider.scheduleError != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 0, 18, 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  provider.scheduleError!,
+                  style: const TextStyle(color: Colors.red),
+                ),
+              ),
+            ),
 
           // ── Câu hỏi ─────────────────────────────────────────────────────
           Expanded(

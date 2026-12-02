@@ -19,6 +19,7 @@ import 'package:bilingual_quiz_app/ui/screens/wrong_retry_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 // ── Fakes ────────────────────────────────────────────────────────────────
 
@@ -129,6 +130,9 @@ Widget _build(WrongProvider provider) {
 // ── Tests ─────────────────────────────────────────────────────────────────
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  SharedPreferences.setMockInitialValues({});
+
   group('WrongRetryScreen', () {
     testWidgets('Hiển thị LoadingView khi đang tải', (tester) async {
       // Dùng Completer để giữ Future mở — provider sẽ ở trạng thái loading

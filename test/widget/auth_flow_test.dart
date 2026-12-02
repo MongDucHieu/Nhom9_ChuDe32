@@ -84,16 +84,27 @@ void main() {
         displayName: 'Student',
       ),
     );
+    final learning = _FakeLearningRepository()
+      ..studentAttempts = const [
+        AttemptSummary(
+          id: 'student-attempt-1',
+          mode: 'exam',
+          score: 8,
+          total: 10,
+          correct: 8,
+          durationSeconds: 240,
+          submittedAt: '2026-12-02T15:58:00Z',
+          title: 'Test 2',
+        ),
+      ];
     await tester.pumpWidget(
       MaterialApp(
-        home: AuthGate(
-          repository: accounts,
-          learningRepository: _FakeLearningRepository(),
-        ),
+        home: AuthGate(repository: accounts, learningRepository: learning),
       ),
     );
     await tester.pumpAndSettle();
     expect(find.text('Trang học sinh'), findsOneWidget);
+    expect(find.textContaining('22:58 02/12/2026'), findsOneWidget);
   });
 
   testWidgets('teacher exam statistics show saved result and exit events', (
@@ -150,8 +161,9 @@ void main() {
     final resultRow = find.text('Student One').last;
     await tester.tap(resultRow);
     await tester.pumpAndSettle();
+    expect(find.textContaining('17:00 29/11/2026'), findsNWidgets(2));
     expect(find.textContaining('lost_focus'), findsOneWidget);
-    expect(find.textContaining('2026-11-29T09:55:00Z'), findsOneWidget);
+    expect(find.textContaining('16:55 29/11/2026'), findsOneWidget);
   });
 }
 
@@ -212,6 +224,7 @@ class _FakeAccounts implements AccountRepository {
 
 class _FakeLearningRepository implements LearningRepository {
   List<AttemptDetail> examAttempts = const [];
+  List<AttemptSummary> studentAttempts = const [];
 
   @override
   Future<Result<List<LearningClass>>> getTeacherClasses() async =>
@@ -258,7 +271,7 @@ class _FakeLearningRepository implements LearningRepository {
 
   @override
   Future<Result<List<AttemptSummary>>> getStudentAttempts() async =>
-      Result.ok(const []);
+      Result.ok(studentAttempts);
 
   @override
   Future<Result<List<SectionProgress>>> getStudentSectionProgress() async =>
@@ -274,7 +287,7 @@ class _FakeLearningRepository implements LearningRepository {
   ) async => Result.ok(examAttempts);
 
   @override
-  Future<Result<void>> saveAttempt({
+  Future<Result<QuizResult?>> saveAttempt({
     required QuizResult result,
     required List<Question> questions,
     required Map<int, String> answers,

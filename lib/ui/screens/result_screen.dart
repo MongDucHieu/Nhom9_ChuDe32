@@ -49,7 +49,11 @@ class ResultScreen extends StatelessWidget {
     final res = result!;
 
     return Scaffold(
-      appBar: AppBar(automaticallyImplyLeading: false, title: Text(s.score)),
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leading: BackButton(onPressed: () => Navigator.of(context).maybePop()),
+        title: Text(s.score),
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 680),

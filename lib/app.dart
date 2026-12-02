@@ -1,6 +1,9 @@
 /// Gốc MaterialApp: cấp [LanguageProvider] + [AppStringsScope] + theme + HomeScreen.
 library;
 
+import 'dart:async';
+
+import 'package:bilingual_quiz_app/core/result.dart';
 import 'package:bilingual_quiz_app/data/datasources/local_store.dart';
 import 'package:bilingual_quiz_app/data/datasources/supabase_config.dart';
 import 'package:bilingual_quiz_app/data/repositories/settings_repository_impl.dart';
@@ -13,28 +16,111 @@ import 'package:bilingual_quiz_app/logic/repositories/settings_repository.dart';
 import 'package:bilingual_quiz_app/ui/screens/auth_gate.dart';
 import 'package:bilingual_quiz_app/ui/screens/backend_setup_screen.dart';
 import 'package:bilingual_quiz_app/ui/theme/app_theme.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Widget App: bọc [LanguageProvider] để toàn app dùng chung ngôn ngữ.
-class App extends StatelessWidget {
+class App extends StatefulWidget {
   const App({super.key, this.repository});
 
   /// Repository cài đặt (mặc định dùng SharedPreferences thật).
   final SettingsRepository? repository;
 
   @override
+  State<App> createState() => _AppState();
+}
+
+class _AppState extends State<App> {
+  final _messengerKey = GlobalKey<ScaffoldMessengerState>();
+  SupabaseLearningRepository? _learningRepository;
+  StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
+  StreamSubscription<AuthState>? _authSubscription;
+  bool _syncInProgress = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!SupabaseConfig.isConfigured) return;
+
+    final client = SupabaseConfig.client;
+    _learningRepository = SupabaseLearningRepository(client);
+    _connectivitySubscription = Connectivity().onConnectivityChanged.listen(
+      (connectivity) {
+        if (!connectivity.contains(ConnectivityResult.none)) {
+          _syncPendingAttempts();
+        }
+      },
+      onError: (Object error, StackTrace stackTrace) {
+        debugPrint('Connectivity stream failed: $error');
+        _showSyncMessage('Không theo dõi được kết nối mạng để đồng bộ.');
+      },
+    );
+    _authSubscription = client.auth.onAuthStateChange.listen(
+      (_) => _syncPendingAttempts(),
+      onError: (Object error, StackTrace stackTrace) {
+        debugPrint('Auth state stream failed: $error');
+      },
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _syncPendingAttempts();
+    });
+  }
+
+  Future<void> _syncPendingAttempts() async {
+    final repository = _learningRepository;
+    if (_syncInProgress ||
+        repository == null ||
+        SupabaseConfig.client.auth.currentUser == null) {
+      return;
+    }
+
+    _syncInProgress = true;
+    try {
+      final connectivity = await Connectivity().checkConnectivity();
+      if (connectivity.contains(ConnectivityResult.none)) return;
+      final result = await repository.syncPendingAttempts();
+      result.when(
+        ok: (synced) {
+          if (synced > 0) {
+            _showSyncMessage('Đã đồng bộ $synced lượt luyện tập.');
+          }
+        },
+        err: (error) => _showSyncMessage(error.message),
+      );
+    } on Exception catch (error) {
+      debugPrint('Offline attempt sync failed: $error');
+      _showSyncMessage('Không đồng bộ được lượt làm bài. Sẽ thử lại sau.');
+    } finally {
+      _syncInProgress = false;
+    }
+  }
+
+  void _showSyncMessage(String message) {
+    _messengerKey.currentState?.showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  @override
+  void dispose() {
+    unawaited(_connectivitySubscription?.cancel());
+    unawaited(_authSubscription?.cancel());
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<LanguageProvider>(
       create: (_) => LanguageProvider(
         settingsRepository:
-            repository ?? SettingsRepositoryImpl(const LocalStore()),
+            widget.repository ?? SettingsRepositoryImpl(const LocalStore()),
       )..load(),
       child: Consumer<LanguageProvider>(
         builder: (context, lang, _) {
           return AppStringsScope(
             strings: lang.strings,
             child: MaterialApp(
+              scaffoldMessengerKey: _messengerKey,
               title: lang.strings.appTitle,
               theme: AppTheme.light,
               navigatorObservers: [appRouteObserver],
@@ -43,9 +129,7 @@ class App extends StatelessWidget {
                       repository: SupabaseAccountRepository(
                         SupabaseConfig.client,
                       ),
-                      learningRepository: SupabaseLearningRepository(
-                        SupabaseConfig.client,
-                      ),
+                      learningRepository: _learningRepository!,
                     )
                   : const BackendSetupScreen(),
               debugShowCheckedModeBanner: false,

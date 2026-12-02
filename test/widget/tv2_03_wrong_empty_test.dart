@@ -8,6 +8,7 @@ import 'package:bilingual_quiz_app/ui/screens/wrong_retry_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/fakes.dart';
 
@@ -20,6 +21,9 @@ Widget _wrap(Widget child) => ChangeNotifierProvider<LanguageProvider>(
 );
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  SharedPreferences.setMockInitialValues({});
+
   testWidgets('TV2 03 Widget Test: Không có câu sai thì hiện Empty chúc mừng', (
     tester,
   ) async {

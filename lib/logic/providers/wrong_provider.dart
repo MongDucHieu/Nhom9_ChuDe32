@@ -3,12 +3,16 @@
 /// Tuân thủ quy tắc: KHÔNG đọc file trong build(), có dispose() giải phóng bộ nhớ.
 library;
 
+import 'dart:async';
+
 import 'package:bilingual_quiz_app/core/result.dart';
+import 'package:bilingual_quiz_app/data/datasources/local_store.dart';
 import 'package:bilingual_quiz_app/data/models/question.dart';
 import 'package:bilingual_quiz_app/data/models/quiz_result.dart';
 import 'package:bilingual_quiz_app/logic/repositories/history_repository.dart';
 import 'package:bilingual_quiz_app/logic/repositories/question_repository.dart';
 import 'package:bilingual_quiz_app/logic/services/quiz_service.dart';
+import 'package:bilingual_quiz_app/logic/services/spaced_repetition_service.dart';
 import 'package:flutter/foundation.dart';
 
 /// Quản lý trạng thái làm lại câu sai: lấy danh sách câu sai từ lịch sử, ôn luyện lại.
@@ -17,6 +21,8 @@ class WrongProvider extends ChangeNotifier {
     required this.questionRepository,
     required this.historyRepository,
     QuizService? quizService,
+    this._localStore = const LocalStore(),
+    this._spacedRepetitionService = const SpacedRepetitionService(),
   }) : _quizService = quizService ?? QuizService(questionRepository);
 
   /// Nguồn câu hỏi toàn diện.
@@ -27,13 +33,19 @@ class WrongProvider extends ChangeNotifier {
 
   /// Service chấm điểm lượt làm lại.
   final QuizService _quizService;
+  final LocalStore _localStore;
+  final SpacedRepetitionService _spacedRepetitionService;
 
   bool _isLoading = false;
   String? _errorMessage;
   List<Question> _wrongQuestions = const [];
   int _currentIndex = 0;
   final Map<int, String> _userAnswers = {};
+  final Map<int, String> _previousWrongAnswers = {};
+  final Map<String, Map<String, dynamic>> _schedules = {};
+  String? _scheduleError;
   bool _isSubmitted = false;
+  bool _disposed = false;
   QuizResult? _result;
 
   /// true nếu đang nạp danh sách câu sai từ lịch sử và repository.
@@ -41,6 +53,7 @@ class WrongProvider extends ChangeNotifier {
 
   /// Thông điệp lỗi nếu có.
   String? get errorMessage => _errorMessage;
+  String? get scheduleError => _scheduleError;
 
   /// true nếu gặp lỗi khi tải.
   bool get hasError => _errorMessage != null;
@@ -77,15 +90,41 @@ class WrongProvider extends ChangeNotifier {
   /// Lấy đáp án đã chọn của một câu hỏi.
   String? selectedAnswerFor(int questionNumber) => _userAnswers[questionNumber];
 
+  String? previousWrongAnswerFor(int questionNumber) =>
+      _previousWrongAnswers[questionNumber];
+
+  DateTime? nextReviewAtFor(String codeId) {
+    final json = _schedules[codeId];
+    if (json == null) return null;
+    return DateTime.tryParse(json['nextReviewAtIso']?.toString() ?? '');
+  }
+
   /// Nạp các câu hỏi đã làm sai từ lịch sử (gọi từ event/lifecycle, KHÔNG gọi trong build()).
   Future<void> loadWrongQuestions() async {
     _isLoading = true;
     _errorMessage = null;
     _currentIndex = 0;
     _userAnswers.clear();
+    _previousWrongAnswers.clear();
+    _scheduleError = null;
     _isSubmitted = false;
     _result = null;
     notifyListeners();
+
+    final schedulesResult = await _localStore.loadSpacedRepetitionSchedules();
+    if (schedulesResult case Err<Map<String, Map<String, dynamic>>>(
+      :final error,
+    )) {
+      _errorMessage = error.message;
+      _isLoading = false;
+      notifyListeners();
+      return;
+    }
+    _schedules
+      ..clear()
+      ..addAll(
+        (schedulesResult as Ok<Map<String, Map<String, dynamic>>>).value,
+      );
 
     // 1. Đọc lịch sử các lượt làm bài
     final historyRes = await historyRepository.getHistory();
@@ -97,6 +136,10 @@ class WrongProvider extends ChangeNotifier {
           for (final wn in item.wrongNumbers) {
             if (seen.add(wn)) {
               wrongIds.add(wn);
+              final previousAnswer = item.selectedAnswers[wn];
+              if (previousAnswer != null) {
+                _previousWrongAnswers[wn] = previousAnswer;
+              }
             }
           }
         }
@@ -124,9 +167,19 @@ class WrongProvider extends ChangeNotifier {
     allRes.when(
       ok: (allQuestions) {
         final idSet = wrongIds.toSet();
-        _wrongQuestions = allQuestions
+        final wrongQuestions = allQuestions
             .where((q) => idSet.contains(q.number))
             .toList();
+        wrongQuestions.sort((first, second) {
+          final firstDue =
+              nextReviewAtFor(first.codeId) ??
+              DateTime.fromMillisecondsSinceEpoch(0);
+          final secondDue =
+              nextReviewAtFor(second.codeId) ??
+              DateTime.fromMillisecondsSinceEpoch(0);
+          return firstDue.compareTo(secondDue);
+        });
+        _wrongQuestions = wrongQuestions;
         _isLoading = false;
         notifyListeners();
       },
@@ -143,6 +196,39 @@ class WrongProvider extends ChangeNotifier {
   void selectAnswer(int questionNumber, String choice) {
     if (_isSubmitted) return;
     _userAnswers[questionNumber] = choice;
+    final question = _wrongQuestions
+        .where((item) => item.number == questionNumber)
+        .firstOrNull;
+    if (question != null) {
+      unawaited(_recordReview(question, question.isCorrect(choice) ? 4 : 1));
+    }
+    notifyListeners();
+  }
+
+  Future<void> _recordReview(Question question, int quality) async {
+    try {
+      final previousJson = _schedules[question.codeId];
+      final previous = previousJson == null
+          ? null
+          : SpacedRepetitionSchedule.fromJson(previousJson);
+      final next = _spacedRepetitionService.review(
+        previous: previous,
+        quality: quality,
+      );
+      final schedules = Map<String, Map<String, dynamic>>.from(_schedules)
+        ..[question.codeId] = next.toJson();
+      final saved = await _localStore.saveSpacedRepetitionSchedules(schedules);
+      if (_disposed) return;
+      if (saved case Err<void>(:final error)) {
+        _scheduleError = error.message;
+      } else {
+        _schedules[question.codeId] = next.toJson();
+        _scheduleError = null;
+      }
+    } on Exception catch (error) {
+      if (_disposed) return;
+      _scheduleError = 'Không thể cập nhật lịch ôn tập: $error';
+    }
     notifyListeners();
   }
 
@@ -196,6 +282,7 @@ class WrongProvider extends ChangeNotifier {
     _wrongQuestions = const [];
     _currentIndex = 0;
     _userAnswers.clear();
+    _previousWrongAnswers.clear();
     _isSubmitted = false;
     _result = null;
     notifyListeners();
@@ -203,6 +290,7 @@ class WrongProvider extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
     _userAnswers.clear();
     super.dispose();
   }

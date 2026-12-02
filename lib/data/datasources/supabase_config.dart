@@ -7,7 +7,19 @@ abstract final class SupabaseConfig {
   static bool get isConfigured => url.isNotEmpty && anonKey.isNotEmpty;
 
   static Future<void> initialize() async {
-    if (!isConfigured) return;
+    if (url.isEmpty && anonKey.isEmpty) return;
+    if (!isConfigured) {
+      throw StateError(
+        'Configure both SUPABASE_URL and SUPABASE_ANON_KEY, or leave both empty.',
+      );
+    }
+
+    final parsedUrl = Uri.tryParse(url);
+    if (parsedUrl == null ||
+        !parsedUrl.hasAuthority ||
+        (parsedUrl.scheme != 'https' && parsedUrl.scheme != 'http')) {
+      throw StateError('SUPABASE_URL must be a valid HTTP or HTTPS URL.');
+    }
     await Supabase.initialize(url: url, publishableKey: anonKey);
   }
 

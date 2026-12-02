@@ -1,4 +1,5 @@
 import 'package:bilingual_quiz_app/core/result.dart';
+import 'package:bilingual_quiz_app/core/vietnam_datetime.dart';
 import 'package:bilingual_quiz_app/data/datasources/local_store.dart';
 import 'package:bilingual_quiz_app/logic/providers/exam_room_provider.dart';
 import 'package:bilingual_quiz_app/ui/screens/exam_room_stats_screen.dart';
@@ -251,7 +252,7 @@ class _ExamRoomScreenState extends State<ExamRoomScreen> {
     ),
     ListTile(
       title: const Text('Bắt đầu'),
-      subtitle: Text(_startAt.toLocal().toString()),
+      subtitle: Text(VietnamDateTime.formatDateTime(_startAt)),
       trailing: const Icon(Icons.calendar_month),
       onTap: () async {
         final value = await _pickDateTime(_startAt);
@@ -260,7 +261,7 @@ class _ExamRoomScreenState extends State<ExamRoomScreen> {
     ),
     ListTile(
       title: const Text('Kết thúc'),
-      subtitle: Text(_endAt.toLocal().toString()),
+      subtitle: Text(VietnamDateTime.formatDateTime(_endAt)),
       trailing: const Icon(Icons.calendar_month),
       onTap: () async {
         final value = await _pickDateTime(_endAt);

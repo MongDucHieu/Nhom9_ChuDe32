@@ -25,7 +25,7 @@ abstract interface class LearningRepository {
   Future<Result<List<SectionProgress>>> getStudentSectionProgress();
   Future<Result<List<AttemptSummary>>> getTeacherAttempts();
   Future<Result<List<AttemptDetail>>> getTeacherExamAttempts(String examId);
-  Future<Result<void>> saveAttempt({
+  Future<Result<QuizResult?>> saveAttempt({
     required QuizResult result,
     required List<Question> questions,
     required Map<int, String> answers,

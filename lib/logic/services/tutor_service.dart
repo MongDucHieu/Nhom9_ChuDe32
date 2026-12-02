@@ -29,6 +29,8 @@ class TutorService {
     required String question,
     String? imageBase64,
     bool allowDirectAnswer = true,
+    String? studyContext,
+    void Function(String chunk)? onChunk,
   }) async {
     if (!allowDirectAnswer) {
       return Result.ok(
@@ -55,21 +57,41 @@ class TutorService {
     if (online && _proxyUrl.isNotEmpty) {
       final requestClient = client ?? http.Client();
       try {
-        final response = await requestClient
-            .post(
-              Uri.parse(_proxyUrl),
-              headers: {
-                'Content-Type': 'application/json',
-                'Authorization': 'Bearer $accessToken',
-              },
-              body: jsonEncode({
-                'message': question,
-                'imageBase64': ?imageBase64,
-                'mode': allowDirectAnswer ? 'study' : 'general-guidance',
-              }),
-            )
+        final request = http.Request('POST', Uri.parse(_proxyUrl))
+          ..headers.addAll({
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer $accessToken',
+          })
+          ..body = jsonEncode({
+            'message': question,
+            'imageBase64': ?imageBase64,
+            'context': ?studyContext,
+            'mode': allowDirectAnswer ? 'study' : 'general-guidance',
+          });
+        final streamedResponse = await requestClient
+            .send(request)
             .timeout(const Duration(seconds: 30));
-        if (response.statusCode >= 200 && response.statusCode < 300) {
+        if (streamedResponse.statusCode >= 200 &&
+            streamedResponse.statusCode < 300) {
+          final contentType =
+              streamedResponse.headers['content-type']?.toLowerCase() ?? '';
+          if (contentType.contains('text/event-stream')) {
+            final answer = await _readEventStream(
+              streamedResponse.stream,
+              onChunk: onChunk,
+            );
+            if (answer.trim().isEmpty) {
+              return Result.err(
+                const AppError(
+                  'Gia sư đã kết thúc phản hồi mà không gửi nội dung.',
+                  code: AppErrorCode.network,
+                ),
+              );
+            }
+            await _cache(question, answer);
+            return Result.ok(answer);
+          }
+          final response = await http.Response.fromStream(streamedResponse);
           final decoded = jsonDecode(response.body);
           if (decoded is Map) {
             final text =
@@ -88,6 +110,7 @@ class TutorService {
             ),
           );
         }
+        final response = await http.Response.fromStream(streamedResponse);
         String? serverMessage;
         try {
           final decoded = jsonDecode(response.body);
@@ -111,6 +134,13 @@ class TutorService {
             code: AppErrorCode.network,
           ),
         );
+      } on FormatException catch (error) {
+        return Result.err(
+          AppError(
+            'Gia sư trả về dữ liệu không hợp lệ: ${error.message}',
+            code: AppErrorCode.dataParse,
+          ),
+        );
       } catch (_) {
         return _offline(question);
       } finally {
@@ -118,6 +148,34 @@ class TutorService {
       }
     }
     return _offline(question);
+  }
+
+  Future<String> _readEventStream(
+    Stream<List<int>> stream, {
+    void Function(String chunk)? onChunk,
+  }) async {
+    final answer = StringBuffer();
+    await for (final line
+        in stream.transform(utf8.decoder).transform(const LineSplitter())) {
+      if (!line.startsWith('data:')) continue;
+      final data = line.substring(5).trim();
+      if (data.isEmpty || data == '[DONE]') continue;
+      final decoded = jsonDecode(data);
+      if (decoded is! Map) {
+        throw const FormatException('Invalid AI stream event.');
+      }
+      final choices = decoded['choices'];
+      if (choices is! List || choices.isEmpty || choices.first is! Map) {
+        continue;
+      }
+      final delta = (choices.first as Map)['delta'];
+      if (delta is! Map) continue;
+      final content = delta['content'];
+      if (content is! String || content.isEmpty) continue;
+      answer.write(content);
+      onChunk?.call(content);
+    }
+    return answer.toString();
   }
 
   Future<Result<String>> _offline(String question) async {

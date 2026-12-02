@@ -19,6 +19,7 @@ class QuizResult {
     this.studentId,
     this.studentName,
     this.exitEvents = const [],
+    this.selectedAnswers = const {},
   });
 
   /// id duy nhất (microsecondsSinceEpoch).
@@ -41,6 +42,7 @@ class QuizResult {
   final String? studentId;
   final String? studentName;
   final List<ExamExitEvent> exitEvents;
+  final Map<int, String> selectedAnswers;
 
   /// Điểm thang 10.
   double get score10 => total == 0 ? 0 : correct * 10 / total;
@@ -55,6 +57,18 @@ class QuizResult {
 
     int asInt(dynamic v) =>
         v is int ? v : int.tryParse(v?.toString() ?? '') ?? 0;
+    Map<int, String> asSelectedAnswers(dynamic value) {
+      if (value is! Map) return const {};
+      final answers = <int, String>{};
+      for (final entry in value.entries) {
+        final number = int.tryParse(entry.key.toString());
+        if (number != null && number > 0) {
+          answers[number] = entry.value.toString();
+        }
+      }
+      return answers;
+    }
+
     return QuizResult(
       id: json['id']?.toString() ?? '',
       dateIso: json['dateIso']?.toString() ?? '',
@@ -76,6 +90,7 @@ class QuizResult {
                 )
                 .toList()
           : const [],
+      selectedAnswers: asSelectedAnswers(json['selectedAnswers']),
     );
   }
 
@@ -93,5 +108,9 @@ class QuizResult {
     'studentId': studentId,
     'studentName': studentName,
     'exitEvents': exitEvents.map((e) => e.toJson()).toList(),
+    'selectedAnswers': {
+      for (final entry in selectedAnswers.entries)
+        entry.key.toString(): entry.value,
+    },
   };
 }

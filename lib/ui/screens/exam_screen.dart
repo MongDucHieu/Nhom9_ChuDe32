@@ -12,6 +12,7 @@ import 'package:bilingual_quiz_app/data/datasources/supabase_config.dart';
 import 'package:bilingual_quiz_app/core/app_route_observer.dart';
 import 'package:bilingual_quiz_app/data/models/question.dart';
 import 'package:bilingual_quiz_app/data/repositories/supabase_learning_repository.dart';
+import 'package:bilingual_quiz_app/data/repositories/live_exam_monitoring_repository.dart';
 import 'package:bilingual_quiz_app/core/result.dart';
 import 'package:bilingual_quiz_app/l10n/app_strings.dart';
 import 'package:bilingual_quiz_app/logic/providers/exam_provider.dart';
@@ -75,6 +76,9 @@ class _ExamScreenState extends State<ExamScreen>
       _provider = widget.provider!;
     } else {
       _isInternalProvider = true;
+      final liveMonitoring = SupabaseConfig.isConfigured
+          ? SupabaseLiveExamMonitoringRepository(SupabaseConfig.client)
+          : null;
       _provider = ExamProvider(
         questionRepository: QuestionRepositoryImpl(
           const QuestionLocalDatasource(),
@@ -88,6 +92,8 @@ class _ExamScreenState extends State<ExamScreen>
                     answers: answers,
                   )
             : null,
+        liveAttemptStarter: liveMonitoring?.start,
+        exitEventReporter: liveMonitoring?.recordEvent,
       );
     }
     if (widget.questionOverride != null) {
@@ -255,6 +261,38 @@ class _ExamScreenState extends State<ExamScreen>
               ),
             );
           });
+        }
+
+        if (_provider.isLocked) {
+          return Scaffold(
+            appBar: AppBar(title: const Text('Bài thi đã bị khóa')),
+            body: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.lock_outline,
+                      size: 48,
+                      color: Color(0xFFB91C1C),
+                    ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Bài thi đã dừng sau khi hệ thống ghi nhận nhiều lần ứng dụng mất focus hoặc vào nền. '
+                      'Đây là tín hiệu kỹ thuật, không phải kết luận gian lận. Giáo viên có thể xem báo cáo sự kiện.',
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton(
+                      onPressed: () => Navigator.of(context).maybePop(),
+                      child: const Text('Rời bài thi'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
         }
 
         if (_isConfiguring) {

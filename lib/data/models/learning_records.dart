@@ -1,4 +1,5 @@
 import 'package:bilingual_quiz_app/data/models/exit_event.dart';
+import 'package:bilingual_quiz_app/data/models/question.dart';
 
 class LearningClass {
   const LearningClass({
@@ -98,6 +99,7 @@ class JoinedRoom {
     required this.questionCount,
     required this.durationMinutes,
     required this.questionIds,
+    this.questions = const [],
   });
 
   final String roomId;
@@ -106,4 +108,5 @@ class JoinedRoom {
   final int questionCount;
   final int durationMinutes;
   final List<String> questionIds;
+  final List<Question> questions;
 }

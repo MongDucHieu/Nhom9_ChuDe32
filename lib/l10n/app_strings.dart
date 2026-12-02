@@ -180,6 +180,7 @@ class AppStrings {
   static const String keyConfirmResetAll = 'confirmResetAll';
   static const String keyAbout = 'about';
   static const String keyUsingAi = 'usingAi';
+  static const String keyAskAiExplanation = 'askAiExplanation';
   static const String keyAiTools = 'aiTools';
   static const String keyAiDocs = 'aiDocs';
   static const String keyAiSummary = 'aiSummary';
@@ -250,6 +251,7 @@ class AppStrings {
         'Bạn có chắc muốn xóa lịch sử, câu sai và đưa cài đặt về mặc định?',
     keyAbout: 'Giới thiệu',
     keyUsingAi: 'Dùng AI',
+    keyAskAiExplanation: 'Hỏi AI giải thích',
     keyAiTools: 'Công cụ: AI Agent hỗ trợ đọc codebase, triển khai, phân tích và kiểm thử Flutter.',
     keyAiDocs: 'Tài liệu triển khai: docs/ai/.',
     keyAiSummary: 'Nội dung docs/ai/ ghi nhận các luồng Trang chủ, Luyện tập, Thi thử, Làm lại câu sai, kiểm thử và Thống kê.',
@@ -320,6 +322,7 @@ class AppStrings {
     keyConfirmResetAll: 'Are you sure you want to delete history, wrong questions, and restore default settings?',
     keyAbout: 'About',
     keyUsingAi: 'Using AI',
+    keyAskAiExplanation: 'Ask AI to explain',
     keyAiTools: 'Tools: AI Agent assisted with codebase review, implementation, analysis, and Flutter testing.',
     keyAiDocs: 'Implementation documentation: docs/ai/.',
     keyAiSummary: 'The docs/ai/ folder records the Home, Practice, Mock Exam, Wrong Retry, testing, and Statistics flows.',
@@ -388,6 +391,7 @@ class AppStrings {
     keyConfirmResetAll: 'Bạn có chắc muốn xóa lịch sử, câu sai và đưa cài đặt về mặc định? / Restore defaults and delete all data?',
     keyAbout: 'Giới thiệu / About',
     keyUsingAi: 'Dùng AI / Using AI',
+    keyAskAiExplanation: 'Hỏi AI giải thích / Ask AI to explain',
     keyAiTools: 'Công cụ / Tools: AI Agent hỗ trợ đọc codebase, triển khai, phân tích và kiểm thử Flutter.',
     keyAiDocs: 'Tài liệu triển khai / Implementation documentation: docs/ai/.',
     keyAiSummary: 'docs/ai/ ghi nhận các luồng Trang chủ, Luyện tập, Thi thử, Làm lại câu sai, kiểm thử và Thống kê.',

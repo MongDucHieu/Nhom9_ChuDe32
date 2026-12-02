@@ -7,11 +7,13 @@ import 'package:bilingual_quiz_app/data/repositories/history_repository_impl.dar
 import 'package:bilingual_quiz_app/data/repositories/question_repository_impl.dart';
 import 'package:bilingual_quiz_app/data/repositories/wrong_repository_impl.dart';
 import 'package:bilingual_quiz_app/data/datasources/supabase_config.dart';
+import 'package:bilingual_quiz_app/data/models/question.dart';
 import 'package:bilingual_quiz_app/data/repositories/supabase_learning_repository.dart';
 import 'package:bilingual_quiz_app/l10n/app_strings.dart';
 import 'package:bilingual_quiz_app/logic/providers/language_provider.dart';
 import 'package:bilingual_quiz_app/logic/providers/practice_provider.dart';
 import 'package:bilingual_quiz_app/ui/screens/result_screen.dart';
+import 'package:bilingual_quiz_app/ui/screens/tutor_screen.dart';
 import 'package:bilingual_quiz_app/ui/widgets/question_card.dart';
 import 'package:bilingual_quiz_app/ui/widgets/state_views.dart';
 import 'package:material_ui/material_ui.dart';
@@ -140,6 +142,86 @@ class _PracticeScreenState extends State<PracticeScreen> {
     }
   }
 
+  void _askTutor(
+    BuildContext context,
+    Question question,
+    String? selectedChoice,
+    AppLang lang,
+  ) {
+    String optionText(String choice) {
+      final vietnamese = question.optionText(choice, 'vi');
+      final english = question.optionText(choice, 'en');
+      return switch (lang) {
+        AppLang.vi => vietnamese,
+        AppLang.en => english,
+        AppLang.both => '$vietnamese / $english',
+      };
+    }
+
+    final questionText = switch (lang) {
+      AppLang.vi => question.viQuestion,
+      AppLang.en => question.enQuestion,
+      AppLang.both => '${question.viQuestion}\n${question.enQuestion}',
+    };
+    final topic = switch (lang) {
+      AppLang.vi => question.topicVi,
+      AppLang.en => question.topicEn,
+      AppLang.both => '${question.topicVi} / ${question.topicEn}',
+    };
+    final options = [
+      'A',
+      'B',
+      'C',
+      'D',
+    ].map((choice) => '$choice. ${optionText(choice)}').join('\n');
+    final explanations = [
+      if (lang != AppLang.en && question.explanationVi.isNotEmpty)
+        'Giải thích tham khảo (VI): ${question.explanationVi}',
+      if (lang != AppLang.vi && question.explanationEn.isNotEmpty)
+        'Reference explanation (EN): ${question.explanationEn}',
+    ];
+    final studyContext = [
+      'Bối cảnh: học sinh đang luyện tập, được phép nhận lời giải trực tiếp.',
+      'Ngôn ngữ trả lời mong muốn: ${lang.label}.',
+      'Mã câu: ${question.codeId}. Chủ đề: $topic. Mức độ: ${question.levelVi}.',
+      'Câu hỏi:\n$questionText',
+      'Các lựa chọn:\n$options',
+      'Đáp án đúng theo ngân hàng câu hỏi: '
+          '${question.answer} — ${optionText(question.answer)}.',
+      if (selectedChoice != null)
+        'Đáp án học sinh đã chọn: '
+            '$selectedChoice — ${optionText(selectedChoice)} '
+            '(${question.isCorrect(selectedChoice) ? 'đúng' : 'sai'}).',
+      ...explanations,
+      if (question.code?.trim().isNotEmpty == true)
+        'Đoạn code của câu hỏi:\n${question.code}',
+      'Hãy giải thích khái niệm được kiểm tra, lý do đáp án đúng và vì sao '
+          'các lựa chọn còn lại chưa phù hợp. Không tự suy đoán nếu dữ liệu '
+          'câu hỏi không đủ.',
+    ].join('\n\n');
+    final initialQuestion = switch (lang) {
+      AppLang.vi =>
+        'Hãy giải thích câu hỏi này từng bước, vì sao đáp án đúng là '
+            '${question.answer}, và vì sao các lựa chọn khác sai.',
+      AppLang.en =>
+        'Explain this question step by step, why ${question.answer} is correct, '
+            'and why the other choices are incorrect.',
+      AppLang.both =>
+        'Hãy giải thích từng bước bằng tiếng Việt và tiếng Anh, vì sao đáp án '
+            '${question.answer} đúng và các lựa chọn khác chưa phù hợp.',
+    };
+
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => TutorScreen(
+          studyContext: studyContext,
+          initialQuestion: initialQuestion,
+          autoSendInitialQuestion: true,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = AppStringsScope.of(context);
@@ -211,7 +293,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
     bool isBilingual,
     int total,
     int currentIdx,
-    dynamic currentQ,
+    Question? currentQ,
   ) {
     // Trạng thái 1: Đang nạp câu hỏi
     if (_provider.isLoading) {
@@ -373,6 +455,14 @@ class _PracticeScreenState extends State<PracticeScreen> {
                   }
                 }
               : null,
+        ),
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            onPressed: () => _askTutor(context, currentQ, selectedChoice, lang),
+            icon: const Icon(Icons.auto_awesome_outlined),
+            label: Text(s.t(AppStrings.keyAskAiExplanation)),
+          ),
         ),
         const SizedBox(height: 24),
       ],

@@ -76,6 +76,7 @@ class QuizService {
       correct: correct,
       questionNumbers: quiz.map((q) => q.number).toList(),
       wrongNumbers: wrong,
+      selectedAnswers: Map.unmodifiable(answers),
     );
   }
 }

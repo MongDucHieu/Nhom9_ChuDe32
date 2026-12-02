@@ -1,4 +1,6 @@
 import 'package:bilingual_quiz_app/core/result.dart';
+import 'package:bilingual_quiz_app/core/vietnam_datetime.dart';
+import 'package:bilingual_quiz_app/data/datasources/supabase_config.dart';
 import 'package:bilingual_quiz_app/data/datasources/question_local_datasource.dart';
 import 'package:bilingual_quiz_app/data/models/learning_records.dart';
 import 'package:bilingual_quiz_app/data/models/question.dart';
@@ -7,8 +9,11 @@ import 'package:bilingual_quiz_app/data/repositories/account_repository.dart';
 import 'package:bilingual_quiz_app/data/repositories/learning_repository.dart';
 import 'package:bilingual_quiz_app/logic/repositories/question_repository.dart';
 import 'package:bilingual_quiz_app/data/repositories/question_repository_impl.dart';
+import 'package:bilingual_quiz_app/data/repositories/teacher_question_bank_repository.dart';
+import 'package:bilingual_quiz_app/data/repositories/live_exam_monitoring_repository.dart';
 import 'package:bilingual_quiz_app/ui/screens/tutor_screen.dart';
 import 'package:bilingual_quiz_app/ui/screens/teacher_exam_stats_screen.dart';
+import 'package:bilingual_quiz_app/ui/screens/teacher_question_bank_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
@@ -170,7 +175,22 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
       _showError(error.message);
       return;
     }
-    final questions = (questionsResult as Ok<List<Question>>).value;
+    var questions = (questionsResult as Ok<List<Question>>).value;
+    if (SupabaseConfig.isConfigured) {
+      final owned = await SupabaseTeacherQuestionBankRepository(
+        SupabaseConfig.client,
+      ).getOwnedQuestions();
+      if (!mounted) return;
+      if (owned case Err<List<Question>>(:final error)) {
+        _showError(error.message);
+        return;
+      }
+      questions = {
+        for (final question in questions) question.codeId: question,
+        for (final question in (owned as Ok<List<Question>>).value)
+          question.codeId: question,
+      }.values.toList();
+    }
     final created = await _learning.createExamRoom(
       classId: classroom.id,
       title: config.title,
@@ -266,6 +286,20 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
       appBar: AppBar(
         title: const Text('Trang giáo viên'),
         actions: [
+          if (SupabaseConfig.isConfigured)
+            IconButton(
+              tooltip: 'Ngân hàng câu hỏi',
+              icon: const Icon(Icons.library_books_outlined),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => TeacherQuestionBankScreen(
+                    repository: SupabaseTeacherQuestionBankRepository(
+                      SupabaseConfig.client,
+                    ),
+                  ),
+                ),
+              ),
+            ),
           IconButton(
             tooltip: 'Gia sư AI',
             icon: const Icon(Icons.smart_toy_outlined),
@@ -352,6 +386,11 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
                               builder: (_) => TeacherExamStatsScreen(
                                 room: room,
                                 repository: _learning,
+                                liveMonitoring: SupabaseConfig.isConfigured
+                                    ? SupabaseLiveExamMonitoringRepository(
+                                        SupabaseConfig.client,
+                                      )
+                                    : null,
                               ),
                             ),
                           ),
@@ -534,7 +573,7 @@ class _RoomDraftDialogState extends State<_RoomDraftDialog> {
             ListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text('Bắt đầu'),
-              subtitle: Text(_start.toLocal().toString()),
+              subtitle: Text(VietnamDateTime.formatDateTime(_start)),
               onTap: () async {
                 final value = await _pick(_start);
                 if (value != null) setState(() => _start = value);
@@ -543,7 +582,7 @@ class _RoomDraftDialogState extends State<_RoomDraftDialog> {
             ListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text('Kết thúc'),
-              subtitle: Text(_end.toLocal().toString()),
+              subtitle: Text(VietnamDateTime.formatDateTime(_end)),
               onTap: () async {
                 final value = await _pick(_end);
                 if (value != null) setState(() => _end = value);

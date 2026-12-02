@@ -7,22 +7,45 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class TutorScreen extends StatelessWidget {
-  const TutorScreen({super.key, this.activeExam = false});
+  const TutorScreen({
+    super.key,
+    this.activeExam = false,
+    this.studyContext,
+    this.initialQuestion,
+    this.autoSendInitialQuestion = false,
+  });
 
   final bool activeExam;
+  final String? studyContext;
+  final String? initialQuestion;
+  final bool autoSendInitialQuestion;
 
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
       create: (_) => TutorProvider(),
-      child: _TutorView(activeExam: activeExam),
+      child: _TutorView(
+        activeExam: activeExam,
+        studyContext: studyContext,
+        initialQuestion: initialQuestion,
+        autoSendInitialQuestion: autoSendInitialQuestion,
+      ),
     );
   }
 }
 
 class _TutorView extends StatefulWidget {
-  const _TutorView({required this.activeExam});
+  const _TutorView({
+    required this.activeExam,
+    this.studyContext,
+    this.initialQuestion,
+    required this.autoSendInitialQuestion,
+  });
+
   final bool activeExam;
+  final String? studyContext;
+  final String? initialQuestion;
+  final bool autoSendInitialQuestion;
 
   @override
   State<_TutorView> createState() => _TutorViewState();
@@ -31,6 +54,19 @@ class _TutorView extends StatefulWidget {
 class _TutorViewState extends State<_TutorView> {
   final _controller = TextEditingController();
   Uint8List? _previewBytes;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.text = widget.initialQuestion ?? '';
+    if (widget.autoSendInitialQuestion &&
+        !widget.activeExam &&
+        _controller.text.trim().isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _send();
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -79,9 +115,14 @@ class _TutorViewState extends State<_TutorView> {
         bytes: _previewBytes!,
         question: text,
         allowDirectAnswer: !widget.activeExam,
+        studyContext: widget.studyContext,
       );
     } else {
-      provider.sendText(question: text, allowDirectAnswer: !widget.activeExam);
+      provider.sendText(
+        question: text,
+        allowDirectAnswer: !widget.activeExam,
+        studyContext: widget.studyContext,
+      );
     }
     _controller.clear();
     setState(() => _previewBytes = null);

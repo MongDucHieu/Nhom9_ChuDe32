@@ -1,3 +1,4 @@
+import 'package:bilingual_quiz_app/core/vietnam_datetime.dart';
 import 'package:bilingual_quiz_app/data/datasources/local_store.dart';
 import 'package:bilingual_quiz_app/core/result.dart';
 import 'package:bilingual_quiz_app/data/models/exam_room.dart';
@@ -137,7 +138,10 @@ class _ExamRoomStatsScreenState extends State<ExamRoomStatsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text('Thời gian nộp: ${result.dateIso}'),
+                        Text(
+                          'Thời gian nộp: '
+                          '${VietnamDateTime.formatIso(result.dateIso)}',
+                        ),
                         Text('Thời lượng: ${result.durationSeconds}s'),
                         const SizedBox(height: 12),
                         const Text(
@@ -148,7 +152,10 @@ class _ExamRoomStatsScreenState extends State<ExamRoomStatsScreen> {
                           const Text('Không ghi nhận sự kiện.')
                         else
                           for (final event in result.exitEvents)
-                            Text('• ${event.type} — ${event.occurredAtIso}'),
+                            Text(
+                              '• ${event.type} — '
+                              '${VietnamDateTime.formatIso(event.occurredAtIso)}',
+                            ),
                       ],
                     ),
                   ),

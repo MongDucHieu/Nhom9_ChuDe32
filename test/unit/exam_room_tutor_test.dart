@@ -53,12 +53,14 @@ void main() {
       roomId: 'r1',
       studentId: 's1',
       exitEvents: [event],
+      selectedAnswers: {2: 'C'},
     );
 
     final restored = QuizResult.fromJson(result.toJson());
     expect(restored.roomId, 'r1');
     expect(restored.exitEvents, hasLength(1));
     expect(restored.exitEvents.first.type, 'lost_focus');
+    expect(restored.selectedAnswers[2], 'C');
   });
 
   test(
