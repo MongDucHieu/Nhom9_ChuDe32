@@ -23,6 +23,7 @@ import 'package:bilingual_quiz_app/ui/widgets/question_card.dart';
 import 'package:bilingual_quiz_app/ui/widgets/state_views.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:bilingual_quiz_app/ui/theme/tokens.dart';
 
 /// Màn hình Thi thử có đếm ngược thời gian.
 class ExamScreen extends StatefulWidget {
@@ -275,7 +276,7 @@ class _ExamScreenState extends State<ExamScreen>
                     const Icon(
                       Icons.lock_outline,
                       size: 48,
-                      color: Color(0xFFB91C1C),
+                      color: AppColors.danger,
                     ),
                     const SizedBox(height: 12),
                     const Text(
@@ -351,9 +352,9 @@ class _ExamScreenState extends State<ExamScreen>
   }
 }
 
-// ════════════════════════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 //  Màn hình CẤU HÌNH ca thi
-// ════════════════════════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 
 class _ExamConfigView extends StatelessWidget {
   const _ExamConfigView({
@@ -389,7 +390,7 @@ class _ExamConfigView extends StatelessWidget {
       ),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
+          constraints: const BoxConstraints(maxWidth: AppStyles.maxContentWidth),
           child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
             children: [
@@ -397,21 +398,21 @@ class _ExamConfigView extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
+                  border: Border.all(color: AppColors.hairline),
                 ),
                 child: Row(
                   children: [
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFEF3C7),
-                        borderRadius: BorderRadius.circular(12),
+                        color: AppColors.warningSoft,
+                        borderRadius: BorderRadius.circular(AppRadius.md),
                       ),
                       child: const Icon(
                         Icons.timer_outlined,
-                        color: Color(0xFFD97706),
+                        color: AppColors.warning,
                         size: 26,
                       ),
                     ),
@@ -425,7 +426,7 @@ class _ExamConfigView extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF0F172A),
+                              color: AppColors.ink,
                             ),
                           ),
                           SizedBox(height: 3),
@@ -433,7 +434,7 @@ class _ExamConfigView extends StatelessWidget {
                             'Làm bài trong thời gian quy định, tự động nộp khi hết giờ',
                             style: TextStyle(
                               fontSize: 13,
-                              color: Color(0xFF64748B),
+                              color: AppColors.inkMuted,
                             ),
                           ),
                         ],
@@ -450,7 +451,7 @@ class _ExamConfigView extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF334155),
+                  color: AppColors.inkSecondary,
                 ),
               ),
               const SizedBox(height: 8),
@@ -467,17 +468,17 @@ class _ExamConfigView extends StatelessWidget {
                             ? FontWeight.w700
                             : FontWeight.w500,
                         color: isSelected
-                            ? const Color(0xFF92400E)
-                            : const Color(0xFF334155),
+                            ? AppColors.warning
+                            : AppColors.inkSecondary,
                       ),
                     ),
                     selected: isSelected,
-                    selectedColor: const Color(0xFFFEF3C7),
-                    backgroundColor: Colors.white,
+                    selectedColor: AppColors.warningSoft,
+                    backgroundColor: AppColors.surface,
                     side: BorderSide(
                       color: isSelected
-                          ? const Color(0xFFF59E0B)
-                          : const Color(0xFFCBD5E1),
+                          ? AppColors.understand
+                          : AppColors.hairlineStrong,
                       width: isSelected ? 1.5 : 1,
                     ),
                     onSelected: (_) => onCountChanged(n),
@@ -492,7 +493,7 @@ class _ExamConfigView extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF334155),
+                  color: AppColors.inkSecondary,
                 ),
               ),
               const SizedBox(height: 8),
@@ -509,17 +510,17 @@ class _ExamConfigView extends StatelessWidget {
                             ? FontWeight.w700
                             : FontWeight.w500,
                         color: isSelected
-                            ? const Color(0xFF92400E)
-                            : const Color(0xFF334155),
+                            ? AppColors.warning
+                            : AppColors.inkSecondary,
                       ),
                     ),
                     selected: isSelected,
-                    selectedColor: const Color(0xFFFEF3C7),
-                    backgroundColor: Colors.white,
+                    selectedColor: AppColors.warningSoft,
+                    backgroundColor: AppColors.surface,
                     side: BorderSide(
                       color: isSelected
-                          ? const Color(0xFFF59E0B)
-                          : const Color(0xFFCBD5E1),
+                          ? AppColors.understand
+                          : AppColors.hairlineStrong,
                       width: isSelected ? 1.5 : 1,
                     ),
                     onSelected: (_) => onMinutesChanged(m),
@@ -534,7 +535,7 @@ class _ExamConfigView extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF334155),
+                  color: AppColors.inkSecondary,
                 ),
               ),
               const SizedBox(height: 8),
@@ -550,17 +551,17 @@ class _ExamConfigView extends StatelessWidget {
                             ? FontWeight.w700
                             : FontWeight.w500,
                         color: selectedBlock == null
-                            ? const Color(0xFF1D4ED8)
-                            : const Color(0xFF334155),
+                            ? AppColors.accent
+                            : AppColors.inkSecondary,
                       ),
                     ),
                     selected: selectedBlock == null,
-                    selectedColor: const Color(0xFFDBEAFE),
-                    backgroundColor: Colors.white,
+                    selectedColor: AppColors.accentSoft,
+                    backgroundColor: AppColors.surface,
                     side: BorderSide(
                       color: selectedBlock == null
-                          ? const Color(0xFF2563EB)
-                          : const Color(0xFFCBD5E1),
+                          ? AppColors.accent
+                          : AppColors.hairlineStrong,
                       width: selectedBlock == null ? 1.5 : 1,
                     ),
                     onSelected: (_) => onBlockChanged(null),
@@ -575,17 +576,17 @@ class _ExamConfigView extends StatelessWidget {
                               ? FontWeight.w700
                               : FontWeight.w500,
                           color: isSelected
-                              ? const Color(0xFF1D4ED8)
-                              : const Color(0xFF334155),
+                              ? AppColors.accent
+                              : AppColors.inkSecondary,
                         ),
                       ),
                       selected: isSelected,
-                      selectedColor: const Color(0xFFDBEAFE),
-                      backgroundColor: Colors.white,
+                      selectedColor: AppColors.accentSoft,
+                      backgroundColor: AppColors.surface,
                       side: BorderSide(
                         color: isSelected
-                            ? const Color(0xFF2563EB)
-                            : const Color(0xFFCBD5E1),
+                            ? AppColors.accent
+                            : AppColors.hairlineStrong,
                         width: isSelected ? 1.5 : 1,
                       ),
                       onSelected: (_) => onBlockChanged(b),
@@ -600,10 +601,10 @@ class _ExamConfigView extends StatelessWidget {
                 height: 52,
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFD97706),
+                    backgroundColor: AppColors.warning,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(AppRadius.lg),
                     ),
                   ),
                   onPressed: onStart,
@@ -626,9 +627,9 @@ class _ExamConfigView extends StatelessWidget {
   }
 }
 
-// ════════════════════════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 //  Màn hình LÀM BÀI
-// ════════════════════════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 
 class _ExamQuizView extends StatefulWidget {
   const _ExamQuizView({required this.provider, required this.onSubmit});
@@ -664,13 +665,13 @@ class _ExamQuizViewState extends State<_ExamQuizView> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
                 color: isWarning
-                    ? const Color(0xFFFEF2F2)
-                    : const Color(0xFFF1F5F9),
-                borderRadius: BorderRadius.circular(20),
+                    ? AppColors.dangerSoft
+                    : AppColors.surfaceMuted,
+                borderRadius: BorderRadius.circular(AppRadius.lg),
                 border: Border.all(
                   color: isWarning
-                      ? const Color(0xFFEF4444)
-                      : const Color(0xFFCBD5E1),
+                      ? AppColors.danger
+                      : AppColors.hairlineStrong,
                   width: 1.2,
                 ),
               ),
@@ -682,8 +683,8 @@ class _ExamQuizViewState extends State<_ExamQuizView> {
                         ? Icons.warning_amber_rounded
                         : Icons.timer_outlined,
                     color: isWarning
-                        ? const Color(0xFFDC2626)
-                        : const Color(0xFF475569),
+                        ? AppColors.danger
+                        : AppColors.inkSecondary,
                     size: 18,
                   ),
                   const SizedBox(width: 6),
@@ -693,8 +694,8 @@ class _ExamQuizViewState extends State<_ExamQuizView> {
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                       color: isWarning
-                          ? const Color(0xFFDC2626)
-                          : const Color(0xFF0F172A),
+                          ? AppColors.danger
+                          : AppColors.ink,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                     child: Text(_p.formattedRemainingTime),
@@ -727,7 +728,7 @@ class _ExamQuizViewState extends State<_ExamQuizView> {
           // Nút nộp bài (Giữ nguyên TextButton để tương thích widget test)
           TextButton(
             style: TextButton.styleFrom(
-              foregroundColor: const Color(0xFFDC2626),
+              foregroundColor: AppColors.danger,
             ),
             onPressed: widget.onSubmit,
             child: Text(
@@ -747,19 +748,19 @@ class _ExamQuizViewState extends State<_ExamQuizView> {
                   ? 0
                   : (_p.currentIndex + 1) / _p.totalQuestions,
               minHeight: 6,
-              backgroundColor: const Color(0xFFE2E8F0),
+              backgroundColor: AppColors.hairline,
               valueColor: const AlwaysStoppedAnimation<Color>(
-                Color(0xFF2563EB),
+                AppColors.accent,
               ),
             ),
           ),
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
-            color: const Color(0xFFF8FAFC),
+            color: AppColors.surfaceMuted,
             child: const Text(
               'Ứng dụng ghi nhận sự kiện mất focus hoặc rời màn hình khi nền tảng thông báo; không phát hiện mọi hình thức gian lận.',
-              style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+              style: TextStyle(fontSize: 11, color: AppColors.inkMuted),
             ),
           ),
           Padding(
@@ -772,7 +773,7 @@ class _ExamQuizViewState extends State<_ExamQuizView> {
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF475569),
+                    color: AppColors.inkSecondary,
                   ),
                 ),
                 Container(
@@ -781,15 +782,15 @@ class _ExamQuizViewState extends State<_ExamQuizView> {
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEFF6FF),
-                    borderRadius: BorderRadius.circular(10),
+                    color: AppColors.accentSoft,
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                   child: Text(
                     'Đã làm: ${_p.userAnswers.length}/${_p.totalQuestions}',
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF1D4ED8),
+                      color: AppColors.accent,
                     ),
                   ),
                 ),
@@ -809,7 +810,7 @@ class _ExamQuizViewState extends State<_ExamQuizView> {
                   )
                 : Center(
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 680),
+                      constraints: const BoxConstraints(maxWidth: AppStyles.maxReadingWidth),
                       child: q == null
                           ? const SizedBox.shrink()
                           : SingleChildScrollView(
@@ -847,8 +848,8 @@ class _ExamQuizViewState extends State<_ExamQuizView> {
                   vertical: 10,
                 ),
                 decoration: const BoxDecoration(
-                  color: Colors.white,
-                  border: Border(top: BorderSide(color: Color(0xFFE2E8F0))),
+                  color: AppColors.surface,
+                  border: Border(top: BorderSide(color: AppColors.hairline)),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -858,7 +859,7 @@ class _ExamQuizViewState extends State<_ExamQuizView> {
                       child: OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(AppRadius.md),
                           ),
                         ),
                         onPressed: _p.currentIndex > 0
@@ -873,7 +874,7 @@ class _ExamQuizViewState extends State<_ExamQuizView> {
                       child: ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(AppRadius.md),
                           ),
                         ),
                         onPressed: _p.currentIndex < _p.totalQuestions - 1
@@ -893,9 +894,9 @@ class _ExamQuizViewState extends State<_ExamQuizView> {
   }
 }
 
-// ════════════════════════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 //  Lưới xem tổng quan câu hỏi
-// ════════════════════════════════════════════════════════════════════════════
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 
 class _ReviewGrid extends StatelessWidget {
   const _ReviewGrid({required this.provider, required this.onTap});
@@ -924,17 +925,17 @@ class _ReviewGrid extends StatelessWidget {
         Border? border;
 
         if (isCurrent) {
-          bg = const Color(0xFF2563EB);
+          bg = AppColors.accent;
           fg = Colors.white;
-          border = Border.all(color: const Color(0xFF1D4ED8), width: 2);
+          border = Border.all(color: AppColors.accent, width: 2);
         } else if (answered) {
-          bg = const Color(0xFFEFF6FF);
-          fg = const Color(0xFF1D4ED8);
-          border = Border.all(color: const Color(0xFF93C5FD), width: 1.2);
+          bg = AppColors.accentSoft;
+          fg = AppColors.accent;
+          border = Border.all(color: AppColors.accentBorder, width: 1.2);
         } else {
-          bg = const Color(0xFFF8FAFC);
-          fg = const Color(0xFF64748B);
-          border = Border.all(color: const Color(0xFFE2E8F0), width: 1);
+          bg = AppColors.surfaceMuted;
+          fg = AppColors.inkMuted;
+          border = Border.all(color: AppColors.hairline, width: 1);
         }
 
         return Semantics(
@@ -943,12 +944,12 @@ class _ReviewGrid extends StatelessWidget {
           child: Material(
             color: bg,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               side: border.top,
             ),
             child: InkWell(
               onTap: () => onTap(i),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               child: Center(
                 child: Text(
                   '${i + 1}',

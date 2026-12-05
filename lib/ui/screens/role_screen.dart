@@ -1,6 +1,7 @@
 import 'package:bilingual_quiz_app/data/datasources/local_store.dart';
 import 'package:bilingual_quiz_app/core/result.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:bilingual_quiz_app/ui/theme/tokens.dart';
 
 class RoleScreen extends StatefulWidget {
   const RoleScreen({super.key});
@@ -45,7 +46,7 @@ class _RoleScreenState extends State<RoleScreen> {
               children: [
                 const Text(
                   'Chọn vai trò để điều hướng đúng chức năng.',
-                  style: TextStyle(color: Color(0xFF64748B)),
+                  style: TextStyle(color: AppColors.inkMuted),
                 ),
                 const SizedBox(height: 12),
                 RadioGroup<String>(

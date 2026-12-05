@@ -6,6 +6,7 @@ import 'package:bilingual_quiz_app/logic/providers/language_provider.dart';
 import 'package:bilingual_quiz_app/ui/screens/practice_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:bilingual_quiz_app/ui/theme/tokens.dart';
 
 /// Cấu trúc thông tin của một khối kiến thức trong 20 khối.
 class PracticeBlockItem {
@@ -178,7 +179,7 @@ class _PracticeSetupScreenState extends State<PracticeSetupScreen> {
       ),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 680),
+          constraints: const BoxConstraints(maxWidth: AppStyles.maxReadingWidth),
           child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
             children: [
@@ -186,21 +187,21 @@ class _PracticeSetupScreenState extends State<PracticeSetupScreen> {
               Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
+                  border: Border.all(color: AppColors.hairline),
                 ),
                 child: Row(
                   children: [
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFEFF6FF),
-                        borderRadius: BorderRadius.circular(12),
+                        color: AppColors.accentSoft,
+                        borderRadius: BorderRadius.circular(AppRadius.md),
                       ),
                       child: const Icon(
                         Icons.tune_rounded,
-                        color: Color(0xFF2563EB),
+                        color: AppColors.accent,
                         size: 26,
                       ),
                     ),
@@ -216,7 +217,7 @@ class _PracticeSetupScreenState extends State<PracticeSetupScreen> {
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF0F172A),
+                              color: AppColors.ink,
                             ),
                           ),
                           const SizedBox(height: 3),
@@ -226,7 +227,7 @@ class _PracticeSetupScreenState extends State<PracticeSetupScreen> {
                                 : 'Chọn khối chủ đề trong 20 khối và số câu mong muốn',
                             style: const TextStyle(
                               fontSize: 13,
-                              color: Color(0xFF64748B),
+                              color: AppColors.inkMuted,
                             ),
                           ),
                         ],
@@ -243,7 +244,7 @@ class _PracticeSetupScreenState extends State<PracticeSetupScreen> {
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF334155),
+                  color: AppColors.inkSecondary,
                 ),
               ),
               const SizedBox(height: 10),
@@ -264,17 +265,17 @@ class _PracticeSetupScreenState extends State<PracticeSetupScreen> {
                             ? FontWeight.w700
                             : FontWeight.w500,
                         color: isSelected
-                            ? const Color(0xFF1D4ED8)
-                            : const Color(0xFF334155),
+                            ? AppColors.accent
+                            : AppColors.inkSecondary,
                       ),
                     ),
                     selected: isSelected,
-                    selectedColor: const Color(0xFFDBEAFE),
-                    backgroundColor: Colors.white,
+                    selectedColor: AppColors.accentSoft,
+                    backgroundColor: AppColors.surface,
                     side: BorderSide(
                       color: isSelected
-                          ? const Color(0xFF3B82F6)
-                          : const Color(0xFFCBD5E1),
+                          ? AppColors.accent
+                          : AppColors.hairlineStrong,
                       width: isSelected ? 1.5 : 1,
                     ),
                     onSelected: (selected) {
@@ -298,7 +299,7 @@ class _PracticeSetupScreenState extends State<PracticeSetupScreen> {
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF334155),
+                      color: AppColors.inkSecondary,
                     ),
                   ),
                   if (_selectedBlock != null)
@@ -319,19 +320,19 @@ class _PracticeSetupScreenState extends State<PracticeSetupScreen> {
               // Mục chọn: Tất cả khối
               Material(
                 color: _selectedBlock == null
-                    ? const Color(0xFFEFF6FF)
-                    : Colors.white,
+                    ? AppColors.accentSoft
+                    : AppColors.surface,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
                   side: BorderSide(
                     color: _selectedBlock == null
-                        ? const Color(0xFF2563EB)
-                        : const Color(0xFFE2E8F0),
+                        ? AppColors.accent
+                        : AppColors.hairline,
                     width: _selectedBlock == null ? 2 : 1,
                   ),
                 ),
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
                   onTap: () => setState(() => _selectedBlock = null),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
@@ -343,11 +344,11 @@ class _PracticeSetupScreenState extends State<PracticeSetupScreen> {
                         CircleAvatar(
                           radius: 20,
                           backgroundColor: _selectedBlock == null
-                              ? const Color(0xFF2563EB)
-                              : const Color(0xFFF1F5F9),
+                              ? AppColors.accent
+                              : AppColors.surfaceMuted,
                           foregroundColor: _selectedBlock == null
                               ? Colors.white
-                              : const Color(0xFF475569),
+                              : AppColors.inkSecondary,
                           child: const Icon(
                             Icons.all_inclusive_rounded,
                             size: 20,
@@ -367,7 +368,7 @@ class _PracticeSetupScreenState extends State<PracticeSetupScreen> {
                                       ? FontWeight.w700
                                       : FontWeight.w600,
                                   fontSize: 15,
-                                  color: const Color(0xFF0F172A),
+                                  color: AppColors.ink,
                                 ),
                               ),
                               const SizedBox(height: 2),
@@ -377,7 +378,7 @@ class _PracticeSetupScreenState extends State<PracticeSetupScreen> {
                                     : 'Câu hỏi ngẫu nhiên trong toàn bộ ngân hàng đề',
                                 style: const TextStyle(
                                   fontSize: 12.5,
-                                  color: Color(0xFF64748B),
+                                  color: AppColors.inkMuted,
                                 ),
                               ),
                             ],
@@ -386,7 +387,7 @@ class _PracticeSetupScreenState extends State<PracticeSetupScreen> {
                         if (_selectedBlock == null)
                           const Icon(
                             Icons.check_circle_rounded,
-                            color: Color(0xFF2563EB),
+                            color: AppColors.accent,
                             size: 22,
                           ),
                       ],
@@ -402,19 +403,19 @@ class _PracticeSetupScreenState extends State<PracticeSetupScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Material(
                     color: _selectedBlock == block.number
-                        ? const Color(0xFFEFF6FF)
-                        : Colors.white,
+                        ? AppColors.accentSoft
+                        : AppColors.surface,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(AppRadius.lg),
                       side: BorderSide(
                         color: _selectedBlock == block.number
-                            ? const Color(0xFF2563EB)
-                            : const Color(0xFFE2E8F0),
+                            ? AppColors.accent
+                            : AppColors.hairline,
                         width: _selectedBlock == block.number ? 2 : 1,
                       ),
                     ),
                     child: InkWell(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(AppRadius.lg),
                       onTap: () =>
                           setState(() => _selectedBlock = block.number),
                       child: Padding(
@@ -427,11 +428,11 @@ class _PracticeSetupScreenState extends State<PracticeSetupScreen> {
                             CircleAvatar(
                               radius: 18,
                               backgroundColor: _selectedBlock == block.number
-                                  ? const Color(0xFF2563EB)
-                                  : const Color(0xFFF1F5F9),
+                                  ? AppColors.accent
+                                  : AppColors.surfaceMuted,
                               foregroundColor: _selectedBlock == block.number
                                   ? Colors.white
-                                  : const Color(0xFF475569),
+                                  : AppColors.inkSecondary,
                               child: Text(
                                 'K${block.number.toString().padLeft(2, '0')}',
                                 style: const TextStyle(
@@ -452,7 +453,7 @@ class _PracticeSetupScreenState extends State<PracticeSetupScreen> {
                                           ? FontWeight.w700
                                           : FontWeight.w600,
                                       fontSize: 14.5,
-                                      color: const Color(0xFF0F172A),
+                                      color: AppColors.ink,
                                     ),
                                   ),
                                   const SizedBox(height: 2),
@@ -460,7 +461,7 @@ class _PracticeSetupScreenState extends State<PracticeSetupScreen> {
                                     '${block.count} câu hỏi',
                                     style: const TextStyle(
                                       fontSize: 12,
-                                      color: Color(0xFF64748B),
+                                      color: AppColors.inkMuted,
                                     ),
                                   ),
                                 ],
@@ -469,7 +470,7 @@ class _PracticeSetupScreenState extends State<PracticeSetupScreen> {
                             if (_selectedBlock == block.number)
                               const Icon(
                                 Icons.check_circle_rounded,
-                                color: Color(0xFF2563EB),
+                                color: AppColors.accent,
                                 size: 22,
                               ),
                           ],

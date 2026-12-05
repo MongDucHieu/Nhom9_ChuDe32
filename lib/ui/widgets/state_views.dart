@@ -2,6 +2,7 @@
 library;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:bilingual_quiz_app/ui/theme/tokens.dart';
 
 /// Màn hình chờ khi đang tải JSON — dùng ở mọi Screen.
 class LoadingView extends StatelessWidget {
@@ -21,7 +22,7 @@ class LoadingView extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFFEFF6FF),
+                color: AppColors.accentSoft,
                 shape: BoxShape.circle,
               ),
               child: const SizedBox(
@@ -29,7 +30,7 @@ class LoadingView extends StatelessWidget {
                 height: 32,
                 child: CircularProgressIndicator(
                   strokeWidth: 3,
-                  valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF2563EB)),
+                  valueColor: AlwaysStoppedAnimation<Color>(AppColors.accent),
                 ),
               ),
             ),
@@ -40,7 +41,7 @@ class LoadingView extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w500,
-                color: Color(0xFF64748B),
+                color: AppColors.inkMuted,
               ),
             ),
           ],
@@ -79,13 +80,13 @@ class ErrorView extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: const BoxDecoration(
-                color: Color(0xFFFEF2F2),
+                color: AppColors.dangerSoft,
                 shape: BoxShape.circle,
               ),
               child: const Icon(
                 Icons.error_outline,
                 size: 48,
-                color: Color(0xFFEF4444),
+                color: AppColors.danger,
               ),
             ),
             const SizedBox(height: 16),
@@ -95,7 +96,7 @@ class ErrorView extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 15,
                 height: 1.4,
-                color: Color(0xFF334155),
+                color: AppColors.inkSecondary,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -104,10 +105,10 @@ class ErrorView extends StatelessWidget {
               height: 48,
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFEF4444),
+                  backgroundColor: AppColors.danger,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                 ),
                 onPressed: onRetry,
@@ -151,13 +152,13 @@ class EmptyView extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: const BoxDecoration(
-                color: Color(0xFFF1F5F9),
+                color: AppColors.surfaceMuted,
                 shape: BoxShape.circle,
               ),
               child: const Icon(
                 Icons.inbox_outlined,
                 size: 48,
-                color: Color(0xFF64748B),
+                color: AppColors.inkMuted,
               ),
             ),
             const SizedBox(height: 16),
@@ -167,7 +168,7 @@ class EmptyView extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 15,
                 height: 1.4,
-                color: Color(0xFF64748B),
+                color: AppColors.inkMuted,
                 fontWeight: FontWeight.w500,
               ),
             ),

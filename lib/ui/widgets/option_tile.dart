@@ -2,9 +2,10 @@
 library;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:bilingual_quiz_app/ui/theme/tokens.dart';
 
 /// Tile đáp án trắc nghiệm: chiều cao tối thiểu 48dp, có semantics, tô màu đúng/sai, hỗ trợ song ngữ.
-class OptionTile extends StatelessWidget {
+class OptionTile extends StatefulWidget {
   const OptionTile({
     super.key,
     required this.label,
@@ -42,7 +43,50 @@ class OptionTile extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
+  State<OptionTile> createState() => _OptionTileState();
+}
+
+class _OptionTileState extends State<OptionTile> {
+  final FocusNode _focusNode = FocusNode();
+  bool _focused = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _focusNode.addListener(_handleFocusNodeChange);
+  }
+
+  @override
+  void dispose() {
+    _focusNode
+      ..removeListener(_handleFocusNodeChange)
+      ..dispose();
+    super.dispose();
+  }
+
+  void _handleFocusNodeChange() {
+    if (_focused != _focusNode.hasFocus) {
+      setState(() => _focused = _focusNode.hasFocus);
+    }
+  }
+
+  void _handleFocusChange(bool value) {
+    if (_focused != value) {
+      setState(() => _focused = value);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final label = widget.label;
+    final text = widget.text;
+    final textEn = widget.textEn;
+    final isBilingual = widget.isBilingual;
+    final selected = widget.selected;
+    final isCorrect = widget.isCorrect;
+    final isAnswered = widget.isAnswered;
+    final onTap = widget.onTap;
+
     // 1. Xác định màu sắc viền và nền theo trạng thái
     Color borderColor;
     Color backgroundColor;
@@ -54,57 +98,57 @@ class OptionTile extends StatelessWidget {
     if (isAnswered) {
       if (isCorrect) {
         // Đáp án đúng -> Tô xanh lá cây
-        borderColor = const Color(0xFF16A34A);
-        backgroundColor = const Color(0xFFF0FDF4);
-        avatarBgColor = const Color(0xFF16A34A);
+        borderColor = AppColors.success;
+        backgroundColor = AppColors.successSoft;
+        avatarBgColor = AppColors.success;
         avatarTextColor = Colors.white;
-        textColor = const Color(0xFF14532D);
+        textColor = AppColors.success;
         trailingIcon = const Icon(
           Icons.check_circle,
-          color: Color(0xFF16A34A),
+          color: AppColors.success,
           size: 24,
         );
       } else if (selected) {
         // Đã chọn nhưng sai -> Tô màu đỏ
-        borderColor = const Color(0xFFDC2626);
-        backgroundColor = const Color(0xFFFEF2F2);
-        avatarBgColor = const Color(0xFFDC2626);
+        borderColor = AppColors.danger;
+        backgroundColor = AppColors.dangerSoft;
+        avatarBgColor = AppColors.danger;
         avatarTextColor = Colors.white;
-        textColor = const Color(0xFF7F1D1D);
+        textColor = AppColors.danger;
         trailingIcon = const Icon(
           Icons.cancel,
-          color: Color(0xFFDC2626),
+          color: AppColors.danger,
           size: 24,
         );
       } else {
         // Các lựa chọn còn lại mờ đi
-        borderColor = const Color(0xFFE2E8F0);
-        backgroundColor = Colors.white.withValues(alpha: 0.6);
-        avatarBgColor = const Color(0xFFF1F5F9);
-        avatarTextColor = const Color(0xFF94A3B8);
-        textColor = const Color(0xFF94A3B8);
+        borderColor = AppColors.hairline;
+        backgroundColor = AppColors.surface.withValues(alpha: 0.6);
+        avatarBgColor = AppColors.surfaceMuted;
+        avatarTextColor = AppColors.inkFaint;
+        textColor = AppColors.inkFaint;
       }
     } else {
       if (selected) {
-        borderColor = const Color(0xFF2563EB);
-        backgroundColor = const Color(0xFFEFF6FF);
-        avatarBgColor = const Color(0xFF2563EB);
+        borderColor = AppColors.accent;
+        backgroundColor = AppColors.accentSoft;
+        avatarBgColor = AppColors.accent;
         avatarTextColor = Colors.white;
-        textColor = const Color(0xFF1E3A8A);
+        textColor = AppColors.accentInk;
         trailingIcon = const Icon(
           Icons.radio_button_checked_rounded,
-          color: Color(0xFF2563EB),
+          color: AppColors.accent,
           size: 22,
         );
       } else {
-        borderColor = const Color(0xFFE2E8F0);
-        backgroundColor = Colors.white;
-        avatarBgColor = const Color(0xFFF8FAFC);
-        avatarTextColor = const Color(0xFF475569);
-        textColor = const Color(0xFF1E293B);
+        borderColor = AppColors.hairline;
+        backgroundColor = AppColors.surface;
+        avatarBgColor = AppColors.surfaceMuted;
+        avatarTextColor = AppColors.inkSecondary;
+        textColor = AppColors.ink;
         trailingIcon = const Icon(
           Icons.radio_button_unchecked_rounded,
-          color: Color(0xFFCBD5E1),
+          color: AppColors.hairlineStrong,
           size: 22,
         );
       }
@@ -115,7 +159,7 @@ class OptionTile extends StatelessWidget {
     final hasEnglish =
         isBilingual &&
         textEn != null &&
-        textEn!.trim().isNotEmpty &&
+        textEn.trim().isNotEmpty &&
         textEn != text;
     if (hasEnglish) {
       semanticBuffer.write(', Tiếng Anh: $textEn');
@@ -136,90 +180,134 @@ class OptionTile extends StatelessWidget {
         child: Material(
           color: backgroundColor,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
             side: BorderSide(
               color: borderColor,
-              width: selected || (isAnswered && (isCorrect || selected))
-                  ? 2
-                  : 1.2,
+              // Độ dày viền cố định để tránh nhảy layout khi đổi trạng thái.
+              width: AppBorder.emphasis,
             ),
           ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
-            borderRadius: BorderRadius.circular(14),
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 52),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  // Huy hiệu A/B/C/D
-                  Container(
-                    width: 34,
-                    height: 34,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: avatarBgColor,
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: isAnswered || selected
-                            ? Colors.transparent
-                            : const Color(0xFFCBD5E1),
-                        width: 1,
-                      ),
-                    ),
-                    child: Text(
-                      label,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: avatarTextColor,
-                      ),
-                    ),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            // Trạng thái hover + focus rõ ràng (WCAG 2.4.7).
+            hoverColor: isAnswered
+                ? Colors.transparent
+                : AppColors.accent.withValues(alpha: 0.05),
+            focusColor: AppColors.accent.withValues(alpha: 0.08),
+            highlightColor: AppColors.accent.withValues(alpha: 0.10),
+            overlayColor: WidgetStateProperty.resolveWith((states) {
+              if (states.contains(WidgetState.disabled)) {
+                return Colors.transparent;
+              }
+              if (states.contains(WidgetState.pressed)) {
+                return AppColors.accent.withValues(alpha: 0.10);
+              }
+              if (states.contains(WidgetState.hovered)) {
+                return AppColors.accent.withValues(alpha: 0.05);
+              }
+              if (states.contains(WidgetState.focused)) {
+                return AppColors.accent.withValues(alpha: 0.08);
+              }
+              return Colors.transparent;
+            }),
+            // Vòng focus nhìn thấy được khi điều hướng bằng bàn phím.
+            focusNode: _focusNode,
+            autofocus: false,
+            child: Focus(
+              onFocusChange: _handleFocusChange,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 120),
+                // Đổi viền khi có focus: độ dày tăng nhưng viền luôn ở bên
+                // trong nên không làm nhảy layout.
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
+                  border: Border.all(
+                    color: _focused
+                        ? AppColors.accent.withValues(alpha: 0.55)
+                        : Colors.transparent,
+                    width: 2,
                   ),
-                  const SizedBox(width: 12),
-
-                  // Nội dung đáp án (hỗ trợ hiển thị song ngữ)
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          text,
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: selected
-                                ? FontWeight.w600
-                                : FontWeight.w400,
-                            color: textColor,
-                            height: 1.35,
+                ),
+                padding: const EdgeInsets.all(1),
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 52),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      // Huy hiệu A/B/C/D
+                      Container(
+                        width: 34,
+                        height: 34,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: avatarBgColor,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: isAnswered || selected
+                                ? Colors.transparent
+                                : AppColors.hairlineStrong,
+                            width: 1,
                           ),
                         ),
-                        if (isBilingual &&
-                            textEn != null &&
-                            textEn!.isNotEmpty) ...[
-                          const SizedBox(height: 3),
-                          Text(
-                            textEn!,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontStyle: FontStyle.italic,
-                              color: textColor.withValues(alpha: 0.8),
-                              height: 1.25,
-                            ),
+                        child: Text(
+                          label,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: avatarTextColor,
                           ),
-                        ],
-                      ],
-                    ),
-                  ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
 
-                  if (trailingIcon != null) ...[
-                    const SizedBox(width: 8),
-                    trailingIcon,
-                  ],
-                ],
+                      // Nội dung đáp án (hỗ trợ hiển thị song ngữ)
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              text,
+                              style: TextStyle(
+                                fontSize: 15,
+                                height: 1.45,
+                                fontWeight: selected
+                                    ? FontWeight.w600
+                                    : FontWeight.w400,
+                                color: textColor,
+                              ),
+                            ),
+                            if (isBilingual &&
+                                textEn != null &&
+                                textEn.isNotEmpty) ...[
+                              const SizedBox(height: 4),
+                              Text(
+                                textEn,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontStyle: FontStyle.italic,
+                                  color: textColor.withValues(alpha: 0.8),
+                                  height: 1.4,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+
+                      if (trailingIcon != null) ...[
+                        const SizedBox(width: 8),
+                        trailingIcon,
+                      ],
+                    ],
+                  ),
+                ),
               ),
             ),
           ),

@@ -48,11 +48,10 @@ class _TeacherQuestionBankScreenState extends State<TeacherQuestionBankScreen> {
   }
 
   Future<void> _importCsv({Question? question}) async {
-    final controller = TextEditingController(
-      text: question == null
-          ? ''
-          : widget.repository.questionsToCsv([question]),
-    );
+    final initialText = question == null
+        ? ''
+        : widget.repository.questionsToCsv([question]);
+    final formKey = GlobalKey<FormState>();
     final csv = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -70,14 +69,17 @@ class _TeacherQuestionBankScreenState extends State<TeacherQuestionBankScreen> {
               ),
               const SizedBox(height: 12),
               Flexible(
-                child: TextField(
-                  controller: controller,
-                  autofocus: true,
-                  minLines: 8,
-                  maxLines: 14,
-                  decoration: const InputDecoration(
-                    border: OutlineInputBorder(),
-                    hintText: 'Dán nội dung CSV vào đây',
+                child: Form(
+                  key: formKey,
+                  child: TextFormField(
+                    initialValue: initialText,
+                    autofocus: true,
+                    minLines: 8,
+                    maxLines: 14,
+                    decoration: const InputDecoration(
+                      border: OutlineInputBorder(),
+                      hintText: 'Dán nội dung CSV vào đây',
+                    ),
                   ),
                 ),
               ),
@@ -95,13 +97,15 @@ class _TeacherQuestionBankScreenState extends State<TeacherQuestionBankScreen> {
             child: const Text('Chèn mẫu'),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, controller.text),
+            onPressed: () {
+              final text = formKey.currentState?.fields.first.value as String?;
+              Navigator.pop(dialogContext, text ?? '');
+            },
             child: const Text('Nhập'),
           ),
         ],
       ),
     );
-    controller.dispose();
     if (csv == null || csv.trim().isEmpty || !mounted) return;
 
     final result = await widget.repository.importCsv(csv);

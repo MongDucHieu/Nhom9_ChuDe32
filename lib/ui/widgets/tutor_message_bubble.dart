@@ -1,5 +1,6 @@
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:bilingual_quiz_app/ui/theme/tokens.dart';
 
 class TutorMessageBubble extends StatelessWidget {
   const TutorMessageBubble({super.key, required this.role, required this.text});
@@ -10,12 +11,12 @@ class TutorMessageBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isUser = role == 'user';
-    final textColor = isUser ? Colors.white : const Color(0xFF0F172A);
+    final textColor = isUser ? Colors.white : AppColors.ink;
     final codeBackground = isUser
-        ? const Color(0x332563EB)
-        : const Color(0xFFE2E8F0);
+        ? AppColors.accent.withValues(alpha: 0.2)
+        : AppColors.hairline;
     final markdownStyle = MarkdownStyleSheet(
-      a: const TextStyle(color: Color(0xFF2563EB)),
+      a: const TextStyle(color: AppColors.accent),
       p: TextStyle(color: textColor, fontSize: 15, height: 1.55),
       code: TextStyle(
         color: textColor,
@@ -54,7 +55,7 @@ class TutorMessageBubble extends StatelessWidget {
       listBullet: TextStyle(color: textColor, fontSize: 15),
       tableHead: TextStyle(color: textColor, fontWeight: FontWeight.w700),
       tableBody: TextStyle(color: textColor, fontSize: 14),
-      tableBorder: TableBorder.all(color: const Color(0xFFE2E8F0)),
+      tableBorder: TableBorder.all(color: AppColors.hairline),
       tableCellsPadding: const EdgeInsets.all(8),
       blockquotePadding: const EdgeInsets.symmetric(
         horizontal: 12,
@@ -62,15 +63,15 @@ class TutorMessageBubble extends StatelessWidget {
       ),
       blockquoteDecoration: BoxDecoration(
         color: codeBackground,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
         border: const Border(
-          left: BorderSide(color: Color(0xFF94A3B8), width: 3),
+          left: BorderSide(color: AppColors.inkFaint, width: 3),
         ),
       ),
       codeblockPadding: const EdgeInsets.all(12),
       codeblockDecoration: BoxDecoration(
         color: codeBackground,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppRadius.md),
       ),
     );
 
@@ -81,13 +82,13 @@ class TutorMessageBubble extends StatelessWidget {
         margin: const EdgeInsets.symmetric(vertical: 6),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: isUser ? const Color(0xFF2563EB) : Colors.white,
-          border: isUser ? null : Border.all(color: const Color(0xFFE2E8F0)),
+          color: isUser ? AppColors.accent : AppColors.surface,
+          border: isUser ? null : Border.all(color: AppColors.hairline),
           borderRadius: BorderRadius.only(
-            topLeft: const Radius.circular(18),
-            topRight: const Radius.circular(18),
-            bottomLeft: Radius.circular(isUser ? 18 : 4),
-            bottomRight: Radius.circular(isUser ? 4 : 18),
+            topLeft: const Radius.circular(AppRadius.lg),
+            topRight: const Radius.circular(AppRadius.lg),
+            bottomLeft: Radius.circular(isUser ? 16 : 4),
+            bottomRight: Radius.circular(isUser ? 4 : 16),
           ),
         ),
         child: isUser

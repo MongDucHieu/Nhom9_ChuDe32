@@ -1,5 +1,6 @@
 import 'package:bilingual_quiz_app/ui/screens/home_screen.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:bilingual_quiz_app/ui/theme/tokens.dart';
 
 class BackendSetupScreen extends StatelessWidget {
   const BackendSetupScreen({super.key});
@@ -18,7 +19,7 @@ class BackendSetupScreen extends StatelessWidget {
                 const Icon(
                   Icons.cloud_off_rounded,
                   size: 48,
-                  color: Color(0xFF64748B),
+                  color: AppColors.inkMuted,
                 ),
                 const SizedBox(height: 16),
                 const Text(

@@ -11,6 +11,7 @@ import 'package:bilingual_quiz_app/ui/screens/practice_setup_screen.dart';
 import 'package:bilingual_quiz_app/ui/widgets/state_views.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:bilingual_quiz_app/ui/theme/tokens.dart';
 
 /// Hiển thị tổng quan, gợi ý ôn và độ chính xác của từng khối.
 class StatsScreen extends StatefulWidget {
@@ -114,7 +115,7 @@ class _StatsScreenState extends State<StatsScreen> {
           style: const TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF0F172A),
+            color: AppColors.ink,
           ),
         ),
         const SizedBox(height: 10),
@@ -137,16 +138,9 @@ class _OverviewCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE2E8F0), width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: AppColors.hairline, width: AppBorder.hairline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -156,22 +150,26 @@ class _OverviewCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEFF6FF),
-                  borderRadius: BorderRadius.circular(10),
+                  color: AppColors.accentSoft,
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: const Icon(
                   Icons.insights_rounded,
-                  color: Color(0xFF2563EB),
+                  color: AppColors.accent,
                   size: 22,
                 ),
               ),
               const SizedBox(width: 10),
-              Text(
-                strings.statsOverview,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF0F172A),
+              Expanded(
+                child: Text(
+                  strings.statsOverview,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.ink,
+                  ),
                 ),
               ),
             ],
@@ -193,7 +191,7 @@ class _OverviewCard extends StatelessWidget {
                       label: strings.averageScore,
                       value: '${summary.avgScore10.toStringAsFixed(1)} / 10',
                       icon: Icons.star_rounded,
-                      valueColor: const Color(0xFF2563EB),
+                      valueColor: AppColors.accent,
                     ),
                     const SizedBox(height: 8),
                     _Metric(
@@ -219,7 +217,7 @@ class _OverviewCard extends StatelessWidget {
                       label: strings.averageScore,
                       value: '${summary.avgScore10.toStringAsFixed(1)} / 10',
                       icon: Icons.star_rounded,
-                      valueColor: const Color(0xFF2563EB),
+                      valueColor: AppColors.accent,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -258,9 +256,9 @@ class _Metric extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        color: AppColors.surfaceMuted,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: AppColors.hairline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -268,7 +266,7 @@ class _Metric extends StatelessWidget {
           Row(
             children: [
               if (icon != null) ...[
-                Icon(icon, size: 16, color: const Color(0xFF64748B)),
+                Icon(icon, size: 16, color: AppColors.inkMuted),
                 const SizedBox(width: 6),
               ],
               Expanded(
@@ -277,7 +275,7 @@ class _Metric extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF64748B),
+                    color: AppColors.inkMuted,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -291,7 +289,7 @@ class _Metric extends StatelessWidget {
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w800,
-              color: valueColor ?? const Color(0xFF0F172A),
+              color: valueColor ?? AppColors.ink,
               letterSpacing: -0.3,
             ),
           ),
@@ -322,9 +320,9 @@ class _SuggestionCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFFBEB),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFFDE68A), width: 1.2),
+        color: AppColors.warningSoft,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: AppColors.warningBorder, width: 1.2),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -332,12 +330,12 @@ class _SuggestionCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: const BoxDecoration(
-              color: Color(0xFFFDE68A),
+              color: AppColors.warningBorder,
               shape: BoxShape.circle,
             ),
             child: const Icon(
               Icons.lightbulb_rounded,
-              color: Color(0xFFB45309),
+              color: AppColors.warning,
               size: 20,
             ),
           ),
@@ -351,7 +349,7 @@ class _SuggestionCard extends StatelessWidget {
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 14.5,
-                    color: Color(0xFF92400E),
+                    color: AppColors.warning,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -359,7 +357,7 @@ class _SuggestionCard extends StatelessWidget {
                   'Khối ${block.block}: $title — ${block.accuracyPercent}% (${block.correct}/${block.total})',
                   style: const TextStyle(
                     fontSize: 13,
-                    color: Color(0xFF78350F),
+                    color: AppColors.warning,
                     height: 1.35,
                   ),
                 ),
@@ -384,9 +382,9 @@ class _BlockProgressTile extends StatelessWidget {
   final AppLang lang;
 
   Color _color() {
-    if (block.total == 0 || block.accuracy < .5) return const Color(0xFFDC2626);
-    if (block.accuracy < .8) return const Color(0xFFD97706);
-    return const Color(0xFF16A34A);
+    if (block.total == 0 || block.accuracy < .5) return AppColors.danger;
+    if (block.accuracy < .8) return AppColors.warning;
+    return AppColors.success;
   }
 
   @override
@@ -407,9 +405,9 @@ class _BlockProgressTile extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            border: Border.all(color: AppColors.hairline),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -421,15 +419,15 @@ class _BlockProgressTile extends StatelessWidget {
                     height: 32,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF1F5F9),
-                      borderRadius: BorderRadius.circular(8),
+                      color: AppColors.surfaceMuted,
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
                     child: Text(
                       'K${block.block.toString().padLeft(2, '0')}',
                       style: const TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF475569),
+                        color: AppColors.inkSecondary,
                       ),
                     ),
                   ),
@@ -440,7 +438,7 @@ class _BlockProgressTile extends StatelessWidget {
                       style: const TextStyle(
                         fontWeight: FontWeight.w600,
                         fontSize: 14.5,
-                        color: Color(0xFF0F172A),
+                        color: AppColors.ink,
                       ),
                     ),
                   ),
@@ -452,7 +450,7 @@ class _BlockProgressTile extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: color.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
                     child: Text(
                       block.total == 0 ? '—' : '${block.accuracyPercent}%',
@@ -467,18 +465,18 @@ class _BlockProgressTile extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               ClipRRect(
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
                 child: LinearProgressIndicator(
                   value: block.total == 0 ? 0 : block.accuracy,
                   minHeight: 8,
                   color: color,
-                  backgroundColor: const Color(0xFFF1F5F9),
+                  backgroundColor: AppColors.surfaceMuted,
                 ),
               ),
               const SizedBox(height: 6),
               Text(
                 details,
-                style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                style: const TextStyle(fontSize: 12, color: AppColors.inkMuted),
               ),
             ],
           ),

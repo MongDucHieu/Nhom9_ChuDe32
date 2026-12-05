@@ -10,6 +10,7 @@ import 'package:bilingual_quiz_app/logic/providers/settings_provider.dart';
 import 'package:bilingual_quiz_app/ui/widgets/state_views.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:bilingual_quiz_app/ui/theme/tokens.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key, this.provider});
@@ -66,7 +67,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFFDC2626),
+              backgroundColor: AppColors.danger,
             ),
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(label),
@@ -142,7 +143,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         fontWeight: selected == option
                             ? FontWeight.w700
                             : FontWeight.w500,
-                        color: const Color(0xFF0F172A),
+                        color: AppColors.ink,
                       ),
                     ),
                     contentPadding: EdgeInsets.zero,
@@ -182,7 +183,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         style: const TextStyle(
           fontSize: 13.5,
           fontWeight: FontWeight.w600,
-          color: Color(0xFF475569),
+          color: AppColors.inkSecondary,
         ),
       ),
       const SizedBox(height: 8),
@@ -194,11 +195,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ChoiceChip(
               label: Text('$value câu'),
               selected: _provider.examQuestionCount == value,
-              selectedColor: const Color(0xFFDBEAFE),
+              selectedColor: AppColors.accentSoft,
               side: BorderSide(
                 color: _provider.examQuestionCount == value
-                    ? const Color(0xFF2563EB)
-                    : const Color(0xFFCBD5E1),
+                    ? AppColors.accent
+                    : AppColors.hairlineStrong,
               ),
               onSelected: (_) => _provider.setExamQuestionCount(value),
             ),
@@ -210,7 +211,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         style: const TextStyle(
           fontSize: 13.5,
           fontWeight: FontWeight.w600,
-          color: Color(0xFF475569),
+          color: AppColors.inkSecondary,
         ),
       ),
       const SizedBox(height: 8),
@@ -222,11 +223,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ChoiceChip(
               label: Text('$value phút'),
               selected: _provider.examMinutes == value,
-              selectedColor: const Color(0xFFDBEAFE),
+              selectedColor: AppColors.accentSoft,
               side: BorderSide(
                 color: _provider.examMinutes == value
-                    ? const Color(0xFF2563EB)
-                    : const Color(0xFFCBD5E1),
+                    ? AppColors.accent
+                    : AppColors.hairlineStrong,
               ),
               onSelected: (_) => _provider.setExamMinutes(value),
             ),
@@ -241,9 +242,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: const Color(0xFFF8FAFC),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
+          color: AppColors.surfaceMuted,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          border: Border.all(color: AppColors.hairline),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -251,13 +252,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  strings.completedAttempts,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: Color(0xFF64748B),
+                Expanded(
+                  child: Text(
+                    strings.completedAttempts,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: AppColors.inkMuted,
+                    ),
                   ),
                 ),
+                const SizedBox(width: 8),
                 Text(
                   '${_provider.historyCount}',
                   style: const TextStyle(
@@ -271,19 +277,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  strings.savedWrongQuestions,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: Color(0xFF64748B),
+                Expanded(
+                  child: Text(
+                    strings.savedWrongQuestions,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: AppColors.inkMuted,
+                    ),
                   ),
                 ),
+                const SizedBox(width: 8),
                 Text(
                   '${_provider.wrongQuestionCount}',
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 14,
-                    color: Color(0xFFDC2626),
+                    color: AppColors.danger,
                   ),
                 ),
               ],
@@ -294,12 +305,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
       const SizedBox(height: 12),
       Text(
         strings.storageLocation,
-        style: const TextStyle(fontSize: 13, color: Color(0xFF64748B)),
+        style: const TextStyle(fontSize: 13, color: AppColors.inkMuted),
       ),
       const SizedBox(height: 2),
       Text(
         strings.questionDataLocation,
-        style: const TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
+        style: const TextStyle(fontSize: 12, color: AppColors.inkFaint),
       ),
       const SizedBox(height: 16),
       SizedBox(
@@ -308,7 +319,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         child: OutlinedButton(
           style: OutlinedButton.styleFrom(
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
           ),
           onPressed: () => _confirm(
@@ -326,7 +337,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         child: OutlinedButton(
           style: OutlinedButton.styleFrom(
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
           ),
           onPressed: () => _confirm(
@@ -343,9 +354,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
         height: 48,
         child: FilledButton(
           style: FilledButton.styleFrom(
-            backgroundColor: const Color(0xFFDC2626),
+            backgroundColor: AppColors.danger,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
           ),
           onPressed: () => _confirm(
@@ -367,7 +378,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         style: const TextStyle(
           fontSize: 15,
           fontWeight: FontWeight.w700,
-          color: Color(0xFF0F172A),
+          color: AppColors.ink,
         ),
       ),
       const SizedBox(height: 8),
@@ -375,7 +386,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         strings.aiTools,
         style: const TextStyle(
           fontSize: 13.5,
-          color: Color(0xFF475569),
+          color: AppColors.inkSecondary,
           height: 1.4,
         ),
       ),
@@ -384,7 +395,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         strings.aiDocs,
         style: const TextStyle(
           fontSize: 13.5,
-          color: Color(0xFF475569),
+          color: AppColors.inkSecondary,
           height: 1.4,
         ),
       ),
@@ -393,7 +404,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         strings.aiSummary,
         style: const TextStyle(
           fontSize: 13.5,
-          color: Color(0xFF475569),
+          color: AppColors.inkSecondary,
           height: 1.4,
         ),
       ),
@@ -411,9 +422,9 @@ class _Section extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(18),
     decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: const Color(0xFFE2E8F0)),
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+      border: Border.all(color: AppColors.hairline),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -421,7 +432,7 @@ class _Section extends StatelessWidget {
         Row(
           children: [
             if (icon != null) ...[
-              Icon(icon, size: 20, color: const Color(0xFF2563EB)),
+              Icon(icon, size: 20, color: AppColors.accent),
               const SizedBox(width: 8),
             ],
             Text(
@@ -429,7 +440,7 @@ class _Section extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF0F172A),
+                color: AppColors.ink,
               ),
             ),
           ],

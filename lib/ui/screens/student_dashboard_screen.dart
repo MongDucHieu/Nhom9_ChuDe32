@@ -1,15 +1,21 @@
 import 'package:bilingual_quiz_app/core/result.dart';
 import 'package:bilingual_quiz_app/core/vietnam_datetime.dart';
+import 'package:bilingual_quiz_app/data/datasources/local_store.dart';
 import 'package:bilingual_quiz_app/data/datasources/supabase_config.dart';
 import 'package:bilingual_quiz_app/data/models/learning_records.dart';
+import 'package:bilingual_quiz_app/data/models/quiz_result.dart';
 import 'package:bilingual_quiz_app/data/models/student_gamification.dart';
 import 'package:bilingual_quiz_app/data/models/user_profile.dart';
 import 'package:bilingual_quiz_app/data/repositories/account_repository.dart';
+import 'package:bilingual_quiz_app/data/repositories/history_repository_impl.dart';
 import 'package:bilingual_quiz_app/data/repositories/learning_repository.dart';
 import 'package:bilingual_quiz_app/data/repositories/student_gamification_repository.dart';
 import 'package:bilingual_quiz_app/ui/screens/exam_screen.dart';
 import 'package:bilingual_quiz_app/ui/screens/practice_setup_screen.dart';
 import 'package:bilingual_quiz_app/ui/screens/tutor_screen.dart';
+import 'package:bilingual_quiz_app/ui/screens/wrong_retry_screen.dart';
+import 'package:bilingual_quiz_app/ui/theme/tokens.dart';
+import 'package:bilingual_quiz_app/ui/widgets/shared_dashboard_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
@@ -40,11 +46,50 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
   String? _gamificationError;
   StudentGamification? _gamification;
 
+  /// Số lượng câu sai đã ghi nhận từ lịch sử làm bài trên máy.
+  ///
+  /// Dùng để bật/tắt nút "Làm lại câu sai" — chỉ hiện khi có ít nhất 1 câu sai.
+  int _wrongQuestionCount = 0;
+
   @override
   void initState() {
     super.initState();
     _load();
     _loadGamification();
+    _loadWrongQuestionCount();
+  }
+
+  /// Đếm số câu sai từ lịch sử làm bài lưu trên máy.
+  ///
+  /// Lưu ý về nguồn dữ liệu: `ExamScreen`/`PracticeScreen` ghi kết quả vào
+  /// **cả** lịch sử cục bộ (`LocalStore`) lẫn Supabase, nên lịch sử cục bộ
+  /// có đủ `wrongNumbers` để dựng danh sách câu sai. Việc đọc lịch sử cục bộ
+  /// giúp tính năng "Làm lại câu sai" hoạt động kể cả khi mất mạng.
+  ///
+  /// Lượt làm lại được lưu thành một `QuizResult` **mới** với `mode: 'retry'`
+  /// nên không ghi đè hay làm hỏng lịch sử bài làm gốc.
+  Future<void> _loadWrongQuestionCount() async {
+    const repo = HistoryRepositoryImpl(LocalStore());
+    final result = await repo.getHistory();
+    if (!mounted) return;
+    final history = result.valueOrNull ?? const <QuizResult>[];
+    final count = history
+        .expand((item) => item.wrongNumbers)
+        .toSet()
+        .length;
+    setState(() {
+      _wrongQuestionCount = count;
+    });
+  }
+
+  /// Mở luồng làm lại câu sai — tái sử dụng nguyên màn hình
+  /// [WrongRetryScreen] và logic `WrongProvider` sẵn có.
+  Future<void> _openWrongRetry() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const WrongRetryScreen()),
+    );
+    // Sau khi làm lại, danh sách câu sai có thể thay đổi → cập nhật lại số lượng.
+    if (mounted) _loadWrongQuestionCount();
   }
 
   @override
@@ -240,11 +285,29 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
                     icon: const Icon(Icons.timer_rounded),
                     label: const Text('Thi thử'),
                   ),
+                  // Nút "Làm lại câu sai" — chỉ hiện khi có ít nhất 1 câu sai.
+                  //
+                  // Cố ý KHÔNG hiển thị spinner ở vị trí này: một
+                  // CircularProgressIndicator không xác định sẽ chạy vô hạn
+                  // và làm `pumpAndSettle` trong test bị timeout. Trong lúc
+                  // đang tải, nút chỉ đơn giản chưa xuất hiện.
+                  if (_wrongQuestionCount > 0) ...[
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      onPressed: _openWrongRetry,
+                      icon: const Icon(Icons.replay_rounded),
+                      label: Text('Làm lại câu sai ($_wrongQuestionCount)'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.accent,
+                        side: const BorderSide(
+                          color: AppColors.accentBorder,
+                          width: 1.2,
+                        ),
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 18),
-                  const Text(
-                    'Tham gia phòng thi',
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
-                  ),
+                  const SectionHeading('Tham gia phòng thi'),
                   const SizedBox(height: 8),
                   Row(
                     children: [
@@ -280,10 +343,7 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
                     label: const Text('Quét mã QR phòng thi'),
                   ),
                   const SizedBox(height: 18),
-                  const Text(
-                    'Thống kê theo phần kiến thức',
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
-                  ),
+                  const SectionHeading('Thống kê theo phần kiến thức'),
                   if (_sections.isEmpty)
                     const _EmptyStudentData(
                       'Chưa có lượt làm bài được lưu trên tài khoản này.',
@@ -296,17 +356,23 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
                           subtitle: Text(
                             '${section.correct}/${section.total} câu đúng',
                           ),
+                          // Cố định bề rộng + canh giữa để phần trăm
+                          // không bị lệch khi độ dài chuỗi khác nhau.
                           trailing: SizedBox(
                             width: 70,
-                            child: Text('${(section.accuracy * 100).round()}%'),
+                            child: Text(
+                              '${(section.accuracy * 100).round()}%',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontFeatures: [FontFeature.tabularFigures()],
+                              ),
+                            ),
                           ),
                         ),
                       ),
                   const SizedBox(height: 14),
-                  const Text(
-                    'Lịch sử thi thử',
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
-                  ),
+                  const SectionHeading('Lịch sử thi thử'),
                   if (_attempts.isEmpty)
                     const _EmptyStudentData('Chưa có kết quả.')
                   else
@@ -320,7 +386,14 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
                             '${VietnamDateTime.formatIso(attempt.submittedAt)}',
                           ),
                           isThreeLine: true,
-                          trailing: Text(attempt.score.toStringAsFixed(1)),
+                          // ScoreBadge cố định bề rộng + canh giữa nên điểm
+                          // luôn thẳng hàng dù chuỗi dài ngắn khác nhau
+                          // (8, 9.5, 10, 8/10, 10/10).
+                          trailing: ScoreBadge(
+                            score: attempt.score,
+                            maxScore: 10,
+                            showMax: true,
+                          ),
                         ),
                       ),
                 ],
@@ -421,7 +494,7 @@ class _StudentDashboardScreenState extends State<StudentDashboardScreen> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: Color(0xFF64748B))),
+        Text(label, style: const TextStyle(color: AppColors.inkMuted)),
         Text(
           value,
           style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
@@ -450,8 +523,6 @@ class _EmptyStudentData extends StatelessWidget {
   final String message;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 10),
-    child: Text(message, style: const TextStyle(color: Color(0xFF64748B))),
-  );
+  Widget build(BuildContext context) =>
+      EmptyHint(message, icon: Icons.inbox_rounded);
 }

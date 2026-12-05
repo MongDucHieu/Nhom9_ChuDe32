@@ -14,6 +14,9 @@ import 'package:bilingual_quiz_app/data/repositories/live_exam_monitoring_reposi
 import 'package:bilingual_quiz_app/ui/screens/tutor_screen.dart';
 import 'package:bilingual_quiz_app/ui/screens/teacher_exam_stats_screen.dart';
 import 'package:bilingual_quiz_app/ui/screens/teacher_question_bank_screen.dart';
+import 'package:bilingual_quiz_app/ui/theme/tokens.dart';
+import 'package:bilingual_quiz_app/ui/theme/vietnam_date_format.dart';
+import 'package:bilingual_quiz_app/ui/widgets/shared_dashboard_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
@@ -211,7 +214,8 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
             title: const Text('Đã tạo phòng thi'),
             content: SelectableText(
               '${room.title}\nMã tham gia: ${room.pin}\n'
-              'Thời gian: ${room.startsAt} – ${room.endsAt}',
+              'Thời gian: ${VietnamDateTime.formatIsoOr(room.startsAt)} – '
+              '${VietnamDateTime.formatIsoOr(room.endsAt)}',
             ),
             contentPadding: const EdgeInsets.fromLTRB(24, 20, 24, 8),
             actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
@@ -240,15 +244,29 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
     required String title,
     required String label,
   }) async {
-    final controller = TextEditingController();
+    final formKey = GlobalKey<FormState>();
     final value = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(title),
-        content: TextField(
-          controller: controller,
-          decoration: InputDecoration(labelText: label),
-          autofocus: true,
+        content: Form(
+          key: formKey,
+          child: TextFormField(
+            autofocus: true,
+            decoration: InputDecoration(labelText: label),
+            validator: (text) {
+              if (text == null || text.trim().isEmpty) return 'Nhập $label.';
+              return null;
+            },
+            onFieldSubmitted: (_) {
+              if (formKey.currentState?.validate() ?? false) {
+                Navigator.pop(
+                  dialogContext,
+                  formKey.currentState!.fields.first.value as String,
+                );
+              }
+            },
+          ),
         ),
         actions: [
           TextButton(
@@ -256,14 +274,20 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
             child: const Text('Hủy'),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, controller.text),
+            onPressed: () {
+              if (formKey.currentState?.validate() ?? false) {
+                Navigator.pop(
+                  dialogContext,
+                  formKey.currentState!.fields.first.value as String,
+                );
+              }
+            },
             child: const Text('Lưu'),
           ),
         ],
       ),
     );
-    controller.dispose();
-    return value;
+    return value?.trim();
   }
 
   Future<void> _closeRoom(RoomSummary room) async {
@@ -332,7 +356,10 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
                   const SizedBox(height: 18),
                   _sectionHeader('Lớp học', onAdd: _createClass),
                   if (_classes.isEmpty)
-                    const _EmptyHint('Bạn chưa tạo lớp học.')
+                    const EmptyHint(
+                      'Bạn chưa tạo lớp học.',
+                      icon: Icons.school_outlined,
+                    )
                   else
                     for (final classroom in _classes)
                       Card(
@@ -368,8 +395,9 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
                   const SizedBox(height: 18),
                   _sectionHeader('Phòng thi'),
                   if (_rooms.isEmpty)
-                    const _EmptyHint(
+                    const EmptyHint(
                       'Chưa có phòng thi được lưu trên hệ thống.',
+                      icon: Icons.meeting_room_outlined,
                     )
                   else
                     for (final room in _rooms)
@@ -378,7 +406,8 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
                           title: Text(room.title),
                           subtitle: Text(
                             'PIN ${room.pin} · ${room.closed ? 'Đã đóng' : 'Đang mở'}\n'
-                            '${room.startsAt} – ${room.endsAt}',
+                            '${VietnamDateTime.formatIsoOr(room.startsAt)} – '
+                            '${VietnamDateTime.formatIsoOr(room.endsAt)}',
                           ),
                           isThreeLine: true,
                           onTap: () => Navigator.of(context).push(
@@ -435,10 +464,14 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
                         ),
                       ),
                   const SizedBox(height: 18),
-                  _sectionHeader('Kết quả học sinh'),
+                  SectionHeading(
+                    'Kết quả học sinh',
+                    subtitle: 'Danh sách lượt làm bài của học sinh trong các lớp.',
+                  ),
                   if (_attempts.isEmpty)
-                    const _EmptyHint(
+                    const EmptyHint(
                       'Chưa có bài làm trong các lớp bạn quản lý.',
+                      icon: Icons.inbox_rounded,
                     )
                   else
                     for (final attempt in _attempts)
@@ -451,9 +484,17 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
                           ),
                           subtitle: Text(
                             '${attempt.title} · ${attempt.correct}/${attempt.total} câu · '
-                            '${attempt.durationSeconds}s',
+                            '${attempt.durationSeconds}s\n'
+                            '${VietnamDateTime.formatIsoOr(attempt.submittedAt)}',
                           ),
-                          trailing: Text(attempt.score.toStringAsFixed(1)),
+                          isThreeLine: true,
+                          // Dùng chung ScoreBadge với Trang học sinh để phần
+                          // điểm luôn thẳng hàng giống nhau ở hai trang.
+                          trailing: ScoreBadge(
+                            score: attempt.score,
+                            maxScore: 10,
+                            showMax: true,
+                          ),
                         ),
                       ),
                 ],
@@ -491,17 +532,6 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
           icon: const Icon(Icons.add_circle_outline),
         ),
     ],
-  );
-}
-
-class _EmptyHint extends StatelessWidget {
-  const _EmptyHint(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 12),
-    child: Text(text, style: const TextStyle(color: Color(0xFF64748B))),
   );
 }
 
@@ -547,6 +577,9 @@ class _RoomDraftDialogState extends State<_RoomDraftDialog> {
       initialDate: value,
       firstDate: DateTime.now().subtract(const Duration(days: 1)),
       lastDate: DateTime.now().add(const Duration(days: 365)),
+      // Định dạng ngày/tháng/năm kiểu Việt Nam (dd/MM/yyyy).
+      locale: const Locale('vi', 'VN'),
+      calendarDelegate: const VietnamCalendarDelegate(),
     );
     if (date == null || !mounted) return null;
     final time = await showTimePicker(
@@ -587,6 +620,27 @@ class _RoomDraftDialogState extends State<_RoomDraftDialog> {
                 final value = await _pick(_end);
                 if (value != null) setState(() => _end = value);
               },
+            ),
+            // Nhãn định dạng để người dùng biết ngày hiển thị theo DD/MM/YYYY.
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.info_outline,
+                    size: 14,
+                    color: AppColors.inkMuted,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    VietnamDateFormat.formatLabel,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.inkMuted,
+                    ),
+                  ),
+                ],
+              ),
             ),
             DropdownButtonFormField<int>(
               initialValue: _count,

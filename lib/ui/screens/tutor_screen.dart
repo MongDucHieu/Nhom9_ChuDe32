@@ -5,6 +5,7 @@ import 'package:bilingual_quiz_app/ui/widgets/tutor_message_bubble.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:bilingual_quiz_app/ui/theme/tokens.dart';
 
 class TutorScreen extends StatelessWidget {
   const TutorScreen({
@@ -139,10 +140,10 @@ class _TutorViewState extends State<_TutorView> {
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(12),
-              color: const Color(0xFFFFF7ED),
+              color: AppColors.warningSoft,
               child: const Text(
                 'Đang thi: không gửi ảnh đề thi hoặc nhận đáp án trực tiếp. Chỉ hướng dẫn chung.',
-                style: TextStyle(color: Color(0xFF9A3412)),
+                style: TextStyle(color: AppColors.warning),
               ),
             ),
           if (_previewBytes != null)
@@ -152,7 +153,7 @@ class _TutorViewState extends State<_TutorView> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                     child: Image.memory(
                       _previewBytes!,
                       height: 180,
@@ -175,7 +176,7 @@ class _TutorViewState extends State<_TutorView> {
                 if (provider.messages.isEmpty)
                   const Text(
                     'Hỏi về Flutter/Dart. Khi offline, app chỉ trả lời theo nội dung FAQ/cache đã lưu.',
-                    style: TextStyle(color: Color(0xFF64748B)),
+                    style: TextStyle(color: AppColors.inkMuted),
                   ),
                 for (final message in provider.messages)
                   TutorMessageBubble(role: message.role, text: message.text),
@@ -197,7 +198,7 @@ class _TutorViewState extends State<_TutorView> {
                 if (provider.error != null)
                   Text(
                     provider.error!,
-                    style: const TextStyle(color: Color(0xFFDC2626)),
+                    style: const TextStyle(color: AppColors.danger),
                   ),
               ],
             ),

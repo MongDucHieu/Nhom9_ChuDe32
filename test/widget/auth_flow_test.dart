@@ -104,7 +104,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Trang học sinh'), findsOneWidget);
-    expect(find.textContaining('22:58 02/12/2026'), findsOneWidget);
+    expect(find.textContaining('02/12/2026 22:58'), findsOneWidget);
   });
 
   testWidgets('teacher exam statistics show saved result and exit events', (
@@ -161,9 +161,9 @@ void main() {
     final resultRow = find.text('Student One').last;
     await tester.tap(resultRow);
     await tester.pumpAndSettle();
-    expect(find.textContaining('17:00 29/11/2026'), findsNWidgets(2));
+    expect(find.textContaining('29/11/2026 17:00'), findsNWidgets(2));
     expect(find.textContaining('lost_focus'), findsOneWidget);
-    expect(find.textContaining('16:55 29/11/2026'), findsOneWidget);
+    expect(find.textContaining('29/11/2026 16:55'), findsOneWidget);
   });
 }
 

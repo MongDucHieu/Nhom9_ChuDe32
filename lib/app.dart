@@ -17,6 +17,10 @@ import 'package:bilingual_quiz_app/ui/screens/auth_gate.dart';
 import 'package:bilingual_quiz_app/ui/screens/backend_setup_screen.dart';
 import 'package:bilingual_quiz_app/ui/theme/app_theme.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+// `material_ui` cũng export GlobalMaterialLocalizations nên ẩn bản trùng
+// đi tránh ambiguous_import; dùng bản của material_ui cho nhất quán.
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalMaterialLocalizations;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -123,6 +127,35 @@ class _AppState extends State<App> {
               scaffoldMessengerKey: _messengerKey,
               title: lang.strings.appTitle,
               theme: AppTheme.light,
+              // Định dạng ngày/tháng/năm theo chuẩn Việt Nam (dd/MM/yyyy) cho
+              // date picker, time picker và các hộp thoại hệ thống.
+              locale: const Locale('vi', 'VN'),
+              supportedLocales: const [
+                Locale('vi', 'VN'),
+                Locale('en', 'US'),
+              ],
+              localizationsDelegates: const [
+                GlobalMaterialLocalizations.delegate,
+                // Cần đủ 3 delegate để hộp thoại Cupertino (date/time picker,
+                // context menu) không báo cảnh báo thiếu bản dịch vi_VN.
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              // Giới hạn cỡ chữ hệ thống ở mức 1.3x để giao diện không vỡ
+              // layout khi người dùng tăng cỡ chữ (accessibility) — vẫn cho phép
+              // zoom thoải mái hơn mức mặc định.
+              builder: (context, child) {
+                final mediaQuery = MediaQuery.of(context);
+                return MediaQuery(
+                  data: mediaQuery.copyWith(
+                    textScaler: mediaQuery.textScaler.clamp(
+                      minScaleFactor: 0.85,
+                      maxScaleFactor: 1.3,
+                    ),
+                  ),
+                  child: child ?? const SizedBox.shrink(),
+                );
+              },
               navigatorObservers: [appRouteObserver],
               home: SupabaseConfig.isConfigured
                   ? AuthGate(

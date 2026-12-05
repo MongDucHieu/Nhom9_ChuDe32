@@ -8,6 +8,7 @@
 ///   Quiz    → làm từng câu, đúng → xóa khỏi danh sách, sai → giữ lại + giải thích
 library;
 
+import 'package:bilingual_quiz_app/core/vietnam_datetime.dart';
 import 'package:bilingual_quiz_app/data/datasources/local_store.dart';
 import 'package:bilingual_quiz_app/data/datasources/question_local_datasource.dart';
 import 'package:bilingual_quiz_app/data/repositories/history_repository_impl.dart';
@@ -19,6 +20,7 @@ import 'package:bilingual_quiz_app/logic/providers/language_provider.dart';
 import 'package:bilingual_quiz_app/logic/providers/wrong_provider.dart';
 import 'package:bilingual_quiz_app/ui/screens/practice_setup_screen.dart';
 import 'package:bilingual_quiz_app/ui/screens/tutor_screen.dart';
+import 'package:bilingual_quiz_app/ui/theme/tokens.dart';
 import 'package:bilingual_quiz_app/ui/widgets/question_card.dart';
 import 'package:bilingual_quiz_app/ui/widgets/state_views.dart';
 import 'package:material_ui/material_ui.dart';
@@ -80,8 +82,11 @@ class _WrongRetryScreenState extends State<WrongRetryScreen> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFDC2626),
+              backgroundColor: AppColors.danger,
               foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.md),
+              ),
             ),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Xóa'),
@@ -165,7 +170,7 @@ class _WrongEmptyView extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(22),
                   decoration: const BoxDecoration(
-                    color: Color(0xFFFEF3C7),
+                    color: AppColors.warningSoft,
                     shape: BoxShape.circle,
                   ),
                   child: const Text('🎉', style: TextStyle(fontSize: 56)),
@@ -176,7 +181,7 @@ class _WrongEmptyView extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFF0F172A),
+                    color: AppColors.ink,
                     letterSpacing: -0.4,
                   ),
                   textAlign: TextAlign.center,
@@ -186,7 +191,7 @@ class _WrongEmptyView extends StatelessWidget {
                   'Bạn đã làm đúng tất cả các câu sai.\nHãy tiếp tục luyện tập để củng cố thêm!',
                   style: TextStyle(
                     fontSize: 14.5,
-                    color: Color(0xFF64748B),
+                    color: AppColors.inkMuted,
                     height: 1.4,
                   ),
                   textAlign: TextAlign.center,
@@ -232,10 +237,10 @@ class _WrongEmptyView extends StatelessWidget {
                         borderRadius: BorderRadius.circular(14),
                       ),
                       side: const BorderSide(
-                        color: Color(0xFFCBD5E1),
+                        color: AppColors.hairlineStrong,
                         width: 1.2,
                       ),
-                      foregroundColor: const Color(0xFF334155),
+                      foregroundColor: AppColors.inkSecondary,
                     ),
                     onPressed: () =>
                         Navigator.of(context).popUntil((r) => r.isFirst),
@@ -320,9 +325,9 @@ class _WrongQuizView extends StatelessWidget {
                   ? 0
                   : (provider.currentIndex + 1) / provider.totalQuestions,
               minHeight: 6,
-              backgroundColor: const Color(0xFFE2E8F0),
+              backgroundColor: AppColors.hairline,
               valueColor: const AlwaysStoppedAnimation<Color>(
-                Color(0xFFDC2626),
+                AppColors.danger,
               ),
             ),
           ),
@@ -336,7 +341,7 @@ class _WrongQuizView extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF475569),
+                    color: AppColors.inkSecondary,
                   ),
                 ),
                 Container(
@@ -345,15 +350,15 @@ class _WrongQuizView extends StatelessWidget {
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFEF2F2),
-                    borderRadius: BorderRadius.circular(10),
+                    color: AppColors.dangerSoft,
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                   child: Text(
                     'Còn lại: ${provider.totalQuestions - provider.currentIndex} câu',
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFFDC2626),
+                      color: AppColors.danger,
                     ),
                   ),
                 ),
@@ -367,10 +372,10 @@ class _WrongQuizView extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: Text(
                   'Lịch ôn SM-2 tiếp theo: '
-                  '${provider.nextReviewAtFor(q.codeId)!.toLocal()}',
+                  '${VietnamDateTime.formatDateTime(provider.nextReviewAtFor(q.codeId)!)}',
                   style: const TextStyle(
                     fontSize: 12,
-                    color: Color(0xFF475569),
+                    color: AppColors.inkSecondary,
                   ),
                 ),
               ),
@@ -382,7 +387,7 @@ class _WrongQuizView extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: Text(
                   provider.scheduleError!,
-                  style: const TextStyle(color: Colors.red),
+                  style: const TextStyle(color: AppColors.danger),
                 ),
               ),
             ),
@@ -416,8 +421,8 @@ class _WrongQuizView extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
               decoration: const BoxDecoration(
-                color: Colors.white,
-                border: Border(top: BorderSide(color: Color(0xFFE2E8F0))),
+                color: AppColors.surface,
+                border: Border(top: BorderSide(color: AppColors.hairline)),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -427,7 +432,7 @@ class _WrongQuizView extends StatelessWidget {
                     child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(AppRadius.md),
                         ),
                       ),
                       onPressed: provider.currentIndex > 0
@@ -442,7 +447,7 @@ class _WrongQuizView extends StatelessWidget {
                     child: ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(AppRadius.md),
                         ),
                       ),
                       onPressed:

@@ -2,6 +2,7 @@ import 'package:bilingual_quiz_app/core/result.dart';
 import 'package:bilingual_quiz_app/data/models/user_profile.dart';
 import 'package:bilingual_quiz_app/data/repositories/account_repository.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:bilingual_quiz_app/ui/theme/tokens.dart';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key, required this.repository});
@@ -79,7 +80,7 @@ class _AuthScreenState extends State<AuthScreen> {
     return Scaffold(
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 460),
+          constraints: const BoxConstraints(maxWidth: AppStyles.maxContentWidth),
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child: Form(
@@ -90,7 +91,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   const Icon(
                     Icons.school_rounded,
                     size: 52,
-                    color: Color(0xFF2563EB),
+                    color: AppColors.accent,
                   ),
                   const SizedBox(height: 12),
                   Text(
@@ -175,14 +176,14 @@ class _AuthScreenState extends State<AuthScreen> {
                     const SizedBox(height: 12),
                     Text(
                       _error!,
-                      style: const TextStyle(color: Color(0xFFDC2626)),
+                      style: const TextStyle(color: AppColors.danger),
                     ),
                   ],
                   if (_message != null) ...[
                     const SizedBox(height: 12),
                     Text(
                       _message!,
-                      style: const TextStyle(color: Color(0xFF15803D)),
+                      style: const TextStyle(color: AppColors.success),
                     ),
                   ],
                   const SizedBox(height: 18),
@@ -214,7 +215,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   const Text(
                     'Mật khẩu được xác thực và lưu bởi Supabase Auth; ứng dụng không lưu mật khẩu.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                    style: TextStyle(fontSize: 12, color: AppColors.inkMuted),
                   ),
                 ],
               ),

@@ -7,6 +7,8 @@ import 'package:bilingual_quiz_app/core/vietnam_datetime.dart';
 import 'package:bilingual_quiz_app/data/models/learning_records.dart';
 import 'package:bilingual_quiz_app/data/repositories/learning_repository.dart';
 import 'package:bilingual_quiz_app/data/repositories/live_exam_monitoring_repository.dart';
+import 'package:bilingual_quiz_app/ui/theme/tokens.dart';
+import 'package:bilingual_quiz_app/ui/widgets/shared_dashboard_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -131,10 +133,14 @@ class _TeacherExamStatsScreenState extends State<TeacherExamStatsScreen> {
           '${attempt.summary.correct}',
           '${attempt.summary.total}',
           '${attempt.summary.durationSeconds}',
-          attempt.summary.submittedAt,
+          // Ngày giờ hiển thị theo chuẩn dd/MM/yyyy HH:mm giống giao diện.
+          VietnamDateTime.formatIso(attempt.summary.submittedAt),
           '${attempt.exitEvents.length}',
           attempt.exitEvents
-              .map((event) => '${event.type} @ ${event.occurredAtIso}')
+              .map(
+                (event) =>
+                    '${event.type} @ ${VietnamDateTime.formatIso(event.occurredAtIso)}',
+              )
               .join('; '),
         ],
     ];
@@ -236,8 +242,10 @@ class _TeacherExamStatsScreenState extends State<TeacherExamStatsScreen> {
                           'Nộp lúc: ${VietnamDateTime.formatIso(attempt.summary.submittedAt)}',
                         ),
                         isThreeLine: true,
-                        trailing: Text(
-                          attempt.summary.score.toStringAsFixed(1),
+                        trailing: ScoreBadge(
+                          score: attempt.summary.score,
+                          maxScore: 10,
+                          showMax: true,
                         ),
                         onTap: () => _showDetails(attempt),
                       ),
@@ -325,7 +333,7 @@ class _TeacherExamStatsScreenState extends State<TeacherExamStatsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: const TextStyle(color: Color(0xFF64748B))),
+            Text(label, style: const TextStyle(color: AppColors.inkMuted)),
             Text(
               value,
               style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700),

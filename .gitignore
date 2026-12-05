@@ -1,4 +1,4 @@
-git add .gitignore# Miscellaneous
+# Miscellaneous
 *.class
 *.log
 *.pyc

@@ -4,6 +4,7 @@ import 'package:bilingual_quiz_app/core/result.dart';
 import 'package:bilingual_quiz_app/data/models/exam_room.dart';
 import 'package:bilingual_quiz_app/data/models/quiz_result.dart';
 import 'package:bilingual_quiz_app/data/repositories/history_repository_impl.dart';
+import 'package:bilingual_quiz_app/ui/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ExamRoomStatsScreen extends StatefulWidget {
@@ -174,23 +175,30 @@ class _ExamRoomStatsScreenState extends State<ExamRoomStatsScreen> {
   }
 
   Widget _metric(String label, String value) => Container(
-    width: 145,
-    padding: const EdgeInsets.all(12),
+    // Dùng chiều rộng co giãn thay vì cố định 145px để không tràn khi màn
+    // hình hẹp (mobile) — Wrap sẽ tự xuống dòng.
+    constraints: const BoxConstraints(minWidth: 118),
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
     decoration: BoxDecoration(
-      color: const Color(0xFFF8FAFC),
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: const Color(0xFFE2E8F0)),
+      color: AppColors.surfaceMuted,
+      borderRadius: BorderRadius.circular(AppRadius.md),
+      border: Border.all(color: AppColors.hairline),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+          style: const TextStyle(fontSize: 12, color: AppColors.inkMuted),
         ),
+        const SizedBox(height: 2),
         Text(
           value,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          style: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            color: AppColors.ink,
+          ),
         ),
       ],
     ),

@@ -1,4 +1,7 @@
-/// Màn hình Kết quả: điểm số, danh sách câu sai, nút làm lại / về nhà (Giao diện hiện đại).
+/// Màn hình Kết quả: điểm số, danh sách câu sai, nút làm lại / về nhà.
+///
+/// Phong cách "tạp chí học thuật": nền giấy, viền mảnh, bo góc tiết chế,
+/// không đổ bóng nặng — mọi màu sắc lấy từ design token.
 library;
 
 import 'package:bilingual_quiz_app/data/models/question.dart';
@@ -6,6 +9,7 @@ import 'package:bilingual_quiz_app/data/models/quiz_result.dart';
 import 'package:bilingual_quiz_app/l10n/app_strings.dart';
 import 'package:bilingual_quiz_app/logic/providers/language_provider.dart';
 import 'package:bilingual_quiz_app/ui/screens/wrong_retry_screen.dart';
+import 'package:bilingual_quiz_app/ui/theme/tokens.dart';
 import 'package:bilingual_quiz_app/ui/widgets/state_views.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -56,7 +60,7 @@ class ResultScreen extends StatelessWidget {
       ),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 680),
+          constraints: const BoxConstraints(maxWidth: AppStyles.maxReadingWidth),
           child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
             children: [
@@ -67,13 +71,13 @@ class ResultScreen extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFF7ED),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFFED7AA)),
+                    color: AppColors.warningSoft,
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                    border: Border.all(color: AppColors.warningBorder),
                   ),
                   child: Text(
                     'Kết quả đã chấm nhưng chưa lưu được lên tài khoản: $persistenceWarning',
-                    style: const TextStyle(color: Color(0xFF9A3412)),
+                    style: const TextStyle(color: AppColors.warning),
                   ),
                 ),
               ],
@@ -83,11 +87,7 @@ class ResultScreen extends StatelessWidget {
               if (res.wrongNumbers.isNotEmpty) ...[
                 Text(
                   'Câu trả lời sai (${res.wrongNumbers.length} câu)',
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF0F172A),
-                  ),
+                  style: AppText.titleMedium,
                 ),
                 const SizedBox(height: 10),
                 ...res.wrongNumbers.map((qNum) {
@@ -109,10 +109,10 @@ class ResultScreen extends StatelessWidget {
                   height: 52,
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFDC2626),
+                      backgroundColor: AppColors.danger,
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
                       ),
                     ),
                     onPressed: () {
@@ -134,19 +134,19 @@ class ResultScreen extends StatelessWidget {
                 ),
               const SizedBox(height: 10),
 
-              // ── Nút Về trang chủ ──────────────────────────────────────
+              // ── Nút Về trang chủ ─ ─────────────────────────────────────
               SizedBox(
                 height: 52,
                 child: OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
                     side: const BorderSide(
-                      color: Color(0xFFCBD5E1),
+                      color: AppColors.hairlineStrong,
                       width: 1.2,
                     ),
-                    foregroundColor: const Color(0xFF334155),
+                    foregroundColor: AppColors.inkSecondary,
                   ),
                   onPressed: () =>
                       Navigator.of(context).popUntil((r) => r.isFirst),
@@ -189,23 +189,14 @@ class _SummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final pct = result.total == 0 ? 0.0 : result.correct / result.total;
     final isPassed = result.score10 >= 5;
-    final scoreColor = isPassed
-        ? const Color(0xFF16A34A)
-        : const Color(0xFFDC2626);
+    final scoreColor = isPassed ? AppColors.success : AppColors.danger;
 
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE2E8F0), width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 16,
-            offset: const Offset(0, 8),
-          ),
-        ],
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: AppColors.hairline, width: AppBorder.hairline),
       ),
       child: Column(
         children: [
@@ -213,9 +204,7 @@ class _SummaryCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: isPassed
-                  ? const Color(0xFFF0FDF4)
-                  : const Color(0xFFFEF2F2),
+              color: isPassed ? AppColors.successSoft : AppColors.dangerSoft,
               shape: BoxShape.circle,
             ),
             child: Icon(
@@ -231,7 +220,7 @@ class _SummaryCard extends StatelessWidget {
           // Điểm
           Text(
             '${result.score10.toStringAsFixed(1)} / 10',
-            style: TextStyle(
+            style: AppText.metric.copyWith(
               fontSize: 32,
               fontWeight: FontWeight.w800,
               color: scoreColor,
@@ -246,37 +235,37 @@ class _SummaryCard extends StatelessWidget {
             style: const TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF475569),
+              color: AppColors.inkSecondary,
             ),
           ),
           const SizedBox(height: 16),
 
           // Thanh tiến trình tỷ lệ đúng
           ClipRRect(
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
             child: LinearProgressIndicator(
               value: pct,
               minHeight: 8,
-              backgroundColor: const Color(0xFFF1F5F9),
+              backgroundColor: AppColors.surfaceMuted,
               valueColor: AlwaysStoppedAnimation<Color>(scoreColor),
             ),
           ),
           const SizedBox(height: 20),
-          const Divider(height: 1, color: Color(0xFFE2E8F0)),
+          const Divider(height: 1, color: AppColors.hairline),
           const SizedBox(height: 16),
 
           // Bảng thống kê
           _StatRow(
             label: strings.correct,
             value: '${result.correct}',
-            color: const Color(0xFF16A34A),
+            color: AppColors.success,
             icon: Icons.check_circle_rounded,
           ),
           const SizedBox(height: 10),
           _StatRow(
             label: strings.incorrect,
             value: '${result.total - result.correct}',
-            color: const Color(0xFFDC2626),
+            color: AppColors.danger,
             icon: Icons.cancel_rounded,
           ),
           const SizedBox(height: 10),
@@ -317,7 +306,7 @@ class _StatRow extends StatelessWidget {
     return Row(
       children: [
         if (icon != null) ...[
-          Icon(icon, size: 20, color: color ?? const Color(0xFF64748B)),
+          Icon(icon, size: 20, color: color ?? AppColors.inkMuted),
           const SizedBox(width: 10),
         ],
         Expanded(
@@ -326,7 +315,7 @@ class _StatRow extends StatelessWidget {
             style: const TextStyle(
               fontSize: 14.5,
               fontWeight: FontWeight.w500,
-              color: Color(0xFF334155),
+              color: AppColors.inkSecondary,
             ),
           ),
         ),
@@ -335,7 +324,7 @@ class _StatRow extends StatelessWidget {
           style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w700,
-            color: color ?? const Color(0xFF0F172A),
+            color: color ?? AppColors.ink,
           ),
         ),
       ],
@@ -362,7 +351,7 @@ class _WrongQuestionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     if (question == null) {
       return ListTile(
-        leading: const Icon(Icons.close_rounded, color: Color(0xFFDC2626)),
+        leading: const Icon(Icons.close_rounded, color: AppColors.danger),
         title: Text('Câu $questionNumber (không tìm thấy chi tiết)'),
       );
     }
@@ -380,9 +369,9 @@ class _WrongQuestionTile extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFFEF2F2),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFFECACA), width: 1.2),
+        color: AppColors.dangerSoft,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.dangerBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -393,15 +382,15 @@ class _WrongQuestionTile extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFEE2E2),
-                  borderRadius: BorderRadius.circular(6),
+                  color: AppColors.dangerSurface,
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 child: Text(
                   q.codeId,
                   style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFFDC2626),
+                    color: AppColors.danger,
                   ),
                 ),
               ),
@@ -409,16 +398,16 @@ class _WrongQuestionTile extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: const Color(0xFFFECACA)),
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  border: Border.all(color: AppColors.hairline),
                 ),
                 child: Text(
                   'Khối ${q.block}',
                   style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF64748B),
+                    color: AppColors.inkMuted,
                   ),
                 ),
               ),
@@ -430,8 +419,8 @@ class _WrongQuestionTile extends StatelessWidget {
             style: const TextStyle(
               fontWeight: FontWeight.w600,
               fontSize: 14.5,
-              color: Color(0xFF1E293B),
-              height: 1.4,
+              color: AppColors.ink,
+              height: 1.5,
             ),
           ),
           const SizedBox(height: 10),
@@ -440,15 +429,15 @@ class _WrongQuestionTile extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: const Color(0xFFF0FDF4),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFFBBF7D0)),
+              color: AppColors.successSoft,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              border: Border.all(color: AppColors.successBorder),
             ),
             child: Row(
               children: [
                 const Icon(
                   Icons.check_circle_rounded,
-                  color: Color(0xFF16A34A),
+                  color: AppColors.success,
                   size: 18,
                 ),
                 const SizedBox(width: 8),
@@ -456,7 +445,7 @@ class _WrongQuestionTile extends StatelessWidget {
                   child: Text(
                     'Đáp án đúng (${q.answer}): $correctText',
                     style: const TextStyle(
-                      color: Color(0xFF15803D),
+                      color: AppColors.success,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),
@@ -474,8 +463,8 @@ class _WrongQuestionTile extends StatelessWidget {
                 '📌 $explVi',
                 style: const TextStyle(
                   fontSize: 13,
-                  height: 1.4,
-                  color: Color(0xFF334155),
+                  height: 1.5,
+                  color: AppColors.inkSecondary,
                 ),
               ),
             if (isBilingual && explEn.isNotEmpty) ...[
@@ -484,9 +473,9 @@ class _WrongQuestionTile extends StatelessWidget {
                 '📌 $explEn',
                 style: const TextStyle(
                   fontSize: 12.5,
-                  color: Color(0xFF64748B),
+                  color: AppColors.inkMuted,
                   fontStyle: FontStyle.italic,
-                  height: 1.4,
+                  height: 1.45,
                 ),
               ),
             ],
@@ -499,7 +488,7 @@ class _WrongQuestionTile extends StatelessWidget {
               '🔗 ${q.source}',
               style: const TextStyle(
                 fontSize: 12,
-                color: Color(0xFF2563EB),
+                color: AppColors.accent,
                 decoration: TextDecoration.underline,
               ),
             ),

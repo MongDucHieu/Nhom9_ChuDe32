@@ -7,6 +7,7 @@ import 'package:bilingual_quiz_app/data/repositories/learning_repository.dart';
 import 'package:bilingual_quiz_app/ui/screens/auth_screen.dart';
 import 'package:bilingual_quiz_app/ui/screens/student_dashboard_screen.dart';
 import 'package:bilingual_quiz_app/ui/screens/teacher_dashboard_screen.dart';
+import 'package:bilingual_quiz_app/ui/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AuthGate extends StatefulWidget {
@@ -87,7 +88,7 @@ class _AuthGateState extends State<AuthGate> {
           err: (error) => Scaffold(
             body: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 480),
+                constraints: const BoxConstraints(maxWidth: AppStyles.maxContentWidth),
                 child: Padding(
                   padding: const EdgeInsets.all(24),
                   child: Column(

@@ -1,8 +1,12 @@
-/// Thẻ hiển thị câu hỏi trắc nghiệm song ngữ, code monospace giữ nguyên thụt lề, và giải thích chi tiết (Giao diện hiện đại).
+/// Thẻ hiển thị câu hỏi trắc nghiệm song ngữ, code monospace giữ nguyên thụt lề, và giải thích chi tiết.
+///
+/// Phong cách "tạp chí học thuật": bo góc tiết chế, viền mảnh, không đổ bóng,
+/// mọi màu sắc lấy từ design token.
 library;
 
 import 'package:bilingual_quiz_app/data/models/question.dart';
 import 'package:bilingual_quiz_app/l10n/app_strings.dart';
+import 'package:bilingual_quiz_app/ui/theme/tokens.dart';
 import 'package:bilingual_quiz_app/ui/widgets/option_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -52,23 +56,23 @@ class QuestionCard extends StatelessWidget {
     String levelDisplay;
     switch (question.level) {
       case 'apply':
-        levelColor = const Color(0xFF7C3AED);
-        levelBg = const Color(0xFFF5F3FF);
+        levelColor = AppColors.apply;
+        levelBg = AppColors.applySoft;
         levelDisplay = isBilingual
             ? 'Vận dụng / Apply'
             : (lang == AppLang.en ? 'Apply' : 'Vận dụng');
         break;
       case 'understand':
-        levelColor = const Color(0xFFD97706);
-        levelBg = const Color(0xFFFFFBEB);
+        levelColor = AppColors.understand;
+        levelBg = AppColors.understandSoft;
         levelDisplay = isBilingual
             ? 'Hiểu / Understand'
             : (lang == AppLang.en ? 'Understand' : 'Hiểu');
         break;
       case 'remember':
       default:
-        levelColor = const Color(0xFF2563EB);
-        levelBg = const Color(0xFFEFF6FF);
+        levelColor = AppColors.accent;
+        levelBg = AppColors.accentSoft;
         levelDisplay = isBilingual
             ? 'Nhớ / Remember'
             : (lang == AppLang.en ? 'Remember' : 'Nhớ');
@@ -79,8 +83,8 @@ class QuestionCard extends StatelessWidget {
       elevation: 0,
       margin: const EdgeInsets.symmetric(vertical: 8),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: Color(0xFFE2E8F0), width: 1.2),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        side: const BorderSide(color: AppColors.hairline, width: AppBorder.hairline),
       ),
       child: Padding(
         padding: const EdgeInsets.all(18),
@@ -96,33 +100,34 @@ class QuestionCard extends StatelessWidget {
                     vertical: 5,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEFF6FF),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: const Color(0xFFBFDBFE),
-                      width: 1,
-                    ),
+                    color: AppColors.accentSoft,
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                    border: Border.all(color: AppColors.accentBorder),
                   ),
                   child: Text(
                     question.codeId,
                     style: const TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 12,
-                      color: Color(0xFF1D4ED8),
+                      color: AppColors.accent,
                       letterSpacing: 0.2,
                     ),
                   ),
                 ),
                 const SizedBox(width: 10),
-                Text(
-                  'Câu ${question.number}',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 16,
-                    color: Color(0xFF0F172A),
+                Flexible(
+                  child: Text(
+                    'Câu ${question.number}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 16,
+                      color: AppColors.ink,
+                    ),
                   ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
@@ -131,12 +136,12 @@ class QuestionCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: levelBg,
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: levelColor.withValues(alpha: 0.3),
-                    ),
+                    border: Border.all(color: levelColor.withValues(alpha: 0.3)),
                   ),
                   child: Text(
                     levelDisplay,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: levelColor,
                       fontSize: 12,
@@ -152,41 +157,31 @@ class QuestionCard extends StatelessWidget {
             if (lang == AppLang.vi) ...[
               Text(
                 question.viQuestion,
-                style: const TextStyle(
-                  fontSize: 16,
+                style: AppText.bodyLarge.copyWith(
                   fontWeight: FontWeight.w600,
-                  height: 1.45,
-                  color: Color(0xFF0F172A),
                 ),
               ),
             ] else if (lang == AppLang.en) ...[
               Text(
                 question.enQuestion,
-                style: const TextStyle(
-                  fontSize: 16,
+                style: AppText.bodyLarge.copyWith(
                   fontWeight: FontWeight.w600,
-                  height: 1.45,
-                  color: Color(0xFF0F172A),
                 ),
               ),
             ] else ...[
               Text(
                 question.viQuestion,
-                style: const TextStyle(
-                  fontSize: 16,
+                style: AppText.bodyLarge.copyWith(
                   fontWeight: FontWeight.w600,
-                  height: 1.45,
-                  color: Color(0xFF0F172A),
                 ),
               ),
               const SizedBox(height: 6),
               Text(
                 question.enQuestion,
-                style: const TextStyle(
+                style: AppText.body.copyWith(
                   fontSize: 14,
                   fontStyle: FontStyle.italic,
-                  color: Color(0xFF475569),
-                  height: 1.4,
+                  color: AppColors.inkSecondary,
                 ),
               ),
             ],
@@ -197,9 +192,9 @@ class QuestionCard extends StatelessWidget {
               Container(
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F172A),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFF334155)),
+                  color: AppColors.codeBackground,
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  border: Border.all(color: AppColors.codeBorder),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -211,9 +206,9 @@ class QuestionCard extends StatelessWidget {
                         vertical: 8,
                       ),
                       decoration: const BoxDecoration(
-                        color: Color(0xFF1E293B),
+                        color: AppColors.codeHeader,
                         borderRadius: BorderRadius.vertical(
-                          top: Radius.circular(11),
+                          top: Radius.circular(AppRadius.sm),
                         ),
                       ),
                       child: Row(
@@ -222,7 +217,7 @@ class QuestionCard extends StatelessWidget {
                             width: 10,
                             height: 10,
                             decoration: const BoxDecoration(
-                              color: Color(0xFFEF4444),
+                              color: Color(0xFFB5553C),
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -231,7 +226,7 @@ class QuestionCard extends StatelessWidget {
                             width: 10,
                             height: 10,
                             decoration: const BoxDecoration(
-                              color: Color(0xFFF59E0B),
+                              color: Color(0xFFC08A2E),
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -240,7 +235,7 @@ class QuestionCard extends StatelessWidget {
                             width: 10,
                             height: 10,
                             decoration: const BoxDecoration(
-                              color: Color(0xFF10B981),
+                              color: Color(0xFF6E8F5B),
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -248,7 +243,7 @@ class QuestionCard extends StatelessWidget {
                           const Text(
                             'Dart',
                             style: TextStyle(
-                              color: Color(0xFF94A3B8),
+                              color: AppColors.codeMuted,
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
                             ),
@@ -263,12 +258,7 @@ class QuestionCard extends StatelessWidget {
                         child: Text(
                           question.code!,
                           softWrap: true,
-                          style: const TextStyle(
-                            fontFamily: 'monospace',
-                            fontSize: 13,
-                            color: Color(0xFFE2E8F0),
-                            height: 1.5,
-                          ),
+                          style: AppText.code,
                         ),
                       ),
                     ),
@@ -300,12 +290,9 @@ class QuestionCard extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFFBEB),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: const Color(0xFFFCD34D),
-                    width: 1.2,
-                  ),
+                  color: AppColors.warningSoft,
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  border: Border.all(color: AppColors.warningBorder),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -315,26 +302,30 @@ class QuestionCard extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.all(6),
                           decoration: const BoxDecoration(
-                            color: Color(0xFFFDE68A),
+                            color: Color(0xFFE8CE8A),
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
                             Icons.lightbulb_rounded,
-                            color: Color(0xFFB45309),
+                            color: AppColors.warning,
                             size: 18,
                           ),
                         ),
                         const SizedBox(width: 10),
-                        Text(
-                          isBilingual
-                              ? 'Giải thích / Explanation'
-                              : (lang == AppLang.en
-                                    ? 'Explanation'
-                                    : 'Giải thích'),
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 15,
-                            color: Color(0xFF92400E),
+                        Flexible(
+                          child: Text(
+                            isBilingual
+                                ? 'Giải thích / Explanation'
+                                : (lang == AppLang.en
+                                      ? 'Explanation'
+                                      : 'Giải thích'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 15,
+                              color: AppColors.warning,
+                            ),
                           ),
                         ),
                       ],
@@ -347,8 +338,8 @@ class QuestionCard extends StatelessWidget {
                         question.explanationVi,
                         style: const TextStyle(
                           fontSize: 14,
-                          height: 1.45,
-                          color: Color(0xFF78350F),
+                          height: 1.55,
+                          color: AppColors.warningInk,
                         ),
                       ),
                     ],
@@ -364,9 +355,8 @@ class QuestionCard extends StatelessWidget {
                           fontStyle: isBilingual
                               ? FontStyle.italic
                               : FontStyle.normal,
-                          color: const Color(0xFF92400E)
-                              .withValues(alpha: 0.85),
-                          height: 1.4,
+                          color: AppColors.warningInk.withValues(alpha: 0.85),
+                          height: 1.5,
                         ),
                       ),
                     ],
@@ -379,17 +369,17 @@ class QuestionCard extends StatelessWidget {
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: const Color(0xFFFDE68A)),
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
+                          border: Border.all(color: AppColors.warningBorder),
                         ),
                         child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Icon(
                               Icons.menu_book_rounded,
                               size: 15,
-                              color: Color(0xFFB45309),
+                              color: AppColors.warning,
                             ),
                             const SizedBox(width: 8),
                             Expanded(
@@ -397,8 +387,9 @@ class QuestionCard extends StatelessWidget {
                                 question.source,
                                 style: const TextStyle(
                                   fontSize: 12,
-                                  color: Color(0xFFB45309),
+                                  color: AppColors.warning,
                                   fontWeight: FontWeight.w500,
+                                  height: 1.5,
                                 ),
                               ),
                             ),

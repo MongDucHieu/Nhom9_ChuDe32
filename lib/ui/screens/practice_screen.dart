@@ -18,6 +18,7 @@ import 'package:bilingual_quiz_app/ui/widgets/question_card.dart';
 import 'package:bilingual_quiz_app/ui/widgets/state_views.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:bilingual_quiz_app/ui/theme/tokens.dart';
 
 /// Màn hình Luyện tập câu hỏi: làm từng câu, có giải thích song ngữ tức thì,
 /// lưu câu sai vào WrongRepository, nút Làm lại từ đầu & Thoát có AlertDialog.
@@ -268,7 +269,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
             ),
             body: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 720),
+                constraints: const BoxConstraints(maxWidth: AppStyles.maxReadingWidth),
                 child: _buildBody(
                   context,
                   s,
@@ -395,13 +396,13 @@ class _PracticeScreenState extends State<PracticeScreen> {
           children: [
             Expanded(
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(AppRadius.md),
                 child: LinearProgressIndicator(
                   value: total > 0 ? (currentIdx + 1) / total : 0,
                   minHeight: 8,
-                  backgroundColor: const Color(0xFFE2E8F0),
+                  backgroundColor: AppColors.hairline,
                   valueColor: const AlwaysStoppedAnimation<Color>(
-                    Color(0xFF2563EB),
+                    AppColors.accent,
                   ),
                 ),
               ),
@@ -410,15 +411,15 @@ class _PracticeScreenState extends State<PracticeScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: const Color(0xFFEFF6FF),
-                borderRadius: BorderRadius.circular(12),
+                color: AppColors.accentSoft,
+                borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: Text(
                 '${currentIdx + 1}/$total',
                 style: const TextStyle(
                   fontWeight: FontWeight.w700,
                   fontSize: 12,
-                  color: Color(0xFF1D4ED8),
+                  color: AppColors.accent,
                 ),
               ),
             ),

@@ -4,6 +4,8 @@ import 'package:bilingual_quiz_app/data/datasources/local_store.dart';
 import 'package:bilingual_quiz_app/logic/providers/exam_room_provider.dart';
 import 'package:bilingual_quiz_app/ui/screens/exam_room_stats_screen.dart';
 import 'package:bilingual_quiz_app/ui/screens/exam_screen.dart';
+import 'package:bilingual_quiz_app/ui/theme/tokens.dart';
+import 'package:bilingual_quiz_app/ui/theme/vietnam_date_format.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -53,6 +55,9 @@ class _ExamRoomScreenState extends State<ExamRoomScreen> {
       initialDate: initial,
       firstDate: DateTime.now().subtract(const Duration(days: 1)),
       lastDate: DateTime.now().add(const Duration(days: 365)),
+      // Định dạng ngày/tháng/năm kiểu Việt Nam (dd/MM/yyyy).
+      locale: const Locale('vi', 'VN'),
+      calendarDelegate: const VietnamCalendarDelegate(),
     );
     if (date == null || !mounted) return null;
     final time = await showTimePicker(
@@ -267,6 +272,24 @@ class _ExamRoomScreenState extends State<ExamRoomScreen> {
         final value = await _pickDateTime(_endAt);
         if (value != null) setState(() => _endAt = value);
       },
+    ),
+    // Nhãn định dạng để người dùng biết ngày hiển thị theo DD/MM/YYYY.
+    Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.info_outline,
+            size: 14,
+            color: AppColors.inkMuted,
+          ),
+          const SizedBox(width: 6),
+          Text(
+            VietnamDateFormat.formatLabel,
+            style: const TextStyle(fontSize: 12, color: AppColors.inkMuted),
+          ),
+        ],
+      ),
     ),
     FilledButton.icon(
       onPressed: _create,

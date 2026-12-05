@@ -10,6 +10,7 @@ import 'package:bilingual_quiz_app/ui/screens/wrong_retry_screen.dart';
 import 'package:bilingual_quiz_app/ui/screens/exam_room_screen.dart';
 import 'package:bilingual_quiz_app/ui/screens/role_screen.dart';
 import 'package:bilingual_quiz_app/ui/screens/tutor_screen.dart';
+import 'package:bilingual_quiz_app/ui/theme/tokens.dart';
 import 'package:bilingual_quiz_app/ui/widgets/state_views.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -202,86 +203,88 @@ class HomeScreen extends StatelessWidget {
       ),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 680),
+          constraints: const BoxConstraints(maxWidth: AppStyles.maxReadingWidth),
           child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
             children: [
-              // Hero Banner hiện đại
+              // Hero kiểu "tạp chí học thuật": nền giấy, đường viền mảnh,
+              // một gạch accent ở trên — không gradient nặng, không đổ bóng dày.
               Container(
                 margin: const EdgeInsets.only(bottom: 20),
-                padding: const EdgeInsets.all(22),
+                padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF1E3A8A), Color(0xFF2563EB)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
+                  border: Border.all(
+                    color: AppColors.hairline,
+                    width: AppBorder.hairline,
                   ),
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF2563EB).withValues(alpha: 0.25),
-                      blurRadius: 16,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // Gạch accent mảnh làm điểm nhấn, thay cho gradient.
+                    Container(
+                      width: 44,
+                      height: 3,
+                      decoration: BoxDecoration(
+                        color: AppColors.accent,
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
                     Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.all(10),
+                          padding: const EdgeInsets.all(9),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.18),
-                            borderRadius: BorderRadius.circular(12),
+                            color: AppColors.accentSoft,
+                            borderRadius: BorderRadius.circular(AppRadius.md),
                           ),
                           child: const Icon(
                             Icons.school_rounded,
-                            color: Colors.white,
-                            size: 26,
+                            color: AppColors.accentInk,
+                            size: 22,
                           ),
                         ),
-                        const SizedBox(width: 12),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: const Text(
-                            '300 CÂU · 20 KHỐI',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.5,
+                        const SizedBox(width: AppSpacing.sm),
+                        Flexible(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.surfaceMuted,
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.sm,
+                              ),
+                              border: Border.all(color: AppColors.hairline),
+                            ),
+                            child: Text(
+                              '300 CÂU · 20 KHỐI',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: AppColors.inkSecondary,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.5,
+                              ),
                             ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppSpacing.md),
                     Text(
                       s.appTitle,
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
-                        letterSpacing: -0.4,
-                      ),
+                      style: AppText.titleLarge,
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: AppSpacing.xs),
                     Text(
                       s.homeSubtitle,
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.white.withValues(alpha: 0.88),
-                        height: 1.35,
-                      ),
+                      style: AppText.bodySmall,
                     ),
                   ],
                 ),
@@ -291,7 +294,7 @@ class HomeScreen extends StatelessWidget {
               _MenuButton(
                 icon: Icons.sports_esports_rounded,
                 label: s.practice,
-                backgroundColor: const Color(0xFF1D4ED8),
+                backgroundColor: AppColors.accent,
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(
                     builder: (_) => const PracticeSetupScreen(),
@@ -303,7 +306,7 @@ class HomeScreen extends StatelessWidget {
               _MenuButton(
                 icon: Icons.timer_rounded,
                 label: s.exam,
-                backgroundColor: const Color(0xFF92400E),
+                backgroundColor: AppColors.accent,
                 onTap: () => Navigator.of(
                   context,
                 ).push(MaterialPageRoute(builder: (_) => const ExamScreen())),
@@ -313,7 +316,7 @@ class HomeScreen extends StatelessWidget {
               _MenuButton(
                 icon: Icons.replay_rounded,
                 label: s.wrongRetry,
-                backgroundColor: const Color(0xFFB91C1C),
+                backgroundColor: AppColors.accent,
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const WrongRetryScreen()),
                 ),
@@ -323,7 +326,7 @@ class HomeScreen extends StatelessWidget {
               _MenuButton(
                 icon: Icons.bar_chart_rounded,
                 label: s.stats,
-                backgroundColor: const Color(0xFF0F766E),
+                backgroundColor: AppColors.accent,
                 onTap: () => Navigator.of(
                   context,
                 ).push(MaterialPageRoute(builder: (_) => const StatsScreen())),
@@ -373,7 +376,7 @@ class _MenuButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
+      padding: const EdgeInsets.symmetric(vertical: 4),
       child: SizedBox(
         height: 56,
         child: isSecondary
@@ -381,10 +384,14 @@ class _MenuButton extends StatelessWidget {
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(0, 56),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
-                  side: const BorderSide(color: Color(0xFFCBD5E1), width: 1.2),
-                  foregroundColor: const Color(0xFF334155),
+                  side: const BorderSide(
+                    color: AppColors.hairline,
+                    width: AppBorder.hairline,
+                  ),
+                  foregroundColor: AppColors.inkSecondary,
+                  backgroundColor: AppColors.surface,
                   textStyle: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
@@ -397,11 +404,11 @@ class _MenuButton extends StatelessWidget {
             : ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
                   minimumSize: const Size(0, 56),
-                  backgroundColor: backgroundColor ?? const Color(0xFF2563EB),
+                  backgroundColor: backgroundColor ?? AppColors.accent,
                   foregroundColor: Colors.white,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                   textStyle: const TextStyle(
                     fontSize: 16,
